@@ -58,6 +58,7 @@
     },
     runes: { tab: 'runes', kind: '', on: '', q: '' },
     cooking: { q: '', pot: 'all', kind: 'all', minLv: '', maxLv: '', sort: 'price', dir: -1, viewMode: 'cards' },
+    guides: { sel: 'archmage' },
     quests: { tab: 'quests', ch: '', q: '', lifeTab: 'crops', lifeQ: '', lifeMinLv: '', lifeMaxLv: '', lifeMinPrice: '', lifeMaxPrice: '', lifeWhen: 'all', lifeSort: 'price', lifeDir: -1 },
     s2: { tab: 'patch' }
   };
@@ -1226,6 +1227,7 @@
     { id: 'overview', icon: '📊', th: 'ภาพรวม & สถิติ', en: 'Overview & Stats', count: null },
     { id: 'market', icon: '💰', th: 'ฟาร์มเงิน & กรองราคา', en: 'Price & Farm Filter', count: UNIFIED_MARKET.length },
     { id: 'highdrops', icon: '🏆', th: 'ของดรอปแพง + เรทสูง', en: 'High-Value Drops', count: HIGH_DROPS_BADGE },
+    { id: 'guides', icon: '🧭', th: 'คู่มือบิลด์ (Build Guides)', en: 'Build Guides', count: 1 },
     { id: 'cooking', icon: '🍲', th: 'ทำอาหาร & เมนูอาหาร', en: 'Cooking & Dishes', count: DISHES_LIST.length },
     { id: 'monsters', icon: '👾', th: 'มอนสเตอร์ & บอส', en: 'Monsters & Bosses', count: (W.monsters || []).length },
     { id: 'items', icon: '⚔️', th: 'อาวุธ & อุปกรณ์', en: 'Items & Gear', count: (W.items || []).length },
@@ -2090,6 +2092,237 @@
       else if (p === 'late') Object.assign(st, { monType: 'normal', minRate: '5', minPrice: '15', minLv: '66', maxLv: '99', sort: 'ev' });
       renderHighDrops();
     }));
+  }
+
+  // ------------------------------------------------------------------ HOVER CARDS (point at any name -> quick summary, clickable)
+  let hoverTimer = null;
+  let hoverHideTimer = null;
+  let hoverFor = null;
+
+  function hideHover() {
+    clearTimeout(hoverTimer);
+    clearTimeout(hoverHideTimer);
+    hoverFor = null;
+    const hc = $('#hoverCard');
+    if (hc) hc.hidden = true;
+  }
+
+  function hoverHtml(kind, id) {
+    const open = `<button type="button" class="chip-link hovercard__open" data-open="${esc(kind)}" data-id="${esc(id)}">🔎 ${L('ดูรายละเอียดทั้งหมด', 'Open full details')}</button>`;
+    const wrap = (icon, title, sub, pills, body) => `
+      <div class="hovercard__head">${icon || ''}<div><div class="hovercard__title">${esc(title)}</div>${sub ? `<div class="hovercard__sub">${esc(sub)}</div>` : ''}</div></div>
+      ${pills ? `<div class="hovercard__pills">${pills}</div>` : ''}
+      ${body ? `<div class="hovercard__body">${body}</div>` : ''}
+      <div class="hovercard__foot">${open}</div>`;
+    if (kind === 'rune') {
+      const r = RUNES[id];
+      if (!r) return '';
+      const drops = RUNE_DROPPERS[id] || [];
+      const top = drops.slice().sort((a, b) => b.ratePct - a.ratePct).slice(0, 3).map((d) => `${esc(tr(d.mon.n))} ${fmtPct(d.ratePct)}`).join(' · ');
+      return wrap(atlasImg('mats', `bl_rune_${id}_3`, 40), tr(r.n), r.n,
+        `${pill(r.kind || 'rune', '#9a5cf0')}${r.on ? pill(r.on, '#3f95ff') : ''}${r.el ? elPill(r.el) : ''}`,
+        `<div><strong style="color:var(--gold)">${L('ขั้น III', 'Tier III')}:</strong> ${esc(tr((r.t || [])[2] || (r.t || [])[0] || ''))}</div>
+         <div class="muted" style="margin-top:4px">👾 ${drops.length} ${L('มอนดรอป', 'droppers')}${top ? ' · ' + top : ''}</div>`);
+    }
+    if (kind === 'card') {
+      const c = CARDS_LIST.find((x) => x.id === id);
+      if (!c) return '';
+      return wrap(atlasImg('mats', c.cardId, 40), tr(c.cardName), `${tr(c.monName)} · ${tr(c.artName)}`,
+        `${elPill(c.el)}${c.boss ? pill('BOSS', '#f25c69') : ''}${pill(`Lv ${c.lv}`, '#f5b942')}${pill(`${L('ราคาแผง', 'Stall')} ${fmtCoin(c.stallPrice)}`, '#38c97a')}`,
+        `<div>${esc(tr(c.artDesc || ''))}</div>
+         ${(c.passives || []).length ? `<div style="margin-top:4px"><strong>${L('Passive', 'Passive')}:</strong> ${c.passives.map((p) => esc(tr(p))).join(' &nbsp;//&nbsp; ')}</div>` : ''}
+         <div class="muted" style="margin-top:4px">${L('คูลดาวน์', 'Cooldown')} ${c.cd || '–'} s · ${L('เรตการ์ดดรอป', 'card drop')} ${fmtPct(c.ratePct)}</div>`);
+    }
+    if (kind === 'skill') {
+      const s = SKILL_MAP[id];
+      if (!s) return '';
+      return wrap(atlasImg('skills', s.icon, 40), tr(s.n), `${tr(s.jobName)} · max Lv ${s.max}`,
+        `${s.el ? elPill(s.el) : ''}${pill(s.active ? (s.type === 'magic' ? 'Magic' : 'Active') : 'Passive', s.active ? '#3f95ff' : '#8a8499')}`,
+        `<div>${esc(tr(s.d || ''))}</div>`);
+    }
+    if (kind === 'monster') {
+      const m = MON[id];
+      if (!m) return '';
+      const maps = (m.maps || []).filter(Boolean).slice(0, 3).map((mp) => tr((MAP[mp] || {}).n || mp)).join(' · ');
+      return wrap(monSprite(m, 44), tr(m.n), m.n, `${pill(`Lv ${m._lvLabel}`, '#f5b942')}${m.boss ? pill('BOSS', '#f25c69') : ''}${elPill(m.el)}`,
+        `<div>HP <strong>${fmt(m.hp)}</strong> · EXP ${fmt(m.exp)}</div>${maps ? `<div class="muted" style="margin-top:4px">🗺️ ${esc(maps)}</div>` : ''}${m.rune ? `<div class="muted">🔮 ${esc(tr((RUNES[m.rune[0]] || {}).n || m.rune[0]))} ${fmtPct(m.rune[1] * 100)}</div>` : ''}`);
+    }
+    if (kind === 'mat') {
+      const m = MAT[id];
+      if (!m) return '';
+      return wrap(atlasImg('mats', m.id, 40), tr(m.n), m.n, pill(`${L('ราคา', 'Price')} ${fmtCoin(m.p)}`, '#f5b942'),
+        `<div>${esc(tr(m.d || ''))}</div><div class="muted" style="margin-top:4px">${esc(matFromText(m))}</div>`);
+    }
+    if (kind === 'item') {
+      const it = IT[id];
+      if (!it) return '';
+      return wrap(itemSprite(it, 40), tr(it.n), it.n, `${pill(it.s || 'item', '#3f95ff')}${pill(`Lv ${it.lv ?? 1}`, '#f5b942')}${it.r ? pill(tr(it.r), RAR_COLOR[it.r] || '#8a8499') : ''}`, `<div>${esc(tr(it.d || ''))}</div>`);
+    }
+    if (kind === 'map') {
+      const mp = MAP[id];
+      if (!mp) return '';
+      return wrap('🗺️', tr(mp.n), mp.n, `${pill(mp.lv || '–', '#f5b942')}${pill(mp.kind || 'field', '#38c97a')}`, `<div class="muted">👾 ${(mp.mons || []).length} ${L('ชนิดมอน', 'monster types')}</div>`);
+    }
+    return '';
+  }
+
+  function showHover(target) {
+    const hc = $('#hoverCard');
+    if (!hc || !target || !target.dataset) return;
+    const html = hoverHtml(target.dataset.open, target.dataset.id);
+    if (!html) return;
+    hoverFor = target;
+    hc.innerHTML = html;
+    hc.hidden = false;
+    if (typeof target.getBoundingClientRect === 'function') {
+      const rect = target.getBoundingClientRect();
+      const vw = window.innerWidth || 1200;
+      const vh = window.innerHeight || 800;
+      const w = hc.offsetWidth || 340;
+      const h = hc.offsetHeight || 200;
+      let left = Math.max(8, Math.min(rect.left, vw - w - 8));
+      let top = rect.bottom + 6;
+      if (top + h > vh - 8) top = Math.max(8, rect.top - h - 6);
+      hc.style.left = `${left}px`;
+      hc.style.top = `${top}px`;
+    }
+  }
+
+  document.addEventListener('mouseover', (e) => {
+    if (!e.target || typeof e.target.closest !== 'function') return;
+    if (e.target.closest('#hoverCard')) { clearTimeout(hoverHideTimer); return; }
+    const t = e.target.closest('.hv[data-open], .chip-link[data-open]');
+    if (!t) {
+      clearTimeout(hoverTimer);
+      clearTimeout(hoverHideTimer);
+      hoverHideTimer = setTimeout(hideHover, 260);
+      return;
+    }
+    clearTimeout(hoverHideTimer);
+    if (hoverFor === t) return;
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => showHover(t), 160);
+  });
+
+  // ------------------------------------------------------------------ VIEW: BUILD GUIDES
+  function refChip(kind, id, label, note) {
+    let icon = '';
+    let name = label;
+    if (kind === 'rune') { icon = atlasImg('mats', `bl_rune_${id}_1`, 22); name = name || tr((RUNES[id] || {}).n || id); }
+    else if (kind === 'card') { const c = CARDS_LIST.find((x) => x.id === id); icon = c ? atlasImg('mats', c.cardId, 22) : ''; name = name || tr(c ? c.monName : id); }
+    else if (kind === 'skill') { const s = SKILL_MAP[id]; icon = s ? atlasImg('skills', s.icon, 22) : ''; name = name || tr(s ? s.n : id); }
+    else if (kind === 'monster') { const m = MON[id]; icon = m ? monSprite(m, 22) : ''; name = name || tr(m ? m.n : id); }
+    else if (kind === 'map') { icon = '🗺️'; name = name || tr((MAP[id] || {}).n || id); }
+    return `<button type="button" class="chip-link hv" data-open="${kind}" data-id="${esc(id)}">${icon}<span>${esc(name)}</span>${note ? `<span class="muted">${esc(note)}</span>` : ''}</button>`;
+  }
+
+  function runeDropNote(id) {
+    const d = RUNE_DROPPERS[id] || [];
+    if (!d.length) return '';
+    const best = d.reduce((m, x) => Math.max(m, x.ratePct), 0);
+    return `${d.length} ${L('มอน', 'mons')} · ${fmtPct(best)}`;
+  }
+
+  const GUIDES = [
+    { id: 'archmage', icon: '⚡', th: 'Archmage · Auto-Spell', en: 'Archmage · Auto-Spell' }
+  ];
+
+  function guideArchmage() {
+    const chips = (arr) => `<div class="guide-chips">${arr.join('')}</div>`;
+    const row = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
+    return `
+      <section class="panel guide-intro">
+        <h2 class="panel__title"><span>📌 ${L('กฎที่ควรรู้ก่อน', 'Key rules first')}</span></h2>
+        <ul class="guide-list">
+          <li>${refChip('skill', 'mg_autospell')} ${L('ตีปกติมีโอกาส 15% ร่าย Fireball / Ice Lance / Thunderstrike เอง ไม่มีเวลาร่าย ใช้ SP ครึ่งเดียว', 'Normal attacks have a 15% chance to cast Fireball / Ice Lance / Thunderstrike by themselves, no cast time, half SP')}</li>
+          <li>${L('เปิดลูกแก้วน้ำ/ลม/ไฟ แล้ว Auto Cast จะวนธาตุ สองธาตุต่างกันติดกัน = ปฏิกิริยา (จุดแข็งสุดของ Archmage)', 'Open the Water / Wind / Fire orbs so Auto Cast cycles elements; two different elements in a row = a reaction (Archmage’s strength)')} ${refChip('skill', 'am_chainreact')} ${refChip('skill', 'am_convergence')} ${refChip('skill', 'am_doublecast')}</li>
+          <li>${L('เพดานดาเมจ: โบนัสจากรูน รอยแปดเปื้อน และเรลิก รวมกันได้สูงสุด +50% ต่อการโจมตี ใส่เกินไม่คุ้ม', 'Damage cap: runes + taints + relics add at most +50% per hit together, more is wasted')}</li>
+          <li>${L('ช่องรูนสกิล: ช่องแรกที่ครึ่งเลเวลสูงสุด ช่องสองที่เลเวลสูงสุด · ตีปกติมีช่อง proc 2 ช่องที่ Lv 40 และ Lv 70', 'Skill rune slots: first at half max level, second at max · the basic attack has two proc slots at Lv 40 and Lv 70')}</li>
+          <li class="muted">💡 ${L('เอาเมาส์ชี้ชื่อที่มีเส้นประใต้ตัวอักษร จะขึ้นสรุปสั้นๆ ให้กดปุ่ม "ดูรายละเอียดทั้งหมด" ได้ (มือถือแตะที่ชื่อได้เลย)', 'Point at any dotted-underline name for a quick summary with an “Open full details” button (on phones just tap the name)')}</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title"><span>🔮 ${L('รูนที่แนะนำ', 'Recommended runes')}</span></h2>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>${L('ใส่ที่ไหน', 'Where')}</th><th>${L('รูน (ขั้น III)', 'Runes (tier III)')}</th><th>${L('เหตุผล', 'Why')}</th></tr></thead>
+          <tbody>
+            ${row([
+              `<strong>${L('สกิล Auto Cast', 'Auto Cast skill')}</strong><div class="muted">${L('ช่อง Lv 5 และ Lv 10 · รับได้แค่รูน "ทุกสกิล" 6 ตัว', 'Lv 5 + Lv 10 slots · only the 6 “all skills” runes fit')}</div>`,
+              chips([refChip('rune', 'moonrite', null, runeDropNote('moonrite')), refChip('rune', 'blood', null, runeDropNote('blood'))]),
+              L('จันทร์ = ดาเมจ +40% ตอนกลางคืน · เลือด = ดาเมจ +25% แต่จ่ายค่า SP ด้วย HP (1 SP = 1.5 HP) ถ้า HP บางให้ใช้รูนจันทร์ก่อน · ไม่แนะนำรูนเร็ว (Auto Cast ไม่มีคูลดาวน์)', 'Moonrite = +40% at night · Blood = +25% but SP is paid with HP (1 SP = 1.5 HP); if you are squishy start with Moonrite · skip Haste (Auto Cast has no cooldown)')
+            ])}
+            ${row([
+              `<strong>${L('ช่อง proc ตีปกติ', 'Basic-attack proc slots')}</strong><div class="muted">Lv 40 / Lv 70</div>`,
+              chips([refChip('rune', 'arc', null, runeDropNote('arc')), refChip('rune', 'spthunder', null, runeDropNote('spthunder')), refChip('rune', 'splord', null, runeDropNote('splord'))]),
+              L('สายฟ้าแตก (Arc): 35% ฟ้ากระโดด +25% ดาเมจกลุ่ม หาง่ายสุด และเรลิก Storm Heart เสริมโดยตรง · สายฟ้าฟาด / เจ้าแห่งอสนี: 10% ฟ้าผ่า +30% ดาเมจฝูง แต่ดรอปยากมาก (0.002%)', 'Arc: 35% chain lightning, +25% group damage, easiest to get; relic Storm Heart boosts it · Thunderstrike / Lord of Thunder: 10% proc, +30% on packs, very rare (0.002%)')
+            ])}
+            ${row([
+              `<strong>${refChip('skill', 'am_chain')} ${refChip('skill', 'am_lordthunder')}</strong><div class="muted">${L('ช่อง Lv 5 และ Lv 10 ของแต่ละสกิล', 'Lv 5 + Lv 10 slots of each skill')}</div>`,
+              chips([refChip('rune', 'focus', null, runeDropNote('focus')), refChip('rune', 'echo', null, runeDropNote('echo')), refChip('rune', 'wpierce', null, runeDropNote('wpierce')), refChip('rune', 'wide', null, runeDropNote('wide')), refChip('rune', 'heavy', null, runeDropNote('heavy'))]),
+              L('หดแน่น = ดาเมจ +50% · ก้อง = ร่ายซ้ำ 55% · เจาะเวท = เจาะเกราะเวท 35% (ดีกับมอนเกราะเวทหนา) · ขยาย = พื้นที่ +60% (Lord of Thunder) · หนัก = ดาเมจ +40% แต่ดีเลย์ +25% (ทางเลือก)', 'Focus = +50% damage · Echo = recast 55% · Ward Pierce = 35% magic-armor pierce · Wide = +60% area (Lord of Thunder) · Heavy = +40% damage, +25% delay (alternative)')
+            ])}
+          </tbody>
+        </table></div>
+        <div class="muted" style="margin-top:8px">⚠️ ${L('รูนไฟของ Fire Mage (lavapool, firefan ฯลฯ) ใช้ได้เฉพาะ Fire Mage ไม่ต้องหา', 'Fire Mage runes (lavapool, firefan…) only work for Fire Mage, skip them')}</div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title"><span>🃏 ${L('การ์ด (Lore Book) — สกิลโจมตี', 'Cards (Lore Book) — attack arts')}</span></h2>
+        <p style="margin-top:0">${L('มี 2 ช่องกดใช้ ถ้าใส่การ์ด 2 ธาตุที่ทำปฏิกิริยากัน (น้ำ+ลม · ลม+ไฟ · น้ำ+ไฟ) ปฏิกิริยา แรงขึ้น 30% (นับเฉพาะช่องกดใช้ ช่อง passive ไม่นับ) · อัปการ์ดถึง Lv 10 ได้พลัง ×1.5', 'Two cast slots; two arts whose elements react (water+wind · wind+fire · water+fire) make reactions 30% stronger (cast slots only, passive slots do not count) · Lv 10 art = ×1.5 power')}</p>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>${L('แนว', 'Tier')}</th><th>${L('การ์ด', 'Cards')}</th><th>${L('ทำอะไร', 'What it does')}</th></tr></thead>
+          <tbody>
+            ${row([`<strong>${L('สายแรง (การ์ดบอส ~5,000c)', 'Strong (boss cards ~5,000c)')}</strong>`,
+              chips([refChip('card', 'sb_vosse', null, L('ลม', 'wind')), refChip('card', 'lava_dragon', null, L('ไฟ', 'fire')), refChip('card', 'sb_ivy', null, L('ไฟ', 'fire'))]),
+              L('Voss: ใบมีดลมหมุน 120% ทุก 0.5 วิ นาน 6 วิ (~1,440%) คูลดาวน์ 30 วิ · มังกรลาวา: ลมหายใจไฟ 900% รวม คูลดาวน์ 40 วิ · Ivy: ระเบิดไฟ 300% มอนที่ติดไฟโดนสองเท่า คูลดาวน์ 20 วิ', 'Voss: wind blades 120% every 0.5 s for 6 s (~1,440%), cd 30 s · Lava Dragon: fire breath 900% total, cd 40 s · Ivy: 300% blast, burning foes take double, cd 20 s')])}
+            ${row([`<strong>${L('สายประหยัด', 'Budget')}</strong>`,
+              chips([refChip('card', 'bell_puppet', null, L('ลม', 'wind')), refChip('card', 'ammonite', null, L('น้ำ', 'water')), refChip('card', 'sluice_spirit', null, L('น้ำ', 'water'))]),
+              L('หุ่นระฆัง: ดึง 3 ตัวเข้ามา 258% คูลดาวน์ 14 วิ · แอมโมไนต์: คลื่นน้ำ 256% คูลดาวน์ 12 วิ · ภูตน้ำล้นประตู: มอนรับดาเมจเพิ่ม 25% นาน 6 วิ', 'Bell Puppet: pulls 3 foes in, 258%, cd 14 s · Ammonite: water wave 256%, cd 12 s · Overflow Gate Sprite: foes take +25% damage for 6 s')])}
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title"><span>🎴 ${L('การ์ด — Passive (P1, P2 เปิดที่อาชีพที่ 2 · P3 ที่อาชีพที่ 3)', 'Cards — Passive (P1, P2 open at job 2 · P3 at job 3)')}</span></h2>
+        <p style="margin-top:0">${L('เลือกการ์ดที่ทั้งสองส่วนทำงานตลอด ไม่ต้องรอพุ่งหรือโดนตี เหมาะกับสายร่ายอยู่กับที่ (การ์ดหนึ่งใบอยู่ได้ช่องเดียว ใช้ทั้งช่องกดและ passive ไม่ได้)', 'Pick arts whose two parts are always on, ideal for a stationary caster (one art sits in one slot at a time)')}</p>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>${L('ลำดับ', 'Rank')}</th><th>${L('การ์ด', 'Card')}</th><th>Passive</th></tr></thead>
+          <tbody>
+            ${row(['1', chips([refChip('card', 'ash_weaver', null, L('ไฟ Lv 45', 'fire Lv 45'))]), L('ดาเมจไฟ +8% / โอกาสติดไฟ +8%', 'Fire damage +8% / burn chance +8%')])}
+            ${row(['2', chips([refChip('card', 'moon_hare', null, L('ลม Lv 22', 'wind Lv 22'))]), L('ดาเมจลม +6% / โอกาสช็อต +6%', 'Wind damage +6% / shock chance +6%')])}
+            ${row(['3', chips([refChip('card', 'leap_trout', null, L('น้ำ Lv 25', 'water Lv 25'))]), L('ดาเมจน้ำ +6% / ดาเมจคริ +7%', 'Water damage +6% / crit damage +7%')])}
+            ${row([L('ปลายเกม', 'Late game'), chips([refChip('card', 'pterosaur', null, L('ลม Lv 95', 'wind Lv 95')), refChip('card', 'kraken_arm', null, L('น้ำ Lv 92', 'water Lv 92')), refChip('card', 'hollow_bellringer', null, L('มืด Lv 99', 'shadow Lv 99'))]), L('ปฏิกิริยา +11% (อีกส่วนเป็น proc)', 'Reactions +11% (the other part is a proc)')])}
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title"><span>⚠️ ${L('ที่วิกิไม่ได้ระบุ (ควรลองในเกม)', 'Not stated by the wiki (test in game)')}</span></h2>
+        <ul class="guide-list">
+          <li>${L('รูน proc ที่ใส่ช่องตีปกติ ทำงานกับสเปลที่ Auto Cast ร่ายเองหรือไม่', 'Whether proc runes in the basic-attack slots also fire on Auto Cast spells')}</li>
+          <li>${L('รูนในช่อง Auto Cast กระทบดาเมจสเปลที่ร่ายออกมาตรงๆ หรือไม่', 'Whether runes on the Auto Cast skill boost the cast spell directly')}</li>
+          <li>${L('โบนัส passive ของการ์ดอยู่ภายใต้เพดาน +50% ด้วยหรือไม่', 'Whether card passives count toward the +50% cap')}</li>
+        </ul>
+      </section>`;
+  }
+
+  function renderGuides() {
+    const st = state.guides;
+    const guide = GUIDES.find((g) => g.id === st.sel) || GUIDES[0];
+    $('#mainView').innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1>🧭 ${L('คู่มือบิลด์', 'Build Guides')} · ${esc(L(guide.th, guide.en))}</h1>
+          <p>${L('สรุปรูนและการ์ดที่เหมาะกับอาชีพ ชี้ชื่ออะไรก็ได้เพื่อดูสรุป แล้วกดเข้าไปดูรายละเอียดเต็ม', 'Rune and card picks per job. Point at any name for a summary, click for full details')}</p>
+        </div>
+      </div>
+      <div class="tabs">
+        ${GUIDES.map((g) => `<button type="button" class="tab-btn ${g.id === guide.id ? 'is-on' : ''}" data-guide="${g.id}">${g.icon} ${esc(L(g.th, g.en))}</button>`).join('')}
+      </div>
+      ${guide.id === 'archmage' ? guideArchmage() : ''}
+    `;
+    $('#mainView').querySelectorAll('[data-guide]').forEach((b) => b.addEventListener('click', () => { st.sel = b.dataset.guide; renderGuides(); }));
   }
 
   // ------------------------------------------------------------------ VIEW: COOKING & DISHES
@@ -4714,6 +4947,7 @@
       case 'overview': renderOverview(); break;
       case 'market': renderMarket(); break;
       case 'highdrops': renderHighDrops(); break;
+      case 'guides': renderGuides(); break;
       case 'cooking': renderCooking(); break;
       case 'monsters': renderMonsters(); break;
       case 'items': renderItems(); break;
@@ -4742,6 +4976,7 @@
     }
     const openEl = e.target.closest('[data-open]');
     if (openEl) {
+      hideHover();
       $('#globalSearchResults').hidden = true;
       openModal(openEl.dataset.open, openEl.dataset.id);
       return;

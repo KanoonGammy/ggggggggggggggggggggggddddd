@@ -1183,3 +1183,33 @@ table.data-table {
   .main { padding: 16px 14px 40px; }
   .kbd { display: none; }
 }
+.hv { border-style: dashed !important; border-color: rgba(154, 92, 240, 0.65) !important; }
+.hv:hover { border-color: var(--gold) !important; }
+
+.hovercard {
+  position: fixed;
+  z-index: 300;
+  width: min(360px, calc(100vw - 16px));
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 12px 14px;
+  background: var(--bg-1);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.hovercard[hidden] { display: none; }
+.hovercard__head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.hovercard__title { font-size: 14.5px; font-weight: 800; }
+.hovercard__sub { font-size: 11.5px; color: var(--text-2); }
+.hovercard__pills { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+.hovercard__body { color: var(--text-1); }
+.hovercard__foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.hovercard__open { width: 100%; justify-content: center; font-weight: 700; color: var(--gold); }
+
+.guide-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.guide-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.6; }
+.guide-intro { margin-bottom: 16px; }
+.panel + .panel { margin-top: 16px; }
