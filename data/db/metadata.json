@@ -4,7 +4,7 @@
   "season": "SS2 · v0.2",
   "s2_version": "v0.2 · Season 2 test · 6 Nov 2026",
   "wiki_built_at": "2026-11-26T18:06:59.246Z",
-  "scraped_at": "2026-11-28T11:40:31.689360+00:00",
+  "scraped_at": "2026-11-29T06:24:03.802644+00:00",
   "counts": {
     "items": 2135,
     "sets": 80,
@@ -17,7 +17,7 @@
     "skills": 428,
     "materials": 1754,
     "cards": 338,
-    "drops_total": 4398,
+    "drops_total": 4717,
     "quests": 97,
     "runes": 60,
     "relics": 10,
@@ -69,7 +69,7 @@
     },
     {
       "path": "data/db/drops.json",
-      "bytes": 2045112
+      "bytes": 2203327
     },
     {
       "path": "data/db/quests.json",
@@ -81,7 +81,7 @@
     },
     {
       "path": "data/db/runes_relics_keystones.json",
-      "bytes": 239601
+      "bytes": 359817
     },
     {
       "path": "data/db/monster_skills_lore.json",
@@ -133,8 +133,8 @@
     },
     {
       "path": "data/csv/drops.csv",
-      "bytes": 889343,
-      "rows": 4398
+      "bytes": 949837,
+      "rows": 4717
     },
     {
       "path": "data/csv/quests.csv",
@@ -143,7 +143,7 @@
     },
     {
       "path": "data/csv/runes.csv",
-      "bytes": 27443,
+      "bytes": 27456,
       "rows": 60
     },
     {

@@ -150,7 +150,6 @@ scorpion,Red Scorpion,แมงป่องแดง,82,False,material,mat_scorp
 scorpion,Red Scorpion,แมงป่องแดง,82,False,material,mat_vp_river_gold_sand,River Gold Sand,ทรายทองแม่น้ำ,5.0,canyon|volcano|goldsluice|dustgulch
 scorpion,Red Scorpion,แมงป่องแดง,82,False,material,mat_vp_glacier_orb,Glacier Orb,ลูกแก้วธารน้ำแข็ง,0.1,canyon|volcano|goldsluice|dustgulch
 scorpion,Red Scorpion,แมงป่องแดง,82,False,material,mat_vp_golden_toad_crown,Golden Toad Crown,มงกุฎคางคกทอง,0.01,canyon|volcano|goldsluice|dustgulch
-scorpion,Red Scorpion,แมงป่องแดง,82,False,rune,grenade,Grenade Rune,รูนระเบิดมือ,0.01,canyon|volcano|goldsluice|dustgulch
 skeleton,Skeleton Soldier,โครงกระดูกทหาร,75,False,item,gs_bonesoldier,Soldier Bone Greatsword,ดาบใหญ่กระดูกทหาร,0.25,canyon|graveyard|crypt1|crypt2|diggervillage|wreathfield|giantbones|goldsluice|dustgulch
 skeleton,Skeleton Soldier,โครงกระดูกทหาร,75,False,item,sw_bonesaber,Rib Bone Saber,ดาบโค้งกระดูกซี่โครง,0.25,canyon|graveyard|crypt1|crypt2|diggervillage|wreathfield|giantbones|goldsluice|dustgulch
 skeleton,Skeleton Soldier,โครงกระดูกทหาร,75,False,item,sp_skeleton,Skeleton Soldier Spear,หอกทหารโครงกระดูก,0.25,canyon|graveyard|crypt1|crypt2|diggervillage|wreathfield|giantbones|goldsluice|dustgulch
@@ -481,7 +480,6 @@ salamander,Salamander,ซาลาแมนเดอร์,84,False,material,mat
 salamander,Salamander,ซาลาแมนเดอร์,84,False,material,mat_vp_lava_orb,Lava Orb,ลูกแก้วลาวา,0.1,volcano|lavavent1|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
 salamander,Salamander,ซาลาแมนเดอร์,84,False,material,mat_vp_first_page_of_the_forbidden_book,First Page of the Forbidden Book,คัมภีร์ต้องห้ามหน้าแรก,0.01,volcano|lavavent1|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
 salamander,Salamander,ซาลาแมนเดอร์,84,False,material,mat_vp_cactus_spine,Cactus Spine,หนามกระบองเพชร,2.0,volcano|lavavent1|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
-salamander,Salamander,ซาลาแมนเดอร์,84,False,rune,minimeteor,Small Meteor Rune,รูนดาวตกเล็ก,0.01,volcano|lavavent1|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
 magma_golem,Lava Golem,โกเลมลาวา,89,False,item,gs_lava,Lava Greatsword,ดาบใหญ่ลาวา,0.06,volcano|lavavent2|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
 magma_golem,Lava Golem,โกเลมลาวา,89,False,item,ga_forge,Forge Great Axe,ขวานยักษ์เตาหลอม,0.06,volcano|lavavent2|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
 magma_golem,Lava Golem,โกเลมลาวา,89,False,item,hm_magmacore,Lava Golem Core Great Hammer,ค้อนยักษ์แกนโกเลมลาวา,0.25,volcano|lavavent2|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
@@ -1513,7 +1511,6 @@ spit_scorpion,Venom-Shot Scorpion,แมงป่องยิงพิษ,77,Fal
 spit_scorpion,Venom-Shot Scorpion,แมงป่องยิงพิษ,77,False,material,mat_venom_bulb,Scorpion Venom Bulb,กระเปาะพิษแมงป่อง,37.0,canyon3|dryoasis|antlionpits|raiderfort
 spit_scorpion,Venom-Shot Scorpion,แมงป่องยิงพิษ,77,False,material,mat_vp_pure_copper_dust,Pure Copper Dust,ผงทองแดงบริสุทธิ์,5.0,canyon3|dryoasis|antlionpits|raiderfort
 spit_scorpion,Venom-Shot Scorpion,แมงป่องยิงพิษ,77,False,material,mat_vp_black_coal_lump,Black Coal Lump,ก้อนถ่านหินดำ,2.0,canyon3|dryoasis|antlionpits|raiderfort
-spit_scorpion,Venom-Shot Scorpion,แมงป่องยิงพิษ,77,False,rune,dragon,Dragon's Breath Rune,รูนลูกปรายเพลิง,0.01,canyon3|dryoasis|antlionpits|raiderfort
 sand_lizard,Sand Lizard Leader,กิ้งก่าทรายจ่าฝูง,80,False,item,ga_thornrose,Thorn Rose Great Axe,ขวานยักษ์กุหลาบหนาม,0.12,canyon3|dryoasis|antlionpits|raiderfort
 sand_lizard,Sand Lizard Leader,กิ้งก่าทรายจ่าฝูง,80,False,item,hu_paperlantern,Folded Paper Lantern Shuriken,ดาวยักษ์โคมกระดาษพับ,0.12,canyon3|dryoasis|antlionpits|raiderfort
 sand_lizard,Sand Lizard Leader,กิ้งก่าทรายจ่าฝูง,80,False,item,sk_chameleon,Chameleon Scale Twin Scythes,เคียวคู่เกล็ดกิ้งก่าเปลี่ยนสี,0.12,canyon3|dryoasis|antlionpits|raiderfort
@@ -4063,6 +4060,328 @@ baphomet_root,Baphomet · Root-Possessed Form,บาโฟเม็ด ร่า
 baphomet_root,Baphomet · Root-Possessed Form,บาโฟเม็ด ร่างรากสิง,99,True,item,hat_baph,Demon Goat Lord's Horn,เขาจ้าวแพะปีศาจ,1.0,
 baphomet_root,Baphomet · Root-Possessed Form,บาโฟเม็ด ร่างรากสิง,99,True,item,hat_baphroot,Goat Lord Root Horns,เขารากจ้าวแพะ,1.0,
 baphomet_root,Baphomet · Root-Possessed Form,บาโฟเม็ด ร่างรากสิง,99,True,rune,heavy,Heavy Rune,รูนหนัก,4.0,
+scorpion,Red Scorpion,แมงป่องแดง,82,False,rune,grenade,Grenade Rune,รูนระเบิดมือ,0.00252,canyon|volcano|goldsluice|dustgulch
+spit_scorpion,Venom-Shot Scorpion,แมงป่องยิงพิษ,77,False,rune,grenade,Grenade Rune,รูนระเบิดมือ,0.00201,canyon3|dryoasis|antlionpits|raiderfort
+scorpion,Red Scorpion,แมงป่องแดง,82,False,rune,ricochet,Ricochet Rune,รูนกระสุนชิ่ง,0.00249,canyon|volcano|goldsluice|dustgulch
+spit_scorpion,Venom-Shot Scorpion,แมงป่องยิงพิษ,77,False,rune,ricochet,Ricochet Rune,รูนกระสุนชิ่ง,0.00197,canyon3|dryoasis|antlionpits|raiderfort
+scorpion,Red Scorpion,แมงป่องแดง,82,False,rune,hollow,Hollow Point Rune,รูนหัวกระสุนระเบิด,0.00248,canyon|volcano|goldsluice|dustgulch
+scorpion,Red Scorpion,แมงป่องแดง,82,False,rune,duel,Duel Rune,รูนดวลปืน,0.00251,canyon|volcano|goldsluice|dustgulch
+spit_scorpion,Venom-Shot Scorpion,แมงป่องยิงพิษ,77,False,rune,dragon,Dragon's Breath Rune,รูนลูกปรายเพลิง,0.00201,canyon3|dryoasis|antlionpits|raiderfort
+spit_scorpion,Venom-Shot Scorpion,แมงป่องยิงพิษ,77,False,rune,barrel,Double Barrel Rune,รูนสองลำกล้อง,0.002,canyon3|dryoasis|antlionpits|raiderfort
+spit_scorpion,Venom-Shot Scorpion,แมงป่องยิงพิษ,77,False,rune,recoil,Recoil Rune,รูนแรงถีบ,0.00201,canyon3|dryoasis|antlionpits|raiderfort
+salamander,Salamander,ซาลาแมนเดอร์,84,False,rune,lavapool,Lava Pool Rune,รูนบ่อลาวา,0.00251,volcano|lavavent1|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
+salamander,Salamander,ซาลาแมนเดอร์,84,False,rune,flarejump,Flare Jump Rune,รูนเปลวกระโดด,0.00251,volcano|lavavent1|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
+salamander,Salamander,ซาลาแมนเดอร์,84,False,rune,minimeteor,Small Meteor Rune,รูนดาวตกเล็ก,0.00246,volcano|lavavent1|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
+salamander,Salamander,ซาลาแมนเดอร์,84,False,rune,firefan,Fire Fan Rune,รูนพัดเพลิง,0.00252,volcano|lavavent1|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
+bat,Nightfall Bat,ค้างคาวรัตติกาล,79,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.002,farm|graveyard|lake|batcave|batnest|weepgarden|willows|shipwreck|shipgrave|diggervillage|wreathfield|giantbones|quarry1|quarry2|quarry3
+fire_bat,Flame Bat,ค้างคาวเปลวไฟ,87,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.002,volcano|lavavent1|lavavent2|obsidian|smokevent|meteor1|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+fire_imp,Flame Imp,อิมป์เปลวไฟ,90,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.002,lavavent1|lavavent2|meteor1|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+mosquito,Giant Mosquito,ยุงยักษ์,62,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.002,swamp2|mangrove|pitcherfield|cocoonwood
+mother_bat,Mother Roost Bat,ค้างคาวแม่รัง,15,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.002,batcave
+echo_bat,Sonar Bat,ค้างคาวคลื่นเสียง,12,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.002,batcave
+lava_imp,Lava-Spitting Imp,อิมป์พ่นลาวา,90,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.002,lavavent1|lavavent2
+bat_crimson,Nightfall Bat · Bloodbird Red Form,ค้างคาวรัตติกาล · ร่างแดงเลือดนก,16,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.05,batcave
+imp_blue,Flame Imp · Electric Form,อิมป์เปลวไฟ · ร่างไฟฟ้า,88,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.05,lavavent2
+blast_imp,Exploding Earth Imp,อิมป์ดินระเบิด,78,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.002,minecart
+root_crawler_crimson,Blackroot Inchworm · Blood Red Form,ตัวคืบรากดำ · ร่างแดงเลือด,96,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.05,blackroots
+kite_bat,Torn Kite Bat,ค้างคาวว่าวขาด,54,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.002,ropebridge
+kite_bat_crimson,Torn Kite Bat · Red Kite Form,ค้างคาวว่าวขาด · ร่างว่าวแดง,54,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.05,ropebridge
+mud_leech,Giant Mud Leech,ปลิงโคลนยักษ์,28,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.002,stiltvillage
+mud_leech_red,Giant Mud Leech · Blood Form,ปลิงโคลนยักษ์ · ร่างเลือด,28,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.05,stiltvillage
+vial_imp,Poison Bottle Imp,อิมป์ขวดพิษ,66,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.002,poisonvillage
+vial_imp_gold,Poison Bottle Imp · Gold Form,อิมป์ขวดพิษ · ร่างทอง,66,False,rune,boil,Blood Boil Rune,Blood Boil Rune,0.05,poisonvillage
+bat_king,Bat King,ราชาค้างคาว,22,True,rune,boil,Blood Boil Rune,Blood Boil Rune,0.8,batnest
+baphomet_root,Baphomet · Root-Possessed Form,บาโฟเม็ด ร่างรากสิง,99,True,rune,boil,Blood Boil Rune,Blood Boil Rune,0.8,
+bat,Nightfall Bat,ค้างคาวรัตติกาล,79,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.002,farm|graveyard|lake|batcave|batnest|weepgarden|willows|shipwreck|shipgrave|diggervillage|wreathfield|giantbones|quarry1|quarry2|quarry3
+fire_bat,Flame Bat,ค้างคาวเปลวไฟ,87,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.002,volcano|lavavent1|lavavent2|obsidian|smokevent|meteor1|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+fire_imp,Flame Imp,อิมป์เปลวไฟ,90,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.002,lavavent1|lavavent2|meteor1|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+mosquito,Giant Mosquito,ยุงยักษ์,62,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.002,swamp2|mangrove|pitcherfield|cocoonwood
+mother_bat,Mother Roost Bat,ค้างคาวแม่รัง,15,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.002,batcave
+echo_bat,Sonar Bat,ค้างคาวคลื่นเสียง,12,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.002,batcave
+lava_imp,Lava-Spitting Imp,อิมป์พ่นลาวา,90,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.002,lavavent1|lavavent2
+bat_crimson,Nightfall Bat · Bloodbird Red Form,ค้างคาวรัตติกาล · ร่างแดงเลือดนก,16,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.05,batcave
+imp_blue,Flame Imp · Electric Form,อิมป์เปลวไฟ · ร่างไฟฟ้า,88,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.05,lavavent2
+blast_imp,Exploding Earth Imp,อิมป์ดินระเบิด,78,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.002,minecart
+root_crawler_crimson,Blackroot Inchworm · Blood Red Form,ตัวคืบรากดำ · ร่างแดงเลือด,96,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.05,blackroots
+kite_bat,Torn Kite Bat,ค้างคาวว่าวขาด,54,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.002,ropebridge
+kite_bat_crimson,Torn Kite Bat · Red Kite Form,ค้างคาวว่าวขาด · ร่างว่าวแดง,54,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.05,ropebridge
+mud_leech,Giant Mud Leech,ปลิงโคลนยักษ์,28,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.002,stiltvillage
+mud_leech_red,Giant Mud Leech · Blood Form,ปลิงโคลนยักษ์ · ร่างเลือด,28,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.05,stiltvillage
+vial_imp,Poison Bottle Imp,อิมป์ขวดพิษ,66,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.002,poisonvillage
+vial_imp_gold,Poison Bottle Imp · Gold Form,อิมป์ขวดพิษ · ร่างทอง,66,False,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.05,poisonvillage
+bat_king,Bat King,ราชาค้างคาว,22,True,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.8,batnest
+baphomet_root,Baphomet · Root-Possessed Form,บาโฟเม็ด ร่างรากสิง,99,True,rune,lastgasp,Last Gasp Rune,Last Gasp Rune,0.8,
+bat,Nightfall Bat,ค้างคาวรัตติกาล,79,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.002,farm|graveyard|lake|batcave|batnest|weepgarden|willows|shipwreck|shipgrave|diggervillage|wreathfield|giantbones|quarry1|quarry2|quarry3
+fire_bat,Flame Bat,ค้างคาวเปลวไฟ,87,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.002,volcano|lavavent1|lavavent2|obsidian|smokevent|meteor1|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+fire_imp,Flame Imp,อิมป์เปลวไฟ,90,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.002,lavavent1|lavavent2|meteor1|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+mosquito,Giant Mosquito,ยุงยักษ์,62,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.002,swamp2|mangrove|pitcherfield|cocoonwood
+mother_bat,Mother Roost Bat,ค้างคาวแม่รัง,15,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.002,batcave
+echo_bat,Sonar Bat,ค้างคาวคลื่นเสียง,12,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.002,batcave
+lava_imp,Lava-Spitting Imp,อิมป์พ่นลาวา,90,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.002,lavavent1|lavavent2
+bat_crimson,Nightfall Bat · Bloodbird Red Form,ค้างคาวรัตติกาล · ร่างแดงเลือดนก,16,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.05,batcave
+imp_blue,Flame Imp · Electric Form,อิมป์เปลวไฟ · ร่างไฟฟ้า,88,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.05,lavavent2
+blast_imp,Exploding Earth Imp,อิมป์ดินระเบิด,78,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.002,minecart
+root_crawler_crimson,Blackroot Inchworm · Blood Red Form,ตัวคืบรากดำ · ร่างแดงเลือด,96,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.05,blackroots
+kite_bat,Torn Kite Bat,ค้างคาวว่าวขาด,54,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.002,ropebridge
+kite_bat_crimson,Torn Kite Bat · Red Kite Form,ค้างคาวว่าวขาด · ร่างว่าวแดง,54,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.05,ropebridge
+mud_leech,Giant Mud Leech,ปลิงโคลนยักษ์,28,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.002,stiltvillage
+mud_leech_red,Giant Mud Leech · Blood Form,ปลิงโคลนยักษ์ · ร่างเลือด,28,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.05,stiltvillage
+vial_imp,Poison Bottle Imp,อิมป์ขวดพิษ,66,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.002,poisonvillage
+vial_imp_gold,Poison Bottle Imp · Gold Form,อิมป์ขวดพิษ · ร่างทอง,66,False,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.05,poisonvillage
+bat_king,Bat King,ราชาค้างคาว,22,True,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.8,batnest
+baphomet_root,Baphomet · Root-Possessed Form,บาโฟเม็ด ร่างรากสิง,99,True,rune,bloodsip,Wounded Thirst Rune,Wounded Thirst Rune,0.8,
+bat,Nightfall Bat,ค้างคาวรัตติกาล,79,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.002,farm|graveyard|lake|batcave|batnest|weepgarden|willows|shipwreck|shipgrave|diggervillage|wreathfield|giantbones|quarry1|quarry2|quarry3
+fire_bat,Flame Bat,ค้างคาวเปลวไฟ,87,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.002,volcano|lavavent1|lavavent2|obsidian|smokevent|meteor1|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+fire_imp,Flame Imp,อิมป์เปลวไฟ,90,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.002,lavavent1|lavavent2|meteor1|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+mosquito,Giant Mosquito,ยุงยักษ์,62,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.002,swamp2|mangrove|pitcherfield|cocoonwood
+mother_bat,Mother Roost Bat,ค้างคาวแม่รัง,15,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.002,batcave
+echo_bat,Sonar Bat,ค้างคาวคลื่นเสียง,12,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.002,batcave
+lava_imp,Lava-Spitting Imp,อิมป์พ่นลาวา,90,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.002,lavavent1|lavavent2
+bat_crimson,Nightfall Bat · Bloodbird Red Form,ค้างคาวรัตติกาล · ร่างแดงเลือดนก,16,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.05,batcave
+imp_blue,Flame Imp · Electric Form,อิมป์เปลวไฟ · ร่างไฟฟ้า,88,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.05,lavavent2
+blast_imp,Exploding Earth Imp,อิมป์ดินระเบิด,78,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.002,minecart
+root_crawler_crimson,Blackroot Inchworm · Blood Red Form,ตัวคืบรากดำ · ร่างแดงเลือด,96,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.05,blackroots
+kite_bat,Torn Kite Bat,ค้างคาวว่าวขาด,54,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.002,ropebridge
+kite_bat_crimson,Torn Kite Bat · Red Kite Form,ค้างคาวว่าวขาด · ร่างว่าวแดง,54,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.05,ropebridge
+mud_leech,Giant Mud Leech,ปลิงโคลนยักษ์,28,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.002,stiltvillage
+mud_leech_red,Giant Mud Leech · Blood Form,ปลิงโคลนยักษ์ · ร่างเลือด,28,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.05,stiltvillage
+vial_imp,Poison Bottle Imp,อิมป์ขวดพิษ,66,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.002,poisonvillage
+vial_imp_gold,Poison Bottle Imp · Gold Form,อิมป์ขวดพิษ · ร่างทอง,66,False,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.05,poisonvillage
+bat_king,Bat King,ราชาค้างคาว,22,True,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.8,batnest
+baphomet_root,Baphomet · Root-Possessed Form,บาโฟเม็ด ร่างรากสิง,99,True,rune,bloodward,Blood Ward Rune,Blood Ward Rune,0.8,
+bat,Nightfall Bat,ค้างคาวรัตติกาล,79,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.002,farm|graveyard|lake|batcave|batnest|weepgarden|willows|shipwreck|shipgrave|diggervillage|wreathfield|giantbones|quarry1|quarry2|quarry3
+fire_bat,Flame Bat,ค้างคาวเปลวไฟ,87,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.002,volcano|lavavent1|lavavent2|obsidian|smokevent|meteor1|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+fire_imp,Flame Imp,อิมป์เปลวไฟ,90,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.002,lavavent1|lavavent2|meteor1|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+mosquito,Giant Mosquito,ยุงยักษ์,62,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.002,swamp2|mangrove|pitcherfield|cocoonwood
+mother_bat,Mother Roost Bat,ค้างคาวแม่รัง,15,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.002,batcave
+echo_bat,Sonar Bat,ค้างคาวคลื่นเสียง,12,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.002,batcave
+lava_imp,Lava-Spitting Imp,อิมป์พ่นลาวา,90,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.002,lavavent1|lavavent2
+bat_crimson,Nightfall Bat · Bloodbird Red Form,ค้างคาวรัตติกาล · ร่างแดงเลือดนก,16,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.05,batcave
+imp_blue,Flame Imp · Electric Form,อิมป์เปลวไฟ · ร่างไฟฟ้า,88,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.05,lavavent2
+blast_imp,Exploding Earth Imp,อิมป์ดินระเบิด,78,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.002,minecart
+root_crawler_crimson,Blackroot Inchworm · Blood Red Form,ตัวคืบรากดำ · ร่างแดงเลือด,96,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.05,blackroots
+kite_bat,Torn Kite Bat,ค้างคาวว่าวขาด,54,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.002,ropebridge
+kite_bat_crimson,Torn Kite Bat · Red Kite Form,ค้างคาวว่าวขาด · ร่างว่าวแดง,54,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.05,ropebridge
+mud_leech,Giant Mud Leech,ปลิงโคลนยักษ์,28,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.002,stiltvillage
+mud_leech_red,Giant Mud Leech · Blood Form,ปลิงโคลนยักษ์ · ร่างเลือด,28,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.05,stiltvillage
+vial_imp,Poison Bottle Imp,อิมป์ขวดพิษ,66,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.002,poisonvillage
+vial_imp_gold,Poison Bottle Imp · Gold Form,อิมป์ขวดพิษ · ร่างทอง,66,False,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.05,poisonvillage
+bat_king,Bat King,ราชาค้างคาว,22,True,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.8,batnest
+baphomet_root,Baphomet · Root-Possessed Form,บาโฟเม็ด ร่างรากสิง,99,True,rune,bloodseal,Blood Seal Rune,Blood Seal Rune,0.8,
+slime_lava,Lava Slime,สไลม์ลาวา,78,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,volcano|lavavent1|lavalake|meteor3
+scorpion,Red Scorpion,แมงป่องแดง,82,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,canyon|volcano|goldsluice|dustgulch
+salamander,Salamander,ซาลาแมนเดอร์,84,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,volcano|lavavent1|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
+magma_golem,Lava Golem,โกเลมลาวา,89,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,volcano|lavavent2|obsidian|lavalake|smokevent|meteor4|meteor5|meteor6|meteor7
+fire_bat,Flame Bat,ค้างคาวเปลวไฟ,87,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,volcano|lavavent1|lavavent2|obsidian|smokevent|meteor3|meteor4|meteor5|meteor6|meteor7
+lava_worm,Lava Worm,หนอนลาวา,89,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,lavavent1|lavavent2|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+fire_imp,Flame Imp,อิมป์เปลวไฟ,90,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,lavavent1|lavavent2|meteor2|meteor3|meteor4|meteor5|meteor6|meteor7
+candle_minion,Candle's Henchman,ลูกน้องแคนเดิล,86,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,canal|sluicegate|warehouses|shipyard
+spit_scorpion,Venom-Shot Scorpion,แมงป่องยิงพิษ,77,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,canyon3|dryoasis|antlionpits|raiderfort
+sand_lizard,Sand Lizard Leader,กิ้งก่าทรายจ่าฝูง,80,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,canyon3|dryoasis|antlionpits|raiderfort
+lava_imp,Lava-Spitting Imp,อิมป์พ่นลาวา,90,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,lavavent1|lavavent2
+magma_blob,Splitting Magma Blob,ก้อนแมกมาแตกตัว,87,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,lavavent1|lavavent2
+scorpion_copper,Red Scorpion · Copper Form,แมงป่องแดง · ร่างทองแดง,79,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,canyon3|dryoasis|antlionpits|raiderfort
+imp_blue,Flame Imp · Electric Form,อิมป์เปลวไฟ · ร่างไฟฟ้า,88,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,lavavent2
+lava_eel,Lava Eel,ปลาไหลลาวา,84,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,lavalake
+lava_eel_azure,Lava Eel · Electric Form,ปลาไหลลาวา · ร่างไฟฟ้า,84,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,lavalake
+sailback,Sailback Lizard,กิ้งก่าหลังใบเรือ,92,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,hotsprings
+sailback_blue,Sailback Lizard · Blue Sail Form,กิ้งก่าหลังใบเรือ · ร่างใบเรือฟ้า,92,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,hotsprings
+cinder_brute,Cinder Giant,ยักษ์เถ้าถ่าน,84,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,smokevent
+steam_wisp,Steam Sprite,ภูตไอร้อน,84,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,obsidian
+mirage_wisp,Mirage Sprite,ภูตภาพลวงตา,80,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,dryoasis
+mirage_wisp_blue,Mirage Sprite · Blue Mirage Form,ภูตภาพลวงตา · ร่างภาพลวงฟ้า,80,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,dryoasis
+magma_frog,Fire-Spitting Lava Frog,กบลาวาพ่นไฟ,84,False,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,lavalake
+lava_dragon,Lava Dragon,มังกรลาวา,99,True,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,lavavent2
+sb_candle,Madame Candle,มาดามแคนเดิล,84,True,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,canal
+sb_lumen3,Old Lumen · The Last Flame,ตาลูเมน · ไฟดวงสุดท้าย,99,True,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,
+drakos,"Dragos, the Lava-Mad Warrior",ดราโกส นักรบคลั่งลาวา,86,True,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,volcano|obsidian|lavalake|smokevent
+orla,"Orla, the Island Fire-Lighter",ออร์ลา ผู้จุดไฟบนเกาะ,94,True,rune,spmeteor,Meteor Spell Rune,รูนอุกกาบาตถล่ม,0.002,isle|reefs|lighthouse|shipgrave
+paper_blade,Paper Blade,ใบมีดกระดาษ,87,False,rune,spthunder,Thunder Spell Rune,รูนสายฟ้าฟาด,0.002,ledger1|ledger2
+bell_puppet,Bell Puppet,หุ่นระฆัง,99,False,rune,spthunder,Thunder Spell Rune,รูนสายฟ้าฟาด,0.002,bell1|bell2|bell3|bell4|bell5|bell6|bell7
+dust_devil,Sandstorm Ghost,ผีพายุทราย,80,False,rune,spthunder,Thunder Spell Rune,รูนสายฟ้าฟาด,0.002,canyon3|dryoasis|antlionpits|raiderfort
+pterosaur,Pterosaur,เทอโรซอร์,95,False,rune,spthunder,Thunder Spell Rune,รูนสายฟ้าฟาด,0.002,prime2|fernvale|ammonbeach|pteronest|amberwood
+bomb_bell,Exploding Mini Bell,ระฆังจิ๋วระเบิด,99,False,rune,spthunder,Thunder Spell Rune,รูนสายฟ้าฟาด,0.002,bell1|bell2|bell3|bell4|bell5|bell6|bell7
+bell_lead,Bell Puppet Leader,หุ่นระฆังจ่าฝูง,99,False,rune,spthunder,Thunder Spell Rune,รูนสายฟ้าฟาด,0.002,bell1|bell2|bell3|bell4|bell5|bell6|bell7
+bell_silver,Bell Puppet · Silver Form,หุ่นระฆัง · ร่างเงิน,99,False,rune,spthunder,Thunder Spell Rune,รูนสายฟ้าฟาด,0.002,bell4|bell5|bell6|bell7
+weather_rooster,Weathervane Rooster,ไก่ใบพัดลม,99,False,rune,spthunder,Thunder Spell Rune,รูนสายฟ้าฟาด,0.002,rooftops
+clockwork_owl,Wind-Up Owl,นกฮูกไขลาน,99,False,rune,spthunder,Thunder Spell Rune,รูนสายฟ้าฟาด,0.002,clocksquare
+clockwork_owl_silver,Wind-Up Owl · Silver Form,นกฮูกไขลาน · ร่างเงิน,99,False,rune,spthunder,Thunder Spell Rune,รูนสายฟ้าฟาด,0.002,clocksquare
+paper_blade,Paper Blade,ใบมีดกระดาษ,87,False,rune,splord,Lord of Thunder Spell Rune,รูนเจ้าแห่งอสนี,0.002,ledger1|ledger2
+bell_puppet,Bell Puppet,หุ่นระฆัง,99,False,rune,splord,Lord of Thunder Spell Rune,รูนเจ้าแห่งอสนี,0.002,bell1|bell2|bell3|bell4|bell5|bell6|bell7
+dust_devil,Sandstorm Ghost,ผีพายุทราย,80,False,rune,splord,Lord of Thunder Spell Rune,รูนเจ้าแห่งอสนี,0.002,canyon3|dryoasis|antlionpits|raiderfort
+pterosaur,Pterosaur,เทอโรซอร์,95,False,rune,splord,Lord of Thunder Spell Rune,รูนเจ้าแห่งอสนี,0.002,prime2|fernvale|ammonbeach|pteronest|amberwood
+bomb_bell,Exploding Mini Bell,ระฆังจิ๋วระเบิด,99,False,rune,splord,Lord of Thunder Spell Rune,รูนเจ้าแห่งอสนี,0.002,bell1|bell2|bell3|bell4|bell5|bell6|bell7
+bell_lead,Bell Puppet Leader,หุ่นระฆังจ่าฝูง,99,False,rune,splord,Lord of Thunder Spell Rune,รูนเจ้าแห่งอสนี,0.002,bell1|bell2|bell3|bell4|bell5|bell6|bell7
+bell_silver,Bell Puppet · Silver Form,หุ่นระฆัง · ร่างเงิน,99,False,rune,splord,Lord of Thunder Spell Rune,รูนเจ้าแห่งอสนี,0.002,bell4|bell5|bell6|bell7
+weather_rooster,Weathervane Rooster,ไก่ใบพัดลม,99,False,rune,splord,Lord of Thunder Spell Rune,รูนเจ้าแห่งอสนี,0.002,rooftops
+clockwork_owl,Wind-Up Owl,นกฮูกไขลาน,99,False,rune,splord,Lord of Thunder Spell Rune,รูนเจ้าแห่งอสนี,0.002,clocksquare
+clockwork_owl_silver,Wind-Up Owl · Silver Form,นกฮูกไขลาน · ร่างเงิน,99,False,rune,splord,Lord of Thunder Spell Rune,รูนเจ้าแห่งอสนี,0.002,clocksquare
+kappa,Mistbog Kappa,กัปปะหนองหมอก,84,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,lake|floatvillage|willows
+shadow_heron,Shadow Heron,นกกระสาเงา,88,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,lake|floatvillage|willows
+plesio,Plesiosaur,พลีซิโอซอร์,97,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,prime2|ammonbeach|pteronest|amberwood
+ink_drop,Splitting Ink Drop,หยดหมึกแตกตัว,85,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,ledger1|ledger2
+coral_golem,Coral Golem,โกเลมปะการัง,92,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,reefs
+moat_turtle,Ironhead Moat Turtle,เต่าคูเมืองหัวเหล็ก,82,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,moat
+moat_turtle_jade,Ironhead Moat Turtle · Jade Form,เต่าคูเมืองหัวเหล็ก · ร่างหยก,82,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,moat
+needle_urchin,Splitting Sea Urchin,เม่นทะเลแตกตัว,92,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,reefs
+needle_urchin_gold,Splitting Sea Urchin · Gold Form,เม่นทะเลแตกตัว · ร่างทอง,92,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,reefs
+crayfish_brute,Giant Crayfish,กุ้งเครย์ฟิชยักษ์,88,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,willows
+crayfish_brute_red,Giant Crayfish · Boiled Red Form,กุ้งเครย์ฟิชยักษ์ · ร่างแดงสุก,88,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,willows
+kraken_arm,Kraken Tentacle,หนวดคราเคน,92,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,shipgrave
+kraken_arm_crimson,Kraken Tentacle · Deep Red Form,หนวดคราเคน · ร่างแดงเข้ม,92,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,shipgrave
+ammonite,Crawling Ammonite,แอมโมไนต์คลาน,98,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,ammonbeach
+ammonite_violet,Crawling Ammonite · Purple Pattern Form,แอมโมไนต์คลาน · ร่างลายม่วง,98,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,ammonbeach
+fog_hound,Mist Hound,หมาหมอก,92,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,lighthouse
+fog_hound_amber,Mist Hound · Amber Form,หมาหมอก · ร่างอำพัน,92,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,lighthouse
+raft_turtle,Raft-House Turtle,เต่าแพบ้าน,88,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,floatvillage
+sluice_spirit,Overflow Gate Sprite,ภูตน้ำล้นประตู,86,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,sluicegate
+lantern_jelly,Lantern Jellyfish,แมงกะพรุนตะเกียง,88,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,floatvillage|shipwreck
+lantern_jelly_rose,Lantern Jellyfish · Rose Pink Form,แมงกะพรุนตะเกียง · ร่างชมพูกุหลาบ,88,False,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,floatvillage
+lyria,"Liria, the Singer in the Mist",ลิเรีย นักร้องในหมอก,90,True,rune,spfrost,Frost Nova Spell Rune,รูนวงน้ำแข็ง,0.002,lake|floatvillage|willows|shipwreck
+wolf,Moonshadow Wolf,หมาป่าเงาจันทร์,82,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,prime|hotsprings
+raptor,Leaf Raptor,แร็พเตอร์ใบไม้,89,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,prime|tarpit|fernvale|hotsprings
+elder_treant,Ancient Giant Tree,ต้นไม้ยักษ์โบราณ,91,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,prime|tarpit|hotsprings
+rhino_beetle,Giant Rhino Beetle,ด้วงแรดยักษ์,89,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,prime|tarpit|hotsprings
+wooden_hand,Giant Puppet Hand,มือหุ่นยักษ์,92,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,puppet1|puppet2
+crystal_mole,Crystal-Digging Mole,ตุ่นขุดผลึก,71,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,canyon2|minecart|floodedmine|geodehall|minerscamp
+crystal_golem,Splitting Crystal Golem,โกเลมผลึกแตกตัว,72,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,canyon2|floodedmine|geodehall|minerscamp
+stone_vulture,Stone Vulture,นกแร้งหิน,77,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,canyon3|dryoasis|antlionpits|raiderfort
+sand_giant,Sandstone Giant,ยักษ์หินทราย,80,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,canyon3|dryoasis|antlionpits|raiderfort
+ankylo,Hammertail Ankylosaur,แองคิโลซอร์หางค้อน,98,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,prime2|tarpit|ammonbeach|pteronest|amberwood
+tiny_dino,Tiny Dino Leader,ไดโนจิ๋วจ่าฝูง,97,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,prime2|fernvale|ammonbeach|pteronest|amberwood
+hatchling,Wildwood Dragonling,ลูกมังกรไพร,96,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,prime2|ammonbeach|pteronest|amberwood
+root_worm,Burrowing Root Worm,หนอนรากมุดดิน,74,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,roots2
+cabinet_guard,Shield Filing Cabinet,ตู้เอกสารโล่,87,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,ledger1|ledger2
+raptor_plume,Leaf Raptor · Feathered Form,แร็พเตอร์ใบไม้ · ร่างขนนก,98,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,prime2|ammonbeach|pteronest|amberwood
+frill_lizard,Venom-Spitting Frill Lizard,กิ้งก่าแผงคอพ่นพิษ,92,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,fernvale
+milestone_golem,Walking Milestone,หลักไมล์เดินได้,72,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,travelgrave
+amber_golem,Amber Golem,โกเลมอำพัน,98,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,amberwood
+amber_golem_green,Amber Golem · Green Amber Form,โกเลมอำพัน · ร่างอำพันเขียว,98,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,amberwood
+tar_blob,Splitting Tar Blob,ก้อนน้ำมันดินแตกตัว,92,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,tarpit
+rock_armadillo_green,Red Rock Pangolin · Green Armor Form,ตัวนิ่มหินแดง · ร่างเกราะเขียว,78,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,dustgulch
+egg_thief,Egg-Thief Dino,ไดโนขโมยไข่,98,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,pteronest
+egg_thief_pink,Egg-Thief Dino · Pink Fur Form,ไดโนขโมยไข่ · ร่างขนชมพู,98,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,pteronest
+marble_hound,Marble Hound,หมาหินอ่อน,99,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,whitestatues
+marble_hound_gold,Marble Hound · Gold Crack Form,หมาหินอ่อน · ร่างรอยร้าวทอง,99,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,whitestatues
+geode_hopper_blue,Leaping Geode · Blue Crystal Form,หินจีโอดกระโดด · ร่างผลึกฟ้า,72,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,geodehall
+woolly_calf,Woolly Mammoth Calf,ลูกช้างขนยาว,92,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,tarpit
+woolly_calf_snow,Woolly Mammoth Calf · Snow Form,ลูกช้างขนยาว · ร่างหิมะ,92,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,tarpit
+horsetail_mantis,Ponytail Mantis,ตั๊กแตนตำข้าวหางม้า,92,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,fernvale
+horsetail_mantis_violet,Ponytail Mantis · Purple Form,ตั๊กแตนตำข้าวหางม้า · ร่างม่วง,92,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,fernvale
+gate_gear,Sluice Gear,เฟืองประตูน้ำ,86,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,sluicegate
+gate_gear_copper,Sluice Gear · Copper Form,เฟืองประตูน้ำ · ร่างทองแดง,86,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,sluicegate
+obsidian_knight,Black Glass Knight,อัศวินแก้วดำ,84,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,obsidian
+obsidian_knight_ruby,Black Glass Knight · Ruby Form,อัศวินแก้วดำ · ร่างทับทิม,84,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,obsidian
+saw_beetle,Sawtooth Beetle,ด้วงฟันเลื่อย,86,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,shipyard
+saw_beetle_gold,Sawtooth Beetle · Brass Form,ด้วงฟันเลื่อย · ร่างทองเหลือง,86,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,shipyard
+sand_shark,Sand Shark,ฉลามทราย,80,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,raiderfort
+sand_shark_teal,Sand Shark · Blue Hide Form,ฉลามทราย · ร่างหนังฟ้า,80,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,raiderfort
+serpent_figurehead,Sea Serpent Figurehead,หัวเรืองูทะเล,88,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,shipwreck
+rivet_bat,Rivet Bat,ค้างคาวหมุดย้ำ,86,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,shipyard
+rust_crab_brass,Mine Rust Crab · Brass Form,ปูสนิมเหมือง · ร่างทองเหลือง,72,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,floodedmine
+antlion,Giant Antlion,แมลงช้างยักษ์,80,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,antlionpits
+antlion_blue,Giant Antlion · Indigo Shell Form,แมลงช้างยักษ์ · ร่างเปลือกคราม,80,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,antlionpits
+willow_hand,Willow Branch Hand,มือกิ่งหลิว,88,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,willows
+rail_spider,Rail Spider,แมงมุมรางเหล็ก,78,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,minecart
+rail_spider_copper,Rail Spider · Copper Form,แมงมุมรางเหล็ก · ร่างทองแดง,78,False,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,minecart
+sb_gorm,"Gorm, King of Demon Horns",กอร์ม ราชาเขาอสูร,82,True,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,fernvale
+dragon_mother,Wildwood Dragon Mother,แม่มังกรไพร,98,True,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,prime2
+bartho,"Bartho, Gunslinger of the Abandoned Mine",บาร์โธ มือปืนเหมืองร้าง,82,True,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,canyon|canyon2|canyon3|minecart|goldsluice|dustgulch|floodedmine|geodehall|minerscamp|dryoasis|antlionpits|raiderfort
+talon,"Talon, Blackroot Dragon Knight",ทาลอน อัศวินมังกรรากดำ,99,True,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,prime|prime2|tarpit|fernvale|hotsprings|ammonbeach|pteronest|amberwood
+elwin,"Elwin, the Northern Wolf Herder",เอลวิน คนเลี้ยงหมาป่าทางเหนือ,74,True,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,nroad|silentfarm|roadinn|travelgrave
+rook,"Rock, the Gate Guard Who Never Changed Shifts",ร็อค ยามประตูที่ไม่เคยเปลี่ยนเวร,84,True,rune,spquake,Earth Spike Spell Rune,รูนหินแหลมพสุธา,0.002,outer|nightmarket|tannery|moat
+cardinal_puppet,Cardinal's Puppet,หุ่นของคาร์ดินัล,99,False,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,cathedral|whitestatues|clocksquare|rooftops
+temple_soldier,Temple Soldier,ทหารวิหาร,99,False,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,cathedral|whitestatues|clocksquare|rooftops
+star_crystal,Living Star Crystal,ผลึกดาวมีชีวิต,99,False,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,grave1|grave2
+glass_warden,Glass Floor Warden,ผู้เฝ้าพื้นแก้ว,99,False,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,grave1|grave2
+tiny_meteor,Mini Meteor,ดาวตกจิ๋ว,99,False,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,grave1|grave2
+sb_severin,Cardinal Severin,คาร์ดินัลเซเวริน,99,True,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,cathedral
+aurelion,"Aurelian, the Fallen Star",ออเรเลียน ดาวที่ตกลงมา,99,True,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,
+sb_aurel,Saint Aurel,นักบุญออเรล,99,True,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,grave2
+sb_aurel2,Saint Aurel · The Awakened Star,นักบุญออเรล · ดาวที่ตื่น,99,True,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,
+skeleton,Skeleton Soldier,โครงกระดูกทหาร,75,False,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,canyon|goldsluice|dustgulch
+hollow_plowman,Hollow Plowing Farmer,ชาวนากลวงไถนา,72,False,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,silentfarm
+hollow_plowman_rust,Hollow Plowing Farmer · Red Rust Form,ชาวนากลวงไถนา · ร่างสนิมแดง,72,False,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,silentfarm
+lamp_vendor,Hollow Lantern Seller,คนขายตะเกียงกลวง,82,False,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,nightmarket
+anchor_brute,Anchor-Dragging Giant,ยักษ์ลากสมอ,92,False,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,shipgrave
+dock_brute,Hollow Sack Porter,กุลีกลวงแบกกระสอบ,86,False,rune,spmagnus,Magnus Spell Rune,รูนวงเวทแสงขับมาร,0.002,warehouses
+bat,Nightfall Bat,ค้างคาวรัตติกาล,79,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,lake|willows|shipwreck|shipgrave
+mist_wraith,Shadowmist Sprite,ภูตหมอกเงา,92,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,lake|isle|floatvillage|willows|shipwreck|reefs|lighthouse
+hollow_villager,Hollow Villager,ชาวบ้านกลวง,72,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,nroad|silentfarm|roadinn|travelgrave
+shadow_crow,Shadow Crow,อีกาเงา,93,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,dark|blackroots|shadowpath|treeedge
+hollow_guard,Hollow Guard,ยามกลวง,82,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,outer|nightmarket|tannery|moat
+hollow_carthorse,Hollow Cart Horse,ม้าลากเกวียนกลวง,82,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,outer|nightmarket|tannery|moat
+light_filler,Light Filler,คนกรอกแสง,86,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,canal|sluicegate|warehouses|shipyard
+hollow_lamplighter,Hollow Lightkeeper,ผู้จุดตะเกียงกลวง,88,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,ledger1|ledger2
+lightless_deer,Lightless Deer,กวางไร้แสง,96,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,dark|blackroots|shadowpath
+hollow_bellringer,Hollow Bell Ringer,ผู้ตีระฆังกลวง,99,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,bell1|bell2|bell3|bell4|bell5|bell6|bell7
+rootbound_hound,Root-Possessed Hound,หมารากสิง,96,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,treeedge
+rootbound_hound_frost,Root-Possessed Hound · Dew Form,หมารากสิง · ร่างน้ำค้าง,96,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,treeedge
+shade_walker,Walking Shadow,เงาเดินได้,96,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,shadowpath
+shade_walker_violet,Walking Shadow · Violet Shadow Form,เงาเดินได้ · ร่างเงาม่วง,96,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,shadowpath
+root_crawler,Blackroot Inchworm,ตัวคืบรากดำ,96,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,blackroots|treeedge
+root_crawler_crimson,Blackroot Inchworm · Blood Red Form,ตัวคืบรากดำ · ร่างแดงเลือด,96,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,blackroots
+tree_herald,Tree Herald,ผู้ประกาศต้นไม้,96,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,treeedge
+soot_sweeper,Chimney Sweep Ghost,ผีคนปัดปล่องไฟ,99,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,rooftops
+soot_sweeper_violet,Chimney Sweep Ghost · Purple Soot Form,ผีคนปัดปล่องไฟ · ร่างเขม่าม่วง,99,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,rooftops
+pickpocket_cat,Pickpocket Cat,แมวล้วงกระเป๋า,82,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,nightmarket
+pickpocket_cat_gold,Pickpocket Cat · Gold Fur Form,แมวล้วงกระเป๋า · ร่างขนทอง,82,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,nightmarket
+sb_quill,Brother Quill,บราเดอร์ควิลล์,88,True,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,ledger2
+sb_nocturne,Archbishop Nocturne,อาร์ชบิชอปโนคเทิร์น,90,True,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,isle
+pip,"Pip, the Shadow Under the Bridge",พิพ เงาใต้สะพาน,88,True,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,canal|sluicegate|warehouses|shipyard
+casper,"Casper, the Puppeteer",แคสเปอร์ คนเชิดหุ่น,99,True,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,cathedral|whitestatues|clocksquare|rooftops
+baphomet_root,Baphomet · Root-Possessed Form,บาโฟเม็ด ร่างรากสิง,99,True,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,
+ghost,Wisp Ghost,ผีดวงไฟ,96,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,dark|shadowpath
+flying_book,Flying Book,หนังสือบิน,84,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,ledger1|ledger2
+mist_citizen,Mist Townsfolk,ชาวเมืองหมอก,92,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,isle|reefs|lighthouse|shipgrave
+first_lamplighter,First Lightkeeper,ผู้จุดตะเกียงรุ่นแรก,99,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,grave1|grave2
+ghost_miner,Ghost Miner,คนงานเหมืองผี,69,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,minecart
+haunted_cart,Haunted Ore Cart,รถเข็นแร่ผีสิง,71,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,canyon2|minecart|floodedmine|geodehall|minerscamp
+book_gold,Flying Book · Gold Cover Form,หนังสือบิน · ร่างปกทอง,88,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,ledger2
+lamplighter_gold,First Lightkeeper · Gold Form,ผู้จุดตะเกียงรุ่นแรก · ร่างทอง,99,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,grave2
+ghost_sailor,Ghost Sailor,กะลาสีผี,88,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,shipwreck|shipgrave
+ghost_sailor_amber,Ghost Sailor · Amber Form,กะลาสีผี · ร่างอำพัน,88,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,shipwreck
+innkeeper_ghost,Innkeeper Ghost,ผีเจ้าของโรงเตี๊ยม,72,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,roadinn
+wanderer_ghost_ember,Traveler Ghost · Warm Fire Form,ผีนักเดินทาง · ร่างไฟอุ่น,72,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,travelgrave
+keeper_ghost,Lighthouse Keeper Ghost,ผีคนเฝ้าประภาคาร,92,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,lighthouse
+echo_bell,Silent Bell,กระดิ่งเงียบ,96,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,shadowpath
+cage_canary_blue,Caged Ghost Canary · Blue Fur Form,นกขมิ้นผีในกรง · ร่างขนฟ้า,72,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,minerscamp
+veiled_statue,Veiled Statue,รูปปั้นผ้าคลุมหน้า,99,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,whitestatues
+smoke_wraith,Blacksmoke Spirit,วิญญาณควันดำ,84,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,smokevent
+smoke_wraith_white,Blacksmoke Spirit · White Smoke Form,วิญญาณควันดำ · ร่างควันขาว,84,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,smokevent
+violet_wisp,Violet Light Sprite,ภูตแสงม่วง,96,False,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,blackroots|treeedge
+nyx,"Nix, the Wisp Keeper",นิกซ์ คนเลี้ยงภูตดวงไฟ,98,True,rune,spshadow,Shadow Meteor Spell Rune,รูนอุกกาบาตเงา,0.002,dark|blackroots|shadowpath|treeedge
+golem,Red Rock Golem,โกเลมหินแดง,78,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,canyon|goldsluice|dustgulch
+city_hound,Capital Stray,หมาจรเมืองหลวง,80,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,outer|nightmarket|tannery|moat
+faceless_puppet,Faceless Puppet,หุ่นไร้หน้า,94,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,dark|puppet1|puppet2|blackroots
+thread_binder,Thread Wrapper,ด้ายพันคน,94,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,puppet1|puppet2
+repair_puppet,Repairman Puppet,หุ่นช่างซ่อม,94,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,puppet1|puppet2
+spring_bomb,Exploding Spring Puppet,หุ่นสปริงระเบิด,92,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,puppet1|puppet2
+golem_crystal,Red Rock Golem · Crystal Form,โกเลมหินแดง · ร่างผลึก,72,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,canyon2|floodedmine|geodehall|minerscamp
+puppet_black,Faceless Puppet · Blackwood Form,หุ่นไร้หน้า · ร่างไม้ดำ,94,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,puppet2
+hour_knight,Clock Hand Knight,อัศวินเข็มนาฬิกา,99,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,clocksquare
+crate_spider,Crate Spider,แมงมุมลังไม้,86,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,warehouses
+crate_spider_ink,Crate Spider · Black Ink Form,แมงมุมลังไม้ · ร่างหมึกดำ,86,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,warehouses
+leather_wolf,Stitched-Hide Wolf,หมาป่าหนังเย็บ,82,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,tannery
+sb_aldric,Captain Aldric,กัปตันอัลดริก,80,True,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,outer
+sb_puppet1,Puppet No. 1,หุ่นหมายเลขหนึ่ง,92,True,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,dark
+sb_puppet6,Puppet No. 6,หุ่นที่ 6,93,True,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,puppet2
+hundred_string,Hundred-String Puppet,หุ่นร้อยเชือก,99,True,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,bell7
+sb_puppet2,Puppet No. 2,หุ่นที่ 2,89,True,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,puppet1
+sb_puppet3,Puppet No. 3,หุ่นที่ 3,90,True,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,puppet1
+sb_puppet4,Puppet No. 4,หุ่นที่ 4,91,True,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,puppet2
+sb_puppet5,Puppet No. 5,หุ่นที่ 5,92,True,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,puppet2
+slime_glow,Glow Slime,สไลม์เรืองแสง,90,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,dark
+canal_rat,Canal Rat,หนูคลอง,86,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,canal|cathedral|sluicegate|warehouses|shipyard|whitestatues|clocksquare|rooftops
+mother_bloom,Venom Mother Bloom,ดอกแม่พิษ,74,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,roots2
+poison_spore,Floating Poison Spore,สปอร์พิษลอย,71,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,roots2
+bloom_sprout,Venom Mother Larva,ตัวอ่อนต้นแม่พิษ,74,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,roots2
+poison_ladybug,Poison Ladybug,เต่าทองพิษ,71,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,roots2
+stew_slime_spicy,Cold Soup Slime · Chili Soup Form,สไลม์ซุปเย็นชืด · ร่างซุปพริก,72,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,roadinn
+vat_slime,Dye Pit Slime,สไลม์บ่อย้อม,82,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,tannery
+vat_slime_indigo,Dye Pit Slime · Indigo Dyed Form,สไลม์บ่อย้อม · ร่างย้อมคราม,82,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,tannery
+rattle_viper_blue,Red Rock Rattlesnake · Blue Scale Form,งูหางกระดิ่งหินแดง · ร่างเกล็ดฟ้า,78,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,goldsluice
+drain_frog,Drain Frog,กบท่อระบาย,82,False,rune,spwhirl,Whirlwind Spell Rune,รูนดาบพายุหมุน,0.002,moat
 slime_green,Leaf Slime,สไลม์ใบไม้,5,False,card,bl_card_slime_green,Leaf Slime Card,การ์ดสไลม์ใบไม้,0.01,farm
 slime_blue,Clearwater Slime,สไลม์น้ำใส,18,False,card,bl_card_slime_blue,Clearwater Slime Card,การ์ดสไลม์น้ำใส,0.01,meadow|marsh|tallgrass|appleslope|dandelion|apiary|beaverdam|reedmaze|eelhut
 slime_stone,Mossy Rock Slime,สไลม์หินตะไคร่,31,False,card,bl_card_slime_stone,Mossy Rock Slime Card,การ์ดสไลม์หินตะไคร่,0.01,woods|batcave|antmine1|acorngrove|hunterlodge|moonwell|quarry1|quarry2

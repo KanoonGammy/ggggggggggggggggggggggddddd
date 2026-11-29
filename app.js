@@ -3048,7 +3048,7 @@
       <div class="page-head">
         <div>
           <h1>💎 ${L('ค้นหาดรอป & สารบัญวัตถุดิบ', 'Drop Finder & Materials')}</h1>
-          <p>${L('ค้นหาไอเทม วัตถุดิบ การ์ด หรือรูนที่ดรอปจากมอนสเตอร์ พร้อมตัวกรองแมพ ธาตุ เลเวล % ดรอป และราคา', 'Search across 4,403 drops — filter by map, element, monster level, drop rate %, and price')}</p>
+          <p>${L('ค้นหาไอเทม วัตถุดิบ การ์ด หรือรูนที่ดรอปจากมอนสเตอร์ พร้อมตัวกรองแมพ ธาตุ เลเวล % ดรอป และราคา', 'Search across ' + fmt(FLAT_DROPS.length) + ' drops — filter by map, element, monster level, drop rate %, and price')}</p>
         </div>
       </div>
 
@@ -3174,7 +3174,7 @@
       <div class="page-head">
         <div>
           <h1>🧱 ${L('สารบัญวัตถุดิบทั้งหมด', 'Materials Directory')}</h1>
-          <p>${L('1,530 วัตถุดิบและของคราฟต์ กรองตามราคาหรือประเภทแล้วคลิกเพื่อดูมอนสเตอร์ที่ดรอป', '1,530 materials — filter by price/type and click to see drop sources')}</p>
+          <p>${L(fmt((W.materials || []).length) + ' วัตถุดิบและของคราฟต์ กรองตามราคาหรือประเภทแล้วคลิกเพื่อดูมอนสเตอร์ที่ดรอป', fmt((W.materials || []).length) + ' materials — filter by price/type and click to see drop sources')}</p>
         </div>
       </div>
 
@@ -3359,7 +3359,7 @@
       <div class="page-head">
         <div>
           <h1>🔮 ${L('รูน, เรลิก & คีย์สโตน', 'Runes, Relics & Keystones')}</h1>
-          <p>${L('รายละเอียดรูนทั้ง 3 ระดับ ราคาผสม มอนสเตอร์ที่ดรอป รวมถึงเรลิกและคีย์สโตน Season 2', 'All 47 runes across Tiers 1–3, merge prices, monster droppers, 10 relics, and 4 keystone branches')}</p>
+          <p>${L('รายละเอียดรูนทั้ง 3 ระดับ ราคาผสม มอนสเตอร์ที่ดรอป รวมถึงเรลิกและคีย์สโตน Season 2', 'All ' + Object.keys(RUNES).length + ' runes across Tiers 1–3, merge prices, monster droppers, 10 relics, and 4 keystone branches')}</p>
         </div>
       </div>
 

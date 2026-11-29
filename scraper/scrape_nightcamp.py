@@ -275,6 +275,40 @@ def main() -> None:
     rune_droppers: dict[str, list[dict[str, Any]]] = {}
     flat_drops: list[dict[str, Any]] = []
 
+    runes_cfg: dict[str, Any] = s2.get("runes", {})
+    dedicated_keys: set[str] = set()
+    for _tbl in ("gunDrop", "fireDrop", "lowDrop"):
+        for _rid, _rows in (runes_cfg.get(_tbl) or {}).items():
+            for _row in _rows or []:
+                if float(_row[1] or 0) > 0:
+                    dedicated_keys.add(f"{_rid}|{_row[0]}")
+
+    def add_rune_drop(mon_obj: dict[str, Any], rid: str, rate_pct: float, source: str, maps_list: list[str]) -> None:
+        rate_pct = round(rate_pct, 6)
+        robj = runes_dict.get(rid, {})
+        rn = robj.get("n", rid)
+        base = {
+            "monster_id": mon_obj["id"],
+            "monster_name": mon_obj.get("n", ""),
+            "monster_name_th": tr(mon_obj.get("n", "")),
+            "monster_lv": mon_obj.get("lv"),
+            "boss": bool(mon_obj.get("boss")),
+            "rate_pct": rate_pct,
+            "source": source,
+        }
+        rune_droppers.setdefault(rid, []).append(dict(base))
+        flat_drops.append(
+            {
+                **base,
+                "drop_type": "rune",
+                "target_id": rid,
+                "target_name": rn,
+                "target_name_th": tr(rn),
+                "maps": list(maps_list),
+                "map_names": [map_by_id[mp]["n"] if mp in map_by_id else mp for mp in maps_list],
+            }
+        )
+
     for m in monsters_raw:
         mid = m["id"]
         mn = m.get("n", "")
@@ -352,38 +386,41 @@ def main() -> None:
             )
 
         # Note: monster.rune chance is a fraction (0..1 -> multiply by 100 for %)
-        if m.get("rune"):
-            rid, frac = m["rune"][0], float(m["rune"][1])
-            rate_pct = round(frac * 100.0, 6)
-            robj = runes_dict.get(rid, {})
-            rn = robj.get("n", rid)
-            rn_th = tr(rn)
-            rune_droppers.setdefault(rid, []).append(
-                {
-                    "monster_id": mid,
-                    "monster_name": mn,
-                    "monster_name_th": mn_th,
-                    "monster_lv": mlv,
-                    "boss": mboss,
-                    "rate_pct": rate_pct,
-                }
-            )
-            flat_drops.append(
-                {
-                    "monster_id": mid,
-                    "monster_name": mn,
-                    "monster_name_th": mn_th,
-                    "monster_lv": mlv,
-                    "boss": mboss,
-                    "drop_type": "rune",
-                    "target_id": rid,
-                    "target_name": rn,
-                    "target_name_th": rn_th,
-                    "rate_pct": rate_pct,
-                    "maps": m_maps,
-                    "map_names": m_map_names,
-                }
-            )
+        # (monsters listed in a dedicated table - gunDrop / fireDrop / lowDrop - use that table's rate instead)
+        if m.get("rune") and f"{m['rune'][0]}|{mid}" not in dedicated_keys:
+            add_rune_drop(m, m["rune"][0], float(m["rune"][1]) * 100.0, "direct", m_maps)
+
+    # Dedicated per-rune drop tables (gun runes: scorpions, fire runes: salamander, low-HP blood runes: bats/imps/bosses)
+    for src, table in (("gun", runes_cfg.get("gunDrop") or {}), ("fire", runes_cfg.get("fireDrop") or {}), ("low", runes_cfg.get("lowDrop") or {})):
+        for rid, rows in table.items():
+            for row in rows or []:
+                mon_obj = mon_by_id.get(row[0])
+                frac = float(row[1] or 0)
+                if not mon_obj or frac <= 0:
+                    continue
+                add_rune_drop(mon_obj, rid, frac * 100.0, src, [mp for mp in (mon_obj.get("maps") or []) if mp is not None])
+
+    # Lv 70+ element spell runes: an extra roll on every monster of the element that spawns at Lv >= spell.lv
+    spell_cfg = runes_cfg.get("spell") or {}
+    spell_lv = float(spell_cfg.get("lv") or 70)
+    spell_rate_pct = float(spell_cfg.get("rate") or 0.00002) * 100.0
+    for el_key, rids in (spell_cfg.get("of") or {}).items():
+        for rid in rids or []:
+            for mon_obj in monsters_raw:
+                if mon_obj.get("el") != el_key:
+                    continue
+                all_maps = [mp for mp in (mon_obj.get("maps") or []) if mp is not None]
+
+                def _max_lv(mp_id: str) -> float:
+                    rng = ((map_by_id.get(mp_id) or {}).get("mlv") or {}).get(mon_obj["id"])
+                    if isinstance(rng, list) and len(rng) >= 2:
+                        return float(rng[1])
+                    return float(mon_obj.get("lv") or 0)
+
+                eligible = [mp for mp in all_maps if _max_lv(mp) >= spell_lv]
+                if not eligible and not (not all_maps and float(mon_obj.get("lv") or 0) >= spell_lv):
+                    continue
+                add_rune_drop(mon_obj, rid, spell_rate_pct, "spell", eligible)
 
     for lst in (item_droppers, mat_droppers, rune_droppers):
         for k in lst:
