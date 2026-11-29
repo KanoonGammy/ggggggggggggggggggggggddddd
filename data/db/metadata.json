@@ -4,7 +4,7 @@
   "season": "SS2 · v0.2",
   "s2_version": "v0.2 · Season 2 test · 6 Nov 2026",
   "wiki_built_at": "2026-11-26T18:06:59.246Z",
-  "scraped_at": "2026-11-29T06:24:03.802644+00:00",
+  "scraped_at": "2026-11-29T08:05:47.842025+00:00",
   "counts": {
     "items": 2135,
     "sets": 80,
@@ -45,7 +45,7 @@
     },
     {
       "path": "data/db/monsters.json",
-      "bytes": 923052
+      "bytes": 1099360
     },
     {
       "path": "data/db/maps.json",
@@ -108,7 +108,7 @@
     },
     {
       "path": "data/csv/monsters.csv",
-      "bytes": 93570,
+      "bytes": 111507,
       "rows": 482
     },
     {

@@ -286,13 +286,13 @@
   ];
   const GUN_DROP_MON_KEYS = new Set();
   const GUN_DROP_BY_MON = {};
-  for (const { table } of EXTRA_DROP_TABLES) {
+  for (const { src, table } of EXTRA_DROP_TABLES) {
     for (const [rid, rows] of Object.entries(table)) {
       for (const [mid, frac] of (rows || [])) {
         const f = Number(frac || 0);
         if (!(f > 0)) continue;
         GUN_DROP_MON_KEYS.add(`${rid}|${mid}`);
-        (GUN_DROP_BY_MON[mid] = GUN_DROP_BY_MON[mid] || []).push({ rid, ratePct: f * 100 });
+        (GUN_DROP_BY_MON[mid] = GUN_DROP_BY_MON[mid] || []).push({ rid, ratePct: f * 100, src });
       }
     }
   }
@@ -1082,6 +1082,7 @@
       (m.drops || []).map(([tid]) => [tid, IT[tid] && IT[tid].n]),
       (m.mats || []).map(([tid]) => [tid, MAT[tid] && MAT[tid].n]),
       m.rune ? [m.rune[0], RUNES[m.rune[0]] && RUNES[m.rune[0]].n] : '',
+      (GUN_DROP_BY_MON[m.id] || []).map((g) => [g.rid, RUNES[g.rid] && RUNES[g.rid].n]),
       cObj ? [cObj.cardName, cObj.artName, cObj.passives] : '',
       bm ? [bm.moves, bm.minion] : ''
     );
@@ -4183,16 +4184,17 @@
             }).join('')}
             ${(() => {
               const chips = [];
-              const gunDrops = GUN_DROP_BY_MON[m.id];
-              if (gunDrops && gunDrops.length) {
-                for (const gd of gunDrops) {
-                  const rObj = RUNES[gd.rid];
-                  chips.push(`<button type="button" class="chip-link" data-open="rune" data-id="${esc(gd.rid)}">${atlasImg('mats', `bl_rune_${gd.rid}_1`, 24)}<span>${esc(tr(rObj ? rObj.n : gd.rid))}</span><strong style="color:var(--purple)">${fmtPct(gd.ratePct)}</strong></button>`);
-                }
-              } else if (m.rune) {
+              const gunDrops = GUN_DROP_BY_MON[m.id] || [];
+              const srcLabel = { gun: L('รูนปืน (แทนรูนเจาะ)', 'Gun rune (replaces its pierce rune)'), fire: L('รูนไฟ (แทนรูนเผา)', 'Fire-mage rune (replaces its burn rune)'), low: L('รูนเลือดต่ำ (สุ่ม 1 ใน 5 ควบคู่รูนประจำตัว)', 'Low-life rune (one of five, beside its own rune)') };
+              // the monster's own rune roll first (unless a dedicated table already replaces it), then the dedicated tables
+              if (m.rune && !GUN_DROP_MON_KEYS.has(`${m.rune[0]}|${m.id}`)) {
                 const [rid, frac] = m.rune;
                 const rObj = RUNES[rid];
-                chips.push(`<button type="button" class="chip-link" data-open="rune" data-id="${esc(rid)}">${atlasImg('mats', `bl_rune_${rid}_1`, 24)}<span>${esc(tr(rObj ? rObj.n : rid))}</span><strong style="color:var(--purple)">${fmtPct(frac * 100)}</strong></button>`);
+                chips.push(`<button type="button" class="chip-link" title="${esc(L('รูนประจำตัวของมอน', "The monster's own rune"))}" data-open="rune" data-id="${esc(rid)}">${atlasImg('mats', `bl_rune_${rid}_1`, 24)}<span>${esc(tr(rObj ? rObj.n : rid))}</span><strong style="color:var(--purple)">${fmtPct(frac * 100)}</strong></button>`);
+              }
+              for (const gd of gunDrops) {
+                const rObj = RUNES[gd.rid];
+                chips.push(`<button type="button" class="chip-link" title="${esc(srcLabel[gd.src] || '')}" data-open="rune" data-id="${esc(gd.rid)}">${atlasImg('mats', `bl_rune_${gd.rid}_1`, 24)}<span>${esc(tr(rObj ? rObj.n : gd.rid))}</span><strong style="color:var(--purple)">${fmtPct(gd.ratePct)}</strong></button>`);
               }
               if (SPELL_CFG && SPELL_CFG.of) {
                 const spellMinLv = Number(SPELL_CFG.lv || 70);

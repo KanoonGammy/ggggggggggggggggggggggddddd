@@ -458,9 +458,27 @@ def main() -> None:
         boss_sets_norm.append(entry)
 
     # Monsters
+    # every rune a monster can drop (own rune, gun/fire/low-life tables, Lv70+ spell runes), inverted from rune_droppers
+    rune_by_mon: dict[str, list[dict[str, Any]]] = {}
+    for _rid, _rows in rune_droppers.items():
+        _rn = runes_dict.get(_rid, {}).get("n", _rid)
+        for _r in _rows:
+            rune_by_mon.setdefault(_r["monster_id"], []).append(
+                {
+                    "rune_id": _rid,
+                    "rune_name": _rn,
+                    "rune_name_th": tr(_rn),
+                    "rate_pct": _r["rate_pct"],
+                    "source": _r.get("source"),
+                }
+            )
+    for _v in rune_by_mon.values():
+        _v.sort(key=lambda x: (-x["rate_pct"], x["rune_id"]))
+
     monsters_norm: list[dict[str, Any]] = []
     for m in monsters_raw:
         entry = dict(m)
+        entry["rune_drops"] = rune_by_mon.get(m["id"], [])
         entry["name_th"] = tr(m.get("n", ""))
         entry["element_name"] = elements.get(m.get("el", "neutral"), m.get("el", "neutral"))
         entry["element_name_th"] = tr(entry["element_name"])
@@ -762,7 +780,7 @@ def main() -> None:
         "monsters.csv",
         [
             "id", "n", "name_th", "lv", "boss", "story", "el", "atkEl", "race", "arm", "armKind", "armBar",
-            "hp", "atk_min", "atk_max", "def", "mdef", "hit", "flee", "exp", "jexp", "maps", "drop_count", "mat_count",
+            "hp", "atk_min", "atk_max", "def", "mdef", "hit", "flee", "exp", "jexp", "maps", "drop_count", "mat_count", "rune_drops",
         ],
         [
             {
@@ -790,6 +808,9 @@ def main() -> None:
                 "maps": join_vals(m.get("maps")),
                 "drop_count": m.get("drop_count", 0),
                 "mat_count": m.get("mat_count", 0),
+                "rune_drops": "; ".join(
+                    f"{r['rune_id']} {r['rate_pct']}% ({r['source']})" for r in m.get("rune_drops", [])
+                ),
             }
             for m in monsters_norm
         ],

@@ -1,4 +1,4 @@
-﻿# Night Camp Wiki Database & Dashboard
+# Night Camp Wiki Database & Dashboard
 
 ฐานข้อมูลเกม **Night Camp** (Season 2 · `SS2 · v0.2`) ที่กวาดและจัดโครงสร้างจาก [play.nightcamp.app/wiki](https://play.nightcamp.app/wiki/index.html) พร้อม **Interactive Dashboard (ไทย / English)** และชุดข้อมูลพร้อมใช้งานทั้ง **JSON** และ **CSV (UTF-8 BOM สำหรับ Excel)**
 
