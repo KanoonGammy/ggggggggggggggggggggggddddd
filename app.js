@@ -1284,33 +1284,46 @@
 
   const HIGH_DROPS_BADGE = FLAT_DROPS.filter((d) => d.dtype === 'material' && d.ratePct >= 5 && (d.price || 0) >= 5).length;
 
-  // ------------------------------------------------------------------ Navigation Config
+  // ------------------------------------------------------------------ Navigation Config (Grouped for easy scanning)
   const NAV_ITEMS = [
-    { id: 'overview', icon: '📊', th: 'ภาพรวม & สถิติ', en: 'Overview & Stats', count: null },
-    { id: 'market', icon: '💰', th: 'ฟาร์มเงิน & กรองราคา', en: 'Price & Farm Filter', count: UNIFIED_MARKET.length },
-    { id: 'highdrops', icon: '🏆', th: 'ของดรอปแพง + เรทสูง', en: 'High-Value Drops', count: HIGH_DROPS_BADGE },
-    { id: 'guides', icon: '🧭', th: 'คู่มือบิลด์ (Build Guides)', en: 'Build Guides', count: 1 },
-    { id: 'cooking', icon: '🍲', th: 'ทำอาหาร & เมนูอาหาร', en: 'Cooking & Dishes', count: DISHES_LIST.length },
-    { id: 'monsters', icon: '👾', th: 'มอนสเตอร์ & บอส', en: 'Monsters & Bosses', count: (W.monsters || []).length },
-    { id: 'items', icon: '⚔️', th: 'อาวุธ & อุปกรณ์', en: 'Items & Gear', count: (W.items || []).length },
-    { id: 'sets', icon: '🛡️', th: 'เซ็ตอุปกรณ์', en: 'Equipment Sets', count: (W.sets || []).length + (W.bossSets || []).length },
-    { id: 'jobs', icon: '🧙', th: 'อาชีพ & สกิล', en: 'Jobs & Skills', count: (W.jobs || []).length },
-    { id: 'maps', icon: '🗺️', th: 'แผนที่ & โลก', en: 'Maps & World', count: (W.maps || []).length },
-    { id: 'drops', icon: '💎', th: 'ค้นหาดรอป & วัตถุดิบ', en: 'Drops & Materials', count: FLAT_DROPS.length },
-    { id: 'cards', icon: '🃏', th: 'การ์ดมอนสเตอร์', en: 'Monster Cards', count: CARDS_LIST.length },
-    { id: 'runes', icon: '🔮', th: 'รูน, เรลิก & คีย์สโตน', en: 'Runes & Relics', count: Object.keys(RUNES).length },
-    { id: 'quests', icon: '📜', th: 'เควสต์ & สกิลชีวิต', en: 'Quests & Life Skills', count: (W.quests || []).length },
-    { id: 'season2', icon: '🌙', th: 'Season 2 & Export', en: 'Season 2 & Export', count: null }
+    { id: 'overview', group: 'farm', icon: '📊', th: 'ภาพรวม & เริ่มด่วน', en: 'Overview & Quick Start', count: null },
+    { id: 'highdrops', group: 'farm', icon: '🏆', th: 'ของดรอปแพง + เรทสูง', en: 'High-Value Drops', count: HIGH_DROPS_BADGE },
+    { id: 'market', group: 'farm', icon: '💰', th: 'ฟาร์มเงิน & กรองราคา', en: 'Price & Farm Filter', count: UNIFIED_MARKET.length },
+    { id: 'cooking', group: 'farm', icon: '🍲', th: 'ทำอาหาร & เมนูอาหาร', en: 'Cooking & Dishes', count: DISHES_LIST.length },
+
+    { id: 'guides', group: 'build', icon: '🧭', th: 'คู่มือบิลด์ (Guides)', en: 'Build Guides', count: 1 },
+    { id: 'runes', group: 'build', icon: '🔮', th: 'รูน, เรลิก & คีย์สโตน', en: 'Runes & Relics', count: Object.keys(RUNES).length },
+    { id: 'cards', group: 'build', icon: '🃏', th: 'การ์ดมอนสเตอร์', en: 'Monster Cards', count: CARDS_LIST.length },
+    { id: 'items', group: 'build', icon: '⚔️', th: 'อาวุธ & อุปกรณ์', en: 'Items & Gear', count: (W.items || []).length },
+    { id: 'sets', group: 'build', icon: '🛡️', th: 'เซ็ตอุปกรณ์', en: 'Equipment Sets', count: (W.sets || []).length + (W.bossSets || []).length },
+    { id: 'jobs', group: 'build', icon: '🧙', th: 'อาชีพ & สกิล', en: 'Jobs & Skills', count: (W.jobs || []).length },
+
+    { id: 'drops', group: 'world', icon: '💎', th: 'ค้นหาดรอป & วัตถุดิบ', en: 'Drops & Materials', count: FLAT_DROPS.length },
+    { id: 'monsters', group: 'world', icon: '👾', th: 'มอนสเตอร์ & บอส', en: 'Monsters & Bosses', count: (W.monsters || []).length },
+    { id: 'maps', group: 'world', icon: '🗺️', th: 'แผนที่ & โลก', en: 'Maps & World', count: (W.maps || []).length },
+
+    { id: 'quests', group: 'sys', icon: '📜', th: 'เควสต์ & สกิลชีวิต', en: 'Quests & Life Skills', count: (W.quests || []).length },
+    { id: 'season2', group: 'sys', icon: '🌙', th: 'Season 2 & Export', en: 'Season 2 & Export', count: null }
+  ];
+
+  const NAV_GROUPS = [
+    { id: 'farm', th: 'หน้าหลัก & ฟาร์มเงิน', en: 'Home & Farming' },
+    { id: 'build', th: 'บิลด์ & ตัวละคร', en: 'Builds & Gear' },
+    { id: 'world', th: 'โลก, มอนสเตอร์ & ดรอป', en: 'World & Drops' },
+    { id: 'sys', th: 'เควสต์ & ระบบเกม', en: 'Quests & Systems' }
   ];
 
   function renderNav() {
-    $('#navMenu').innerHTML = NAV_ITEMS.map((item) => {
-      const label = L(item.th, item.en);
-      const badge = item.count != null ? `<span class="nav__badge">${fmt(item.count)}</span>` : '';
-      return `<button type="button" class="nav__item ${state.view === item.id ? 'is-active' : ''}" data-view="${item.id}">
-        <span class="nav__left"><span class="nav__icon">${item.icon}</span><span class="nav__label">${esc(label)}</span></span>
-        ${badge}
-      </button>`;
+    $('#navMenu').innerHTML = NAV_GROUPS.map((grp) => {
+      const itemsHtml = NAV_ITEMS.filter((it) => it.group === grp.id).map((item) => {
+        const label = L(item.th, item.en);
+        const badge = item.count != null ? `<span class="nav__badge">${fmt(item.count)}</span>` : '';
+        return `<button type="button" class="nav__item ${state.view === item.id ? 'is-active' : ''}" data-view="${item.id}">
+          <span class="nav__left"><span class="nav__icon">${item.icon}</span><span class="nav__label">${esc(label)}</span></span>
+          ${badge}
+        </button>`;
+      }).join('');
+      return `<div class="nav__group">${esc(L(grp.th, grp.en))}</div>${itemsHtml}`;
     }).join('');
     $('#seasonBadge').textContent = W.season || 'SS2 · v0.2';
     $('#buildInfo').textContent = `Built: ${String(W.at || '').slice(0, 10)} · ${fmt(Object.keys(DATA_TR).length)} TH strings`;
@@ -1488,10 +1501,43 @@
       <div class="page-head">
         <div>
           <h1>${L('Night Camp Wiki · ฐานข้อมูลเกมฉบับสมบูรณ์', 'Night Camp Wiki · Complete Game Database')}</h1>
-          <p>${L('รวบรวมข้อมูลจาก play.nightcamp.app/wiki พร้อมภาษาไทยและอังกฤษ', 'Scraped from play.nightcamp.app/wiki with full Thai & English support')} · <code>${esc(W.season || 'SS2')}</code> (${esc((S2 && S2.version) || '')})</p>
+          <p>${L('รวบรวมข้อมูลจาก play.nightcamp.app/wiki พร้อมภาษาไทยและอังกฤษ · คลิกชื่ออะไรก็ได้เพื่อดูรายละเอียด', 'Scraped from play.nightcamp.app/wiki with full Thai & English support · Click any name for full details')} · <code>${esc(W.season || 'SS2')}</code> (${esc((S2 && S2.version) || '')})</p>
         </div>
         <button type="button" class="btn btn--gold" data-jump="season2">📦 ${L('ดาวน์โหลด JSON / CSV', 'Export JSON / CSV')}</button>
       </div>
+
+      <div class="quick-actions">
+        <button type="button" class="quick-card" data-jump="drops">
+          <span class="quick-card__icon">💎</span>
+          <div>
+            <div class="quick-card__title">${L('หาที่ดรอปของ & วัตถุดิบ', 'Find Any Drop / Material')}</div>
+            <div class="quick-card__desc">${L(`ค้นหาจุดดรอป ${fmt(FLAT_DROPS.length)} รายการ แยกตามแมพและเลเวล`, `Search ${fmt(FLAT_DROPS.length)} drops by map & level`)}</div>
+          </div>
+        </button>
+        <button type="button" class="quick-card" data-jump="runes">
+          <span class="quick-card__icon">🔮</span>
+          <div>
+            <div class="quick-card__title">${L(`เช็คที่ดรอปรูน (${Object.keys(RUNES).length} รูน)`, `Rune Drop Finder (${Object.keys(RUNES).length})`)}</div>
+            <div class="quick-card__desc">${L('จัดกลุ่มตามแมพให้เลย ครบทั้งรูนทั่วไป ปืน ไฟ โปรเจกไทล์ อีลิต และเวท', 'Grouped by best map across all 7 rune rules')}</div>
+          </div>
+        </button>
+        <button type="button" class="quick-card" data-jump="highdrops">
+          <span class="quick-card__icon">🏆</span>
+          <div>
+            <div class="quick-card__title">${L('ฟาร์มเงินคุ้มสุด (เรทสูง+แพง)', 'Best Coin Farming Drops')}</div>
+            <div class="quick-card__desc">${L('คัดของขายลุงโกโก้ได้ทันที เรียงตามเงินเฉลี่ยต่อตัว & ความคุ้มเลือด', 'Vendor-ready drops ranked by EV/Kill & Coin/1k HP')}</div>
+          </div>
+        </button>
+        <button type="button" class="quick-card" data-jump="monsters">
+          <span class="quick-card__icon">👾</span>
+          <div>
+            <div class="quick-card__title">${L('มอนสเตอร์, อีลิต & บอส', 'Monsters, Elites & Bosses')}</div>
+            <div class="quick-card__desc">${L('ดูสเตตัส สกิลมอน แมพเกิด การ์ด และของดรอปครบทุกตัว', 'Inspect stats, skills, spawn maps, cards & drops')}</div>
+          </div>
+        </button>
+      </div>
+
+      ${buildWhatsNew()}
 
       <div class="kpi-grid">
         ${kpis.map((k) => `
@@ -1501,8 +1547,6 @@
             <div class="kpi-card__sub">${esc(k.sub)}</div>
           </div>`).join('')}
       </div>
-
-      ${buildWhatsNew()}
 
       <div class="grid-2">
         <section class="panel">
@@ -1697,13 +1741,24 @@
 
       <div class="filter-bar">
         <input class="input input--search" id="mkQ" type="search" value="${esc(st.q)}" placeholder="${L('ค้นหาชื่อของ / การ์ด / มอนสเตอร์ / แผนที่...', 'Search item, card, monster, map...')}">
-        <input class="input input--sm" id="mkMinP" type="text" inputmode="decimal" placeholder="Min c" value="${esc(st.minPrice)}">
-        <input class="input input--sm" id="mkMaxP" type="text" inputmode="decimal" placeholder="Max c" value="${esc(st.maxPrice)}">
-        <input class="input input--sm" id="mkMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="mkMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
+        <div class="field-group">
+          <span class="field-group__lbl">💰 ${L('ราคา', 'Price')}</span>
+          <input class="input" id="mkMinP" type="text" inputmode="decimal" placeholder="Min" value="${esc(st.minPrice)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="mkMaxP" type="text" inputmode="decimal" placeholder="Max" value="${esc(st.maxPrice)}">
+        </div>
+        <div class="field-group">
+          <span class="field-group__lbl">Lv</span>
+          <input class="input" id="mkMinLv" type="text" inputmode="numeric" placeholder="Min" value="${esc(st.minLv)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="mkMaxLv" type="text" inputmode="numeric" placeholder="Max" value="${esc(st.maxLv)}">
+        </div>
+        <div class="field-group">
+          <span class="field-group__lbl">${L('เรท >', 'Rate >')}</span>
+          <input class="input" id="mkMinR" type="text" inputmode="decimal" placeholder="%" value="${esc(st.minRate)}" title="${L('โอกาสดรอปมากกว่า (%)', 'Drop rate greater than (%)')}">
+        </div>
         <select class="select" id="mkEl"><option value="">${L('ทุกธาตุ (มอน)', 'All Elements')}</option>${elOpts}</select>
         <select class="select" id="mkMap"><option value="">${L('ทุกแมพ', 'All Maps')}</option>${mapOptionsHtml(st.map)}</select>
-        <input class="input input--sm" id="mkMinR" type="text" inputmode="decimal" placeholder="Drop >%" value="${esc(st.minRate)}" title="${L('โอกาสดรอปมากกว่า (%)', 'Drop rate greater than (%)')}">
         <select class="select" id="mkMonT">
           <option value="all" ${st.monType === 'all' ? 'selected' : ''}>${L('มอน: ทั้งหมด', 'Mon: All')}</option>
           <option value="normal" ${st.monType === 'normal' ? 'selected' : ''}>${L('เฉพาะมอนทั่วไป', 'Normal Only')}</option>
@@ -1862,8 +1917,12 @@
           <option value="">${L('ทุกสายสกิล', 'All Skills')}</option>
           ${['mine', 'wood', 'farm', 'fish'].map((sk) => `<option value="${sk}" ${st.craftSkill === sk ? 'selected' : ''}>${esc(sk.toUpperCase())}</option>`).join('')}
         </select>
-        <input class="input input--sm" id="crMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.craftMinLv)}">
-        <input class="input input--sm" id="crMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.craftMaxLv)}">
+        <div class="field-group">
+          <span class="field-group__lbl">Lv</span>
+          <input class="input" id="crMinLv" type="text" inputmode="numeric" placeholder="Min" value="${esc(st.craftMinLv)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="crMaxLv" type="text" inputmode="numeric" placeholder="Max" value="${esc(st.craftMaxLv)}">
+        </div>
         <select class="select" id="crSort">
           <option value="profit" ${st.craftSort === 'profit' ? 'selected' : ''}>Sort: ${L('กำไรสุทธิ', 'Net Profit')}</option>
           <option value="mult" ${st.craftSort === 'mult' ? 'selected' : ''}>Sort: ${L('ตัวคูณมูลค่า (×)', 'Value Multiplier')}</option>
@@ -2044,6 +2103,11 @@
         ${presets.map(([k, lbl]) => `<button type="button" class="chip-link ${st.preset === k ? 'is-active' : ''}" data-hdpreset="${k}">${lbl}</button>`).join('')}
       </div>
 
+      <div class="help-strip">
+        <span>💡 <strong>EV/Kill</strong> = ${L('เงินเฉลี่ยต่อการฆ่า 1 ตัว (ราคา × % ดรอป)', 'Expected coins per kill (Price × Drop %)')}</span>
+        <span>⚡ <strong>Coin/1k HP</strong> = ${L('ความคุ้มต่อเลือดมอน (ยิ่งสูงยิ่งฟาร์มไว)', 'Coins earned per 1,000 HP dealt (higher = faster)')}</span>
+      </div>
+
       <div class="filter-bar">
         <input class="input input--search" id="hdQ" type="search" value="${esc(st.q)}" placeholder="${L('ค้นหาชื่อของดรอป, มอนสเตอร์, หรือแมพ...', 'Search item, monster, map...')}">
         <select class="select" id="hdMonT">
@@ -2051,10 +2115,20 @@
           <option value="boss" ${st.monType === 'boss' ? 'selected' : ''}>${L('เฉพาะบอส', 'Boss Only')}</option>
           <option value="all" ${st.monType === 'all' ? 'selected' : ''}>${L('มอน + บอสทั้งหมด', 'All Monsters')}</option>
         </select>
-        <input class="input input--sm" id="hdMinP" type="text" inputmode="decimal" placeholder="Min c" value="${esc(st.minPrice)}" title="${L('ราคาขั้นต่ำ (Coins)', 'Minimum price')}">
-        <input class="input input--sm" id="hdMinR" type="text" inputmode="decimal" placeholder="Rate ≥%" value="${esc(st.minRate)}" title="${L('โอกาสดรอปขั้นต่ำ (%)', 'Minimum drop rate (%)')}">
-        <input class="input input--sm" id="hdMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="hdMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
+        <div class="field-group">
+          <span class="field-group__lbl">💰 ≥</span>
+          <input class="input" id="hdMinP" type="text" inputmode="decimal" placeholder="c" value="${esc(st.minPrice)}" title="${L('ราคาขั้นต่ำ (Coins)', 'Minimum price')}">
+        </div>
+        <div class="field-group">
+          <span class="field-group__lbl">🎯 ≥</span>
+          <input class="input" id="hdMinR" type="text" inputmode="decimal" placeholder="%" value="${esc(st.minRate)}" title="${L('โอกาสดรอปขั้นต่ำ (%)', 'Minimum drop rate (%)')}">
+        </div>
+        <div class="field-group">
+          <span class="field-group__lbl">Lv</span>
+          <input class="input" id="hdMinLv" type="text" inputmode="numeric" placeholder="Min" value="${esc(st.minLv)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="hdMaxLv" type="text" inputmode="numeric" placeholder="Max" value="${esc(st.maxLv)}">
+        </div>
         <select class="select" id="hdEl"><option value="">${L('ทุกธาตุ', 'All Elements')}</option>${elOpts}</select>
         <select class="select" id="hdMap"><option value="">${L('ทุกแมพ', 'All Maps')}</option>${mapOptionsHtml(st.map)}</select>
         <label class="chip-link" style="padding:5px 10px;user-select:none">
@@ -2496,8 +2570,12 @@
         <select class="select" id="ckKind">
           ${Object.entries(kindLabels).map(([k, lbl]) => `<option value="${k}" ${st.kind === k ? 'selected' : ''}>${lbl}</option>`).join('')}
         </select>
-        <input class="input input--sm" id="ckMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}" title="${L('เลเวลขั้นต่ำ', 'Minimum level')}">
-        <input class="input input--sm" id="ckMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}" title="${L('เลเวลสูงสุด', 'Maximum level')}">
+        <div class="field-group">
+          <span class="field-group__lbl">Lv</span>
+          <input class="input" id="ckMinLv" type="text" inputmode="numeric" placeholder="Min" value="${esc(st.minLv)}" title="${L('เลเวลขั้นต่ำ', 'Minimum level')}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="ckMaxLv" type="text" inputmode="numeric" placeholder="Max" value="${esc(st.maxLv)}" title="${L('เลเวลสูงสุด', 'Maximum level')}">
+        </div>
         <select class="select" id="ckSort">
           <option value="price" ${st.sort === 'price' ? 'selected' : ''}>Sort: ${L('💰 ราคาขาย (Sell Price)', 'Sell Price')}</option>
           <option value="profit" ${st.sort === 'profit' ? 'selected' : ''}>Sort: ${L('📈 กำไรต่อจาน (Net Profit)', 'Net Profit')}</option>
@@ -2732,8 +2810,12 @@
         <select class="select" id="monEl"><option value="">${L('ทุกธาตุ', 'All Elements')}</option>${elsOpts}</select>
         <select class="select" id="monRace"><option value="">${L('ทุกเผ่าพันธุ์', 'All Races')}</option>${raceOpts}</select>
         <select class="select" id="monArm"><option value="">${L('ทุกประเภทเกราะ', 'All Armor')}</option>${armOpts}</select>
-        <input class="input input--sm" id="monMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="monMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
+        <div class="field-group">
+          <span class="field-group__lbl">Lv</span>
+          <input class="input" id="monMinLv" type="text" inputmode="numeric" placeholder="Min" value="${esc(st.minLv)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="monMaxLv" type="text" inputmode="numeric" placeholder="Max" value="${esc(st.maxLv)}">
+        </div>
         <select class="select" id="monSort">
           <option value="lv" ${st.sort === 'lv' ? 'selected' : ''}>Sort: Lv</option>
           <option value="hp" ${st.sort === 'hp' ? 'selected' : ''}>Sort: HP</option>
@@ -2745,6 +2827,14 @@
           <option value="evhp" ${st.sort === 'evhp' ? 'selected' : ''}>Sort: Coin/1k HP</option>
         </select>
         <button type="button" class="btn" id="monDir">${st.dir > 0 ? '▲ ASC' : '▼ DESC'}</button>
+      </div>
+
+      <div class="filter-summary">
+        <div class="filter-summary__left">
+          <span>${L('พบ', 'Showing')} <strong class="num" style="color:var(--gold)">${fmt(list.length)}</strong> / ${fmt((W.monsters || []).length)} ${L('ตัว', 'monsters')}</span>
+          ${(st.q || st.kind !== 'all' || st.el || st.race || st.arm || st.minLv || st.maxLv) ? `<button type="button" class="btn btn--ghost" id="monReset">↺ ${L('ล้างตัวกรอง', 'Reset Filters')}</button>` : ''}
+        </div>
+        <span>💡 ${L('คลิกแถวมอนสเตอร์เพื่อดูดรอป รูน การ์ด และแมพเกิด', 'Click any row to inspect drops, runes, cards & maps')}</span>
       </div>
 
       <div class="table-wrap"><table class="data-table">
@@ -2791,6 +2881,7 @@
     $('#monMaxLv').addEventListener('input', (e) => { st.maxLv = e.target.value; st.page = 0; keepFocus('#monMaxLv', renderMonsters); });
     $('#monSort').addEventListener('change', (e) => { st.sort = e.target.value; st.page = 0; renderMonsters(); });
     $('#monDir').addEventListener('click', () => { st.dir = -st.dir; renderMonsters(); });
+    if ($('#monReset')) $('#monReset').addEventListener('click', () => { Object.assign(st, { q: '', kind: 'all', el: '', race: '', arm: '', minLv: '', maxLv: '', page: 0 }); renderMonsters(); });
     $('#mainView').querySelectorAll('[data-mpage]').forEach((b) => b.addEventListener('click', () => { st.page = Number(b.dataset.page); renderMonsters(); }));
   }
 
@@ -2860,8 +2951,12 @@
         </select>
         <select class="select" id="itWt"><option value="">${L('ทุกประเภทอาวุธ', 'All Weapon Types')}</option>${wtOpts}</select>
         <select class="select" id="itEl"><option value="">${L('ทุกธาตุ', 'All Elements')}</option>${elOpts}</select>
-        <input class="input input--sm" id="itMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="itMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
+        <div class="field-group">
+          <span class="field-group__lbl">Lv</span>
+          <input class="input" id="itMinLv" type="text" inputmode="numeric" placeholder="Min" value="${esc(st.minLv)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="itMaxLv" type="text" inputmode="numeric" placeholder="Max" value="${esc(st.maxLv)}">
+        </div>
         <select class="select" id="itSort">
           <option value="lv" ${st.sort === 'lv' ? 'selected' : ''}>Sort: Lv</option>
           <option value="atk" ${st.sort === 'atk' ? 'selected' : ''}>Sort: ATK</option>
@@ -2869,6 +2964,14 @@
           <option value="n" ${st.sort === 'n' ? 'selected' : ''}>Sort: Name</option>
         </select>
         <button type="button" class="btn" id="itDir">${st.dir > 0 ? '▲ ASC' : '▼ DESC'}</button>
+      </div>
+
+      <div class="filter-summary">
+        <div class="filter-summary__left">
+          <span>${L('พบ', 'Showing')} <strong class="num" style="color:var(--gold)">${fmt(list.length)}</strong> / ${fmt((W.items || []).length)} ${L('ชิ้น', 'items')}</span>
+          ${(st.q || st.tab !== 'all' || st.r || st.wt || st.el || st.minLv || st.maxLv) ? `<button type="button" class="btn btn--ghost" id="itReset">↺ ${L('ล้างตัวกรอง', 'Reset Filters')}</button>` : ''}
+        </div>
+        <span>💡 ${L('คลิกไอเทมเพื่อดูสเตตัส เซ็ต สูตรตี และมอนที่ดรอป', 'Click any item to inspect stats, set, forge recipe & droppers')}</span>
       </div>
 
       <div class="table-wrap"><table class="data-table">
@@ -2913,6 +3016,7 @@
     $('#itMaxLv').addEventListener('input', (e) => { st.maxLv = e.target.value; st.page = 0; keepFocus('#itMaxLv', renderItems); });
     $('#itSort').addEventListener('change', (e) => { st.sort = e.target.value; st.page = 0; renderItems(); });
     $('#itDir').addEventListener('click', () => { st.dir = -st.dir; renderItems(); });
+    if ($('#itReset')) $('#itReset').addEventListener('click', () => { Object.assign(st, { tab: 'all', q: '', r: '', wt: '', el: '', minLv: '', maxLv: '', page: 0 }); renderItems(); });
     $('#mainView').querySelectorAll('[data-ipage]').forEach((b) => b.addEventListener('click', () => { st.page = Number(b.dataset.page); renderItems(); }));
   }
 
@@ -3363,11 +3467,22 @@
           <option value="normal" ${st.monType === 'normal' ? 'selected' : ''}>${L('เฉพาะมอนทั่วไป', 'Normal Only')}</option>
           <option value="boss" ${st.monType === 'boss' ? 'selected' : ''}>${L('เฉพาะบอส', 'Boss Only')}</option>
         </select>
-        <input class="input input--sm" id="dropMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="dropMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
-        <input class="input input--sm" id="dropMinR" type="text" inputmode="decimal" placeholder="Drop >%" value="${esc(st.minRate)}">
-        <input class="input input--sm" id="dropMinP" type="text" inputmode="decimal" placeholder="Min c" value="${esc(st.minPrice)}">
-        <input class="input input--sm" id="dropMaxP" type="text" inputmode="decimal" placeholder="Max c" value="${esc(st.maxPrice)}">
+        <div class="field-group">
+          <span class="field-group__lbl">Lv</span>
+          <input class="input" id="dropMinLv" type="text" inputmode="numeric" placeholder="Min" value="${esc(st.minLv)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="dropMaxLv" type="text" inputmode="numeric" placeholder="Max" value="${esc(st.maxLv)}">
+        </div>
+        <div class="field-group">
+          <span class="field-group__lbl">${L('เรท >', 'Rate >')}</span>
+          <input class="input" id="dropMinR" type="text" inputmode="decimal" placeholder="%" value="${esc(st.minRate)}">
+        </div>
+        <div class="field-group">
+          <span class="field-group__lbl">💰</span>
+          <input class="input" id="dropMinP" type="text" inputmode="decimal" placeholder="Min" value="${esc(st.minPrice)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="dropMaxP" type="text" inputmode="decimal" placeholder="Max" value="${esc(st.maxPrice)}">
+        </div>
         <select class="select" id="dropSort">
           <option value="rate" ${st.sort === 'rate' ? 'selected' : ''}>Sort: Rate %</option>
           <option value="ev" ${st.sort === 'ev' ? 'selected' : ''}>Sort: EV (เฉลี่ย/ตัว)</option>
@@ -3377,6 +3492,14 @@
           <option value="name" ${st.sort === 'name' ? 'selected' : ''}>Sort: Name</option>
         </select>
         <button type="button" class="btn" id="dropDir">${st.dir > 0 ? '▲' : '▼'}</button>
+      </div>
+
+      <div class="filter-summary">
+        <div class="filter-summary__left">
+          <span>${L('พบ', 'Showing')} <strong class="num" style="color:var(--gold)">${fmt(list.length)}</strong> / ${fmt(FLAT_DROPS.length)} ${L('รายการดรอป', 'drops')}</span>
+          ${(st.q || st.dtype !== 'all' || st.monType !== 'all' || st.el || st.map || st.minLv || st.maxLv || st.minRate || st.minPrice || st.maxPrice) ? `<button type="button" class="btn btn--ghost" id="dropReset">↺ ${L('ล้างตัวกรอง', 'Reset Filters')}</button>` : ''}
+        </div>
+        <span>💡 ${L('ป้ายสีส้ม Lv X+ = มอนตัวนั้นต้องมีเลเวลถึงเกณฑ์ถึงจะดรอปชิ้นนี้', 'Orange Lv X+ tag = monster spawn must reach that level to drop this gear')}</span>
       </div>
 
       ${noDropHintHtml(st.q)}
@@ -3430,6 +3553,7 @@
     $('#dropMonT').addEventListener('change', (e) => { st.monType = e.target.value; st.page = 0; renderDrops(); });
     $('#dropSort').addEventListener('change', (e) => { st.sort = e.target.value; st.page = 0; renderDrops(); });
     $('#dropDir').addEventListener('click', () => { st.dir = -st.dir; renderDrops(); });
+    if ($('#dropReset')) $('#dropReset').addEventListener('click', () => { Object.assign(st, { q: '', dtype: 'all', monType: 'all', el: '', map: '', minLv: '', maxLv: '', minRate: '', minPrice: '', maxPrice: '', page: 0 }); renderDrops(); });
     $('#mainView').querySelectorAll('[data-dpage]').forEach((b) => b.addEventListener('click', () => { st.page = Number(b.dataset.page); renderDrops(); }));
   }
 
@@ -3480,8 +3604,12 @@
           <option value="rare" ${st.matFilter === 'rare' ? 'selected' : ''}>${L('หายาก (Rare)', 'Rare Only')}</option>
           <option value="life" ${st.matFilter === 'life' ? 'selected' : ''}>${L('จากสกิลชีวิต (Life)', 'Life Skills Only')}</option>
         </select>
-        <input class="input input--sm" id="matMinP" type="text" inputmode="decimal" placeholder="Min c" value="${esc(st.matMinPrice)}">
-        <input class="input input--sm" id="matMaxP" type="text" inputmode="decimal" placeholder="Max c" value="${esc(st.matMaxPrice)}">
+        <div class="field-group">
+          <span class="field-group__lbl">💰</span>
+          <input class="input" id="matMinP" type="text" inputmode="decimal" placeholder="Min" value="${esc(st.matMinPrice)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="matMaxP" type="text" inputmode="decimal" placeholder="Max" value="${esc(st.matMaxPrice)}">
+        </div>
         <select class="select" id="matSort">
           <option value="p" ${st.matSort === 'p' ? 'selected' : ''}>Sort: Price (ราคา)</option>
           <option value="droppers" ${st.matSort === 'droppers' ? 'selected' : ''}>Sort: Droppers</option>
@@ -3578,14 +3706,26 @@
         <input class="input input--search" id="cardQ" type="search" value="${esc(st.q)}" placeholder="${L('ค้นหาชื่อการ์ด / มอนสเตอร์ / สกิล / พาสซีฟ / แมพ...', 'Search card, monster, art, passive, map...')}">
         <select class="select" id="cardEl"><option value="">${L('ทุกธาตุ', 'All Elements')}</option>${elOpts}</select>
         <select class="select" id="cardMap"><option value="">${L('ทุกแมพ', 'All Maps')}</option>${mapOptionsHtml(st.map)}</select>
-        <input class="input input--sm" id="cardMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="cardMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
+        <div class="field-group">
+          <span class="field-group__lbl">Lv</span>
+          <input class="input" id="cardMinLv" type="text" inputmode="numeric" placeholder="Min" value="${esc(st.minLv)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="cardMaxLv" type="text" inputmode="numeric" placeholder="Max" value="${esc(st.maxLv)}">
+        </div>
         <select class="select" id="cardSort">
           <option value="price" ${st.sort === 'price' ? 'selected' : ''}>Sort: ${L('ราคาตั้งร้าน', 'Stall Price')}</option>
           <option value="lv" ${st.sort === 'lv' ? 'selected' : ''}>Sort: Lv</option>
           <option value="name" ${st.sort === 'name' ? 'selected' : ''}>Sort: Name</option>
         </select>
         <button type="button" class="btn" id="cardDir">${st.dir > 0 ? '▲ ASC' : '▼ DESC'}</button>
+      </div>
+
+      <div class="filter-summary">
+        <div class="filter-summary__left">
+          <span>${L('พบ', 'Showing')} <strong class="num" style="color:var(--gold)">${fmt(list.length)}</strong> / ${fmt(CARDS_LIST.length)} ${L('ใบ', 'cards')}</span>
+          ${(st.q || st.kind !== 'all' || st.el || st.map || st.minLv || st.maxLv) ? `<button type="button" class="btn btn--ghost" id="cardReset">↺ ${L('ล้างตัวกรอง', 'Reset Filters')}</button>` : ''}
+        </div>
+        <span>💡 ${L('คลิกชื่อการ์ดเพื่อดูท่า Lore Art, พาสซีฟ (ติดตัวตลอด/โอกาสติด) และร่างอีลิตที่ดรอป', 'Click any card for Lore Art, Always/Chance passives & elite droppers')}</span>
       </div>
 
       <div class="table-wrap"><table class="data-table">
@@ -3627,6 +3767,7 @@
     $('#cardMap').addEventListener('change', (e) => { st.map = e.target.value; st.page = 0; renderCards(); });
     $('#cardSort').addEventListener('change', (e) => { st.sort = e.target.value; st.page = 0; renderCards(); });
     $('#cardDir').addEventListener('click', () => { st.dir = -st.dir; renderCards(); });
+    if ($('#cardReset')) $('#cardReset').addEventListener('click', () => { Object.assign(st, { q: '', kind: 'all', el: '', map: '', minLv: '', maxLv: '', page: 0 }); renderCards(); });
     $('#mainView').querySelectorAll('[data-cpage]').forEach((b) => b.addEventListener('click', () => { st.page = Number(b.dataset.page); renderCards(); }));
   }
 
@@ -3657,6 +3798,10 @@
         <button type="button" class="tab-btn ${st.tab === 'runes' ? 'is-on' : ''}" data-rtab="runes">${L('รูน', 'Runes')} (${RUNES_LIST.length})</button>
         <button type="button" class="tab-btn ${st.tab === 'relics' ? 'is-on' : ''}" data-rtab="relics">${L('เรลิก', 'Relics')} (${RELICS_LIST.length})</button>
         <button type="button" class="tab-btn ${st.tab === 'keystones' ? 'is-on' : ''}" data-rtab="keystones">${L('คีย์สโตน', 'Keystones')} (${KEYSTONES_LIST.length})</button>
+      </div>
+
+      <div class="help-strip">
+        <span>🔮 ${L('คลิกการ์ดรูนเพื่อดูแมพฟาร์มที่คุ้มสุด (จัดกลุ่มตามแมพ + เรียงตามเรตดรอป) · ช่องตีปกติเปิดที่ Lv 40 / 70 / 90', 'Click any rune card to see best farming maps grouped by drop rate · Basic-attack slots unlock at Lv 40 / 70 / 90')}</span>
       </div>
 
       <div class="filter-bar">
@@ -3838,10 +3983,18 @@
 
           <div class="filter-bar">
             <input class="input input--search" id="lfQ" type="search" value="${esc(st.lifeQ)}" placeholder="${L('ค้นหาชื่อปลา / แร่ / ไม้ / พืช...', 'Search fish, ore, wood, crop...')}">
-            <input class="input input--sm" id="lfMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.lifeMinLv)}">
-            <input class="input input--sm" id="lfMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.lifeMaxLv)}">
-            <input class="input input--sm" id="lfMinP" type="text" inputmode="decimal" placeholder="Min c" value="${esc(st.lifeMinPrice)}">
-            <input class="input input--sm" id="lfMaxP" type="text" inputmode="decimal" placeholder="Max c" value="${esc(st.lifeMaxPrice)}">
+            <div class="field-group">
+              <span class="field-group__lbl">Lv</span>
+              <input class="input" id="lfMinLv" type="text" inputmode="numeric" placeholder="Min" value="${esc(st.lifeMinLv)}">
+              <span class="field-group__sep">–</span>
+              <input class="input" id="lfMaxLv" type="text" inputmode="numeric" placeholder="Max" value="${esc(st.lifeMaxLv)}">
+            </div>
+            <div class="field-group">
+              <span class="field-group__lbl">💰</span>
+              <input class="input" id="lfMinP" type="text" inputmode="decimal" placeholder="Min" value="${esc(st.lifeMinPrice)}">
+              <span class="field-group__sep">–</span>
+              <input class="input" id="lfMaxP" type="text" inputmode="decimal" placeholder="Max" value="${esc(st.lifeMaxPrice)}">
+            </div>
             ${st.lifeTab === 'fish' ? `
               <select class="select" id="lfWhen">
                 <option value="all" ${st.lifeWhen === 'all' ? 'selected' : ''}>${L('ทุกช่วงเวลา', 'Any When')}</option>

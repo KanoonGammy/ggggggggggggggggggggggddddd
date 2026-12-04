@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261204a">
+  <link rel="stylesheet" href="styles.css?v=20261204b">
 </head>
 <body>
   <div class="layout">
@@ -62,8 +62,10 @@
 
   <div class="modal-backdrop" id="modalBackdrop" hidden>
     <div class="modal" id="modalDialog" role="dialog" aria-modal="true">
-      <button class="modal__back" id="modalBack" type="button" aria-label="Back" hidden></button>
-      <button class="modal__close" id="modalClose" type="button" aria-label="Close">✕</button>
+      <div class="modal__bar">
+        <button class="modal__back" id="modalBack" type="button" aria-label="Back" hidden></button>
+        <button class="modal__close" id="modalClose" type="button" aria-label="Close">✕</button>
+      </div>
       <div class="modal__body" id="modalBody"></div>
     </div>
   </div>
@@ -76,9 +78,9 @@
       apply: function (d) { this.dict = d || { data: {}, ui: {} }; }
     };
   </script>
-  <script src="data/wiki_en.js?v=20261204a"></script>
-  <script src="data/i18n_th.js?v=20261204a"></script>
-  <script src="data/new_ids.js?v=20261204a"></script>
-  <script src="app.js?v=20261204a"></script>
+  <script src="data/wiki_en.js?v=20261204b"></script>
+  <script src="data/i18n_th.js?v=20261204b"></script>
+  <script src="data/new_ids.js?v=20261204b"></script>
+  <script src="app.js?v=20261204b"></script>
 </body>
 </html>
