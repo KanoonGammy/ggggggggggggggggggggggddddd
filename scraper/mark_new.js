@@ -48,8 +48,8 @@ const updatedMonsters = [];
   if (sig(o) !== sig(m)) updatedMonsters.push(m.id);
 });
 
-// extra rune drop tables added/changed (fireDrop, lowDrop, gunDrop...)
-const runeTables = ['gunDrop', 'fireDrop', 'lowDrop'];
+// extra rune drop tables added/changed (gunDrop, fireDrop, lowDrop, projDrop, aaDrop...)
+const runeTables = ['gunDrop', 'fireDrop', 'lowDrop', 'projDrop', 'aaDrop'];
 const oldR = (old.s2 && old.s2.runes) || {};
 const curR = (cur.s2 && cur.s2.runes) || {};
 const runeDropChanged = [];
@@ -58,6 +58,9 @@ runeTables.forEach((t) => {
     if (JSON.stringify((oldR[t] || {})[rid]) !== JSON.stringify(curR[t][rid])) runeDropChanged.push(rid);
   });
 });
+
+const oldBossSets = new Set((old.bossSets || []).map((b) => b.boss));
+const newBossSets = (cur.bossSets || []).filter((b) => !oldBossSets.has(b.boss)).map((b) => b.boss);
 
 const out = {
   since: ref,
@@ -69,6 +72,7 @@ const out = {
   jobs: newOf('jobs'),
   quests: newOf('quests'),
   sets: newOf('sets'),
+  bossSets: newBossSets,
   skills: newSkills,
   runes: Object.keys(curRunes).filter((k) => !(k in oldRunes)),
   cards: ((((cur.s2 || {}).lore || {}).arts) || []).filter((a) => !oldCards.has(a.t)).map((a) => a.t),

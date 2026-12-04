@@ -158,7 +158,7 @@ raiderfort,Abandoned Desert Bandit Fort,ป้อมโจรทะเลทร�
 puppetroom,Puppet Room,ห้องหุ่นไม้,Starting Point,field,,True,,,,,
 homefarm,Firefly Farm,ฟาร์มหิ่งห้อย,Safe · our farm,safe,,False,woods,74,50,Our Farmhouse Yard|Our Vegetable Plot|Cherry and Maple Grove|Little Stone Yard|Firefly Lotus Pond,
 pvp_lake,Lake Arena,เวทีประลองกลางทะเลสาบ,Arena · PvP,safe,,False,,,,,
-flesh,Thorn Flesh Burrow,โพรงเนื้อหนาม,Lv 90–98 · Boss Lv 99,field,dark,False,woods,37,87,Flesh Tunnel Mouth|Glutton's Nest,fl_eye|fl_sac|fl_crawler|fl_glutton
+flesh,Thorned Flesh Hollow,โพรงเนื้อหนาม,Lv 90–98 · Boss Lv 99,field,dark,False,woods,37,87,Flesh Tunnel Mouth|Glutton's Nest,fl_eye|fl_sac|fl_crawler|fl_glutton
 gw_roots,Rootfire Yard,ลานรากชิงไฟ,Battle for the Campfire · Guild Lands,safe,,False,,,,,
 gw_ruin,Abandoned Travelers' Camp,ค่ายนักเดินทางร้าง,Battle for the Campfire · Guild Lands,safe,,False,,,,,
 gw_ash,Ash Valley,หุบเขาเถ้า,Battle for the Campfire · Guild Lands,safe,,False,,,,,

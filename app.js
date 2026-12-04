@@ -93,14 +93,32 @@
     1: { th: 'กลางคืน', en: 'Night', color: '#8a4fe0' },
     2: { th: 'กลางวัน', en: 'Day', color: '#f5b942' }
   };
+  function numOrNull(v) {
+    const s = String(v ?? '').trim();
+    if (!s) return null;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
+  }
   function keepFocus(selector, renderFn) {
     const el = $(selector);
-    const pos = el && typeof el.selectionStart === 'number' ? el.selectionStart : null;
+    let start = null;
+    let end = null;
+    if (el) {
+      try {
+        if (typeof el.selectionStart === 'number') start = el.selectionStart;
+        if (typeof el.selectionEnd === 'number') end = el.selectionEnd;
+      } catch (_) {}
+    }
     renderFn();
     const el2 = $(selector);
     if (el2) {
       el2.focus();
-      if (pos != null && typeof el2.setSelectionRange === 'function') el2.setSelectionRange(pos, pos);
+      const len = String(el2.value ?? '').length;
+      const s = start != null ? Math.min(start, len) : len;
+      const e = end != null ? Math.min(end, len) : s;
+      try {
+        if (typeof el2.setSelectionRange === 'function') el2.setSelectionRange(s, e);
+      } catch (_) {}
     }
   }
 
@@ -175,7 +193,7 @@
   // ------------------------------------------------------------------ NEW / UPDATED badges (data/new_ids.js)
   const NEW_RAW = window.NEW_IDS || {};
   const NEW_SET = {};
-  for (const k of ['items', 'materials', 'monsters', 'maps', 'jobs', 'quests', 'sets', 'skills', 'runes', 'cards', 'updatedMonsters']) {
+  for (const k of ['items', 'materials', 'monsters', 'maps', 'jobs', 'quests', 'sets', 'bossSets', 'skills', 'runes', 'cards', 'updatedMonsters']) {
     NEW_SET[k] = new Set(NEW_RAW[k] || []);
   }
   const isNew = (kind, id) => !!(NEW_SET[kind] && NEW_SET[kind].has(id));
@@ -212,12 +230,13 @@
     AI[k] = Object.fromEntries((ATLAS[k] || []).map((id, idx) => [id, idx]));
   }
   const HI = Object.fromEntries(((W.hats128 && W.hats128.ids) || []).map((id, idx) => [id, idx]));
+  const ATLAS_V = '?v=' + String(W.at || '').replace(/\D/g, '');
   const ATLAS_FILE = {
-    items: 'assets/atlas/wiki_items.webp',
-    skills: 'assets/atlas/wiki_skills.webp',
-    mats: 'assets/atlas/wiki_mats.webp',
-    mons: 'assets/atlas/wiki_mons.webp',
-    jobs: 'assets/atlas/wiki_jobs.webp'
+    items: 'assets/atlas/wiki_items.webp' + ATLAS_V,
+    skills: 'assets/atlas/wiki_skills.webp' + ATLAS_V,
+    mats: 'assets/atlas/wiki_mats.webp' + ATLAS_V,
+    mons: 'assets/atlas/wiki_mons.webp' + ATLAS_V,
+    jobs: 'assets/atlas/wiki_jobs.webp' + ATLAS_V
   };
 
   function atlasImg(kind, id, size = 40, extraStyle = '') {
@@ -243,13 +262,13 @@
     const x = (idx % M.cols) * M.cell * k;
     const y = Math.floor(idx / M.cols) * M.cell * k;
     const rows = Math.ceil(M.ids.length / M.cols);
-    return `<i class="ai" style="width:${size}px;height:${size}px;background:url('assets/atlas/wiki_hats128.webp') -${x}px -${y}px/${M.cols * M.cell * k}px ${rows * M.cell * k}px no-repeat"></i>`;
+    return `<i class="ai" style="width:${size}px;height:${size}px;background:url('assets/atlas/wiki_hats128.webp${ATLAS_V}') -${x}px -${y}px/${M.cols * M.cell * k}px ${rows * M.cell * k}px no-repeat"></i>`;
   }
 
   function monSprite(m, size = 44) {
     if (!m) return atlasImg('mons', '', size);
     const useId = AI.mons[m.id] != null ? m.id : (m.eliteOf || m.id);
-    const filter = m.eliteOf && AI.mons[m.id] == null && m.hue ? `filter:hue-rotate(${m.hue}deg) saturate(1.2);` : '';
+    const filter = m.eliteOf && m.hue ? `filter:hue-rotate(${m.hue}deg) saturate(1.2);` : '';
     return atlasImg('mons', useId, size, filter);
   }
 
@@ -276,14 +295,37 @@
   const GUN_DROP = RUNE_CFG.gunDrop || {};
   const FIRE_DROP = RUNE_CFG.fireDrop || {};
   const LOW_DROP = RUNE_CFG.lowDrop || {};
+  const PROJ_DROP = RUNE_CFG.projDrop || {};
+  const AA_DROP = RUNE_CFG.aaDrop || {};
   const SPELL_CFG = RUNE_CFG.spell || null;
   const BREW_ELS = ['water', 'earth', 'fire', 'wind', 'poison', 'holy', 'shadow', 'ghost', 'undead'];
 
-  // Dedicated per-rune drop tables (they replace the monster's own single rune roll)
+  // Real sell price lookup for life-skill items (fish in W.materials carry placeholder p=1; lifeTables.fish has real prices)
+  const LIFE_TABLES_INIT = W.lifeTables || {};
+  const FISH_BY_ID = Object.fromEntries((LIFE_TABLES_INIT.fish || []).map((f) => [f.id, f]));
+  const ORE_BY_MAT = Object.fromEntries((LIFE_TABLES_INIT.ore || []).filter((o) => o.mat).map((o) => [o.mat, o]));
+  const WOOD_BY_MAT = Object.fromEntries((LIFE_TABLES_INIT.wood || []).filter((w) => w.mat).map((w) => [w.mat, w]));
+  const CROP_BY_MAT = {};
+  for (const c of [...(LIFE_TABLES_INIT.crops || []), ...Object.entries(S2.farm || {}).map(([id, v]) => ({ id, ...v }))]) {
+    if (c.mat && !CROP_BY_MAT[c.mat]) CROP_BY_MAT[c.mat] = c;
+  }
+  const DARK_MAPS = new Set((S2.night && S2.night.darkMaps) || []);
+
+  function matSellPrice(matOrId) {
+    const id = typeof matOrId === 'string' ? matOrId : (matOrId && matOrId.id);
+    const mat = typeof matOrId === 'string' ? MAT[matOrId] : matOrId;
+    if (id && FISH_BY_ID[id] && FISH_BY_ID[id].price != null) return Number(FISH_BY_ID[id].price);
+    if (mat && mat.p != null) return Number(mat.p);
+    return null;
+  }
+
+  // Dedicated per-rune drop tables (gun/fire replace the matching roll; low/proj/aa add extra rolls)
   const EXTRA_DROP_TABLES = [
     { src: 'gun', table: GUN_DROP },
     { src: 'fire', table: FIRE_DROP },
-    { src: 'low', table: LOW_DROP }
+    { src: 'low', table: LOW_DROP },
+    { src: 'proj', table: PROJ_DROP },
+    { src: 'aa', table: AA_DROP }
   ];
   const GUN_DROP_MON_KEYS = new Set();
   const GUN_DROP_BY_MON = {};
@@ -347,7 +389,7 @@
       m._lvMax = Math.max(...mapLvs.map((x) => x.max));
     } else {
       const base = Number(m.lv || 0);
-      m._lvMin = base;
+      m._lvMin = m.lo != null ? Number(m.lo) : base;
       m._lvMax = base;
     }
     m._lvLabel = m._lvMin === m._lvMax ? String(m._lvMin) : `${m._lvMin}–${m._lvMax}`;
@@ -410,6 +452,20 @@
   for (const st of (W.sets || [])) {
     for (const pid of (st.pcs || [])) ITEM_TO_SET[pid] = st;
   }
+  const BOSS_SET_BY_BOSS = {};
+  const ITEM_TO_BOSS_SET = {};
+  for (const bs of (W.bossSets || [])) {
+    BOSS_SET_BY_BOSS[bs.boss] = bs;
+    if (bs.hat) ITEM_TO_BOSS_SET[bs.hat] = bs;
+    if (bs.acc) ITEM_TO_BOSS_SET[bs.acc] = bs;
+    for (const wid of (bs.w || [])) ITEM_TO_BOSS_SET[wid] = bs;
+  }
+  const CRAFT_BY_ITEM = {};
+  for (const grp of ((W.sys && W.sys.craft) || [])) {
+    for (const it of (grp.list || [])) {
+      if (it.id && !CRAFT_BY_ITEM[it.id]) CRAFT_BY_ITEM[it.id] = { ...it, group: grp.n || grp.g || '' };
+    }
+  }
 
   const ALL_SKILLS = [];
   const SKILL_MAP = {};
@@ -441,7 +497,8 @@
     let evSum = 0;
     for (const d of (m.drops || [])) {
       const [tid, ratePct] = [d[0], Number(d[1])];
-      (ITEM_DROPPERS[tid] = ITEM_DROPPERS[tid] || []).push({ mon: m, ratePct });
+      const gateLv = d.length > 2 && d[2] != null ? Number(d[2]) : null;
+      (ITEM_DROPPERS[tid] = ITEM_DROPPERS[tid] || []).push({ mon: m, ratePct, gateLv });
       const it = IT[tid];
       FLAT_DROPS.push({
         mon: m,
@@ -449,6 +506,7 @@
         targetId: tid,
         targetName: it ? it.n : tid,
         ratePct,
+        gateLv,
         price: null,
         ev: null,
         evPer1kHp: null,
@@ -460,7 +518,7 @@
       const ratePct = frac * 100;
       (MAT_DROPPERS[tid] = MAT_DROPPERS[tid] || []).push({ mon: m, ratePct });
       const mat = MAT[tid];
-      const price = mat && mat.p != null ? Number(mat.p) : null;
+      const price = matSellPrice(mat);
       const ev = price != null ? price * frac : null;
       if (ev != null) evSum += ev;
       FLAT_DROPS.push({
@@ -663,6 +721,8 @@
     const maps = monObj ? (monObj.maps || []).filter(Boolean) : [];
     const el = a.el || (monObj && monObj.el) || 'neutral';
     const passives = (a.apw || []).map((row) => row.join(' · '));
+    const apModes = (a.ap || []).map((row) => (Array.isArray(row) ? row[0] : 'A'));
+    const elites = (W.monsters || []).filter((m) => m.eliteOf === a.t);
     const cardObj = {
       id: a.t,
       cardId,
@@ -679,6 +739,8 @@
       stallPrice,
       basePrice,
       passives,
+      apModes,
+      elites,
       mon: monObj,
       maps
     };
@@ -724,7 +786,7 @@
     const inputs = Object.entries(rc.in || {}).map(([mid, qty]) => {
       const isWild = String(mid).startsWith('*');
       if (isWild) hasWildcard = true;
-      const mp = isWild ? 0 : Number((MAT[mid] && MAT[mid].p) ?? (SMELT_GOODS[mid] && SMELT_GOODS[mid].price) ?? 0);
+      const mp = isWild ? 0 : Number(matSellPrice(mid) ?? (SMELT_GOODS[mid] && SMELT_GOODS[mid].price) ?? 0);
       rawCost += mp * qty;
       return { id: mid, qty, price: mp, isWild, name: (MAT[mid] && MAT[mid].n) || (SMELT_GOODS[mid] && SMELT_GOODS[mid].n) || mid };
     });
@@ -931,7 +993,7 @@
     let rawCost = 0;
     const ingredients = Object.entries(d.mats || {}).map(([mid, qty]) => {
       const m = MAT[mid];
-      const unitPrice = Number((m && m.p) || 0);
+      const unitPrice = Number(matSellPrice(m) ?? 0);
       const totalMatPrice = unitPrice * qty;
       rawCost += totalMatPrice;
       return { id: mid, qty, unitPrice, totalMatPrice, name: (m && m.n) || mid };
@@ -1292,10 +1354,14 @@
   }
 
   // ------------------------------------------------------------------ What's New panel (from data/new_ids.js)
+  const SMELT_BY_OUT = Object.fromEntries(SMELT_ANALYSIS.map((r) => [r.outId, r]));
+
   function buildWhatsNew() {
     const n = NEW_RAW;
     const runes = (n.runes || []).filter((id) => RUNES[id]);
     const items = (n.items || []).filter((id) => IT[id]);
+    const setsNew = (n.sets || []).filter((id) => SET[id]);
+    const bossSetsNew = (n.bossSets || []).filter((id) => BOSS_SET_BY_BOSS[id]);
     const mats = (n.materials || []);
     const tierMats = mats.filter((id) => /^bl_rune_/.test(id));
     const otherMats = mats.filter((id) => !/^bl_rune_/.test(id) && MAT[id]);
@@ -1303,7 +1369,7 @@
     const fashionMats = otherMats.filter((id) => /^fc_/.test(id));
     const restMats = otherMats.filter((id) => !/^tk_|^fc_/.test(id));
     const upd = (n.updatedMonsters || []).filter((id) => MON[id]);
-    const total = runes.length + items.length + otherMats.length + upd.length + (n.monsters || []).length + (n.maps || []).length + (n.skills || []).length + (n.quests || []).length + (n.cards || []).length;
+    const total = runes.length + items.length + setsNew.length + bossSetsNew.length + otherMats.length + upd.length + (n.monsters || []).length + (n.maps || []).length + (n.skills || []).length + (n.quests || []).length + (n.cards || []).length;
     if (!total) return '';
 
     const chip = (kind, id, icon, label) => `<button type="button" class="chip-link" data-open="${kind}" data-id="${esc(id)}">${icon}<span>${esc(label)}</span><span class="new-badge">NEW</span></button>`;
@@ -1311,7 +1377,9 @@
     const noteLine = (txt) => `<span class="muted" style="font-size:12.5px">${txt}</span>`;
 
     const runeChips = runes.map((id) => chip('rune', id, atlasImg('mats', `bl_rune_${id}_1`, 24), tr(RUNES[id].n))).join('');
-    const itemChips = items.map((id) => chip('item', id, itemSprite(IT[id], 24), tr(IT[id].n))).join('');
+    const setChips = setsNew.map((id) => chip('set', id, '🛡️', tr(SET[id].n))).join('') + bossSetsNew.map((id) => chip('bossset', id, '👑', tr(BOSS_SET_BY_BOSS[id].n))).join('');
+    const itemChips = items.slice(0, 24).map((id) => chip('item', id, itemSprite(IT[id], 24), tr(IT[id].n))).join('');
+    const moreItems = items.length > 24 ? noteLine(`+${items.length - 24} ${L('ชิ้นอื่น (ดูป้าย NEW ในหน้าอาวุธ & อุปกรณ์)', 'more (see NEW tags on Items page)')}`) : '';
     const matChips = restMats.slice(0, 24).map((id) => chip('mat', id, atlasImg('mats', id, 22), tr(MAT[id].n))).join('');
     const updChips = upd.slice(0, 16).map((id) => `<button type="button" class="chip-link" data-open="monster" data-id="${esc(id)}">${monSprite(MON[id], 22)}<span>${esc(tr(MON[id].n))}</span><span class="new-badge new-badge--upd">UPDATED</span></button>`).join('');
     const moreUpd = upd.length > 16 ? noteLine(`+${upd.length - 16} ${L('ตัวอื่น (ดูป้าย UPDATED ในหน้ามอนสเตอร์)', 'more (see UPDATED tags on the Monsters page)')}`) : '';
@@ -1330,11 +1398,13 @@
         <div style="font-size:12.5px;color:var(--text-1);display:flex;gap:14px;flex-wrap:wrap">
           <span>🔮 <strong>${runes.length}</strong> ${L('รูนใหม่', 'new runes')}</span>
           <span>⚔️ <strong>${items.length}</strong> ${L('ไอเทมใหม่', 'new items')}</span>
+          ${setsNew.length + bossSetsNew.length ? `<span>🛡️ <strong>${setsNew.length + bossSetsNew.length}</strong> ${L('เซ็ตใหม่', 'new sets')}</span>` : ''}
           <span>📦 <strong>${mats.length}</strong> ${L('วัตถุดิบใหม่', 'new materials')}</span>
           <span>🔄 <strong>${upd.length}</strong> ${L('มอนสเตอร์ที่ตารางดรอปเปลี่ยน', 'monsters with changed drops')}</span>
         </div>
         ${sect(`🔮 ${L('รูนใหม่', 'New Runes')} (${runes.length})`, runeChips)}
-        ${sect(`⚔️ ${L('ไอเทมใหม่', 'New Items')} (${items.length})`, itemChips)}
+        ${sect(`🛡️ ${L('เซ็ตอุปกรณ์ใหม่', 'New Equipment Sets')} (${setsNew.length + bossSetsNew.length})`, setChips)}
+        ${sect(`⚔️ ${L('ไอเทมใหม่', 'New Items')} (${items.length})`, itemChips + moreItems)}
         ${sect(`📦 ${L('วัตถุดิบ / ไอเทมอื่นๆ ใหม่', 'Other New Materials')}`, matChips + (extras.length ? noteLine(extras.join(' · ')) : ''))}
         ${sect(`🔄 ${L('มอนสเตอร์ที่ดรอปเปลี่ยน', 'Monsters with Changed Drops')} (${upd.length})`, updChips + moreUpd)}
       </section>`;
@@ -1510,12 +1580,12 @@
     }
 
     const q = norm(st.q);
-    const minP = st.minPrice !== '' ? Number(st.minPrice) : null;
-    const maxP = st.maxPrice !== '' ? Number(st.maxPrice) : null;
-    const minLv = st.minLv !== '' ? Number(st.minLv) : null;
-    const maxLv = st.maxLv !== '' ? Number(st.maxLv) : null;
-    const minR = st.minRate !== '' ? Number(st.minRate) : null;
-    const maxRod = st.maxRod !== '' ? Number(st.maxRod) : null;
+    const minP = numOrNull(st.minPrice);
+    const maxP = numOrNull(st.maxPrice);
+    const minLv = numOrNull(st.minLv);
+    const maxLv = numOrNull(st.maxLv);
+    const minR = numOrNull(st.minRate);
+    const maxRod = numOrNull(st.maxRod);
 
     const cats = [
       ['all', L('ทั้งหมด', 'All')],
@@ -1627,13 +1697,13 @@
 
       <div class="filter-bar">
         <input class="input input--search" id="mkQ" type="search" value="${esc(st.q)}" placeholder="${L('ค้นหาชื่อของ / การ์ด / มอนสเตอร์ / แผนที่...', 'Search item, card, monster, map...')}">
-        <input class="input input--sm" id="mkMinP" type="number" step="any" placeholder="Min c" value="${esc(st.minPrice)}">
-        <input class="input input--sm" id="mkMaxP" type="number" step="any" placeholder="Max c" value="${esc(st.maxPrice)}">
-        <input class="input input--sm" id="mkMinLv" type="number" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="mkMaxLv" type="number" placeholder="Max Lv" value="${esc(st.maxLv)}">
+        <input class="input input--sm" id="mkMinP" type="text" inputmode="decimal" placeholder="Min c" value="${esc(st.minPrice)}">
+        <input class="input input--sm" id="mkMaxP" type="text" inputmode="decimal" placeholder="Max c" value="${esc(st.maxPrice)}">
+        <input class="input input--sm" id="mkMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
+        <input class="input input--sm" id="mkMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
         <select class="select" id="mkEl"><option value="">${L('ทุกธาตุ (มอน)', 'All Elements')}</option>${elOpts}</select>
         <select class="select" id="mkMap"><option value="">${L('ทุกแมพ', 'All Maps')}</option>${mapOptionsHtml(st.map)}</select>
-        <input class="input input--sm" id="mkMinR" type="number" step="any" placeholder="Drop >%" value="${esc(st.minRate)}" title="${L('โอกาสดรอปมากกว่า (%)', 'Drop rate greater than (%)')}">
+        <input class="input input--sm" id="mkMinR" type="text" inputmode="decimal" placeholder="Drop >%" value="${esc(st.minRate)}" title="${L('โอกาสดรอปมากกว่า (%)', 'Drop rate greater than (%)')}">
         <select class="select" id="mkMonT">
           <option value="all" ${st.monType === 'all' ? 'selected' : ''}>${L('มอน: ทั้งหมด', 'Mon: All')}</option>
           <option value="normal" ${st.monType === 'normal' ? 'selected' : ''}>${L('เฉพาะมอนทั่วไป', 'Normal Only')}</option>
@@ -1751,8 +1821,8 @@
   function renderCraftAnalyzer() {
     const st = state.market;
     const q = norm(st.craftQ);
-    const minLv = st.craftMinLv !== '' ? Number(st.craftMinLv) : null;
-    const maxLv = st.craftMaxLv !== '' ? Number(st.craftMaxLv) : null;
+    const minLv = numOrNull(st.craftMinLv);
+    const maxLv = numOrNull(st.craftMaxLv);
 
     const list = SMELT_ANALYSIS.filter((r) => {
       if (st.craftSkill && r.skill !== st.craftSkill) return false;
@@ -1792,8 +1862,8 @@
           <option value="">${L('ทุกสายสกิล', 'All Skills')}</option>
           ${['mine', 'wood', 'farm', 'fish'].map((sk) => `<option value="${sk}" ${st.craftSkill === sk ? 'selected' : ''}>${esc(sk.toUpperCase())}</option>`).join('')}
         </select>
-        <input class="input input--sm" id="crMinLv" type="number" placeholder="Min Lv" value="${esc(st.craftMinLv)}">
-        <input class="input input--sm" id="crMaxLv" type="number" placeholder="Max Lv" value="${esc(st.craftMaxLv)}">
+        <input class="input input--sm" id="crMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.craftMinLv)}">
+        <input class="input input--sm" id="crMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.craftMaxLv)}">
         <select class="select" id="crSort">
           <option value="profit" ${st.craftSort === 'profit' ? 'selected' : ''}>Sort: ${L('กำไรสุทธิ', 'Net Profit')}</option>
           <option value="mult" ${st.craftSort === 'mult' ? 'selected' : ''}>Sort: ${L('ตัวคูณมูลค่า (×)', 'Value Multiplier')}</option>
@@ -1861,10 +1931,10 @@
   function renderHighDrops() {
     const st = state.highdrops;
     const q = norm(st.q);
-    const minR = st.minRate !== '' ? Number(st.minRate) : null;
-    const minP = st.minPrice !== '' ? Number(st.minPrice) : null;
-    const minLv = st.minLv !== '' ? Number(st.minLv) : null;
-    const maxLv = st.maxLv !== '' ? Number(st.maxLv) : null;
+    const minR = numOrNull(st.minRate);
+    const minP = numOrNull(st.minPrice);
+    const minLv = numOrNull(st.minLv);
+    const maxLv = numOrNull(st.maxLv);
 
     const list = FLAT_DROPS.filter((d) => {
       const isMat = d.dtype === 'material';
@@ -1981,10 +2051,10 @@
           <option value="boss" ${st.monType === 'boss' ? 'selected' : ''}>${L('เฉพาะบอส', 'Boss Only')}</option>
           <option value="all" ${st.monType === 'all' ? 'selected' : ''}>${L('มอน + บอสทั้งหมด', 'All Monsters')}</option>
         </select>
-        <input class="input input--sm" id="hdMinP" type="number" step="any" placeholder="Min c" value="${esc(st.minPrice)}" title="${L('ราคาขั้นต่ำ (Coins)', 'Minimum price')}">
-        <input class="input input--sm" id="hdMinR" type="number" step="any" placeholder="Rate ≥%" value="${esc(st.minRate)}" title="${L('โอกาสดรอปขั้นต่ำ (%)', 'Minimum drop rate (%)')}">
-        <input class="input input--sm" id="hdMinLv" type="number" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="hdMaxLv" type="number" placeholder="Max Lv" value="${esc(st.maxLv)}">
+        <input class="input input--sm" id="hdMinP" type="text" inputmode="decimal" placeholder="Min c" value="${esc(st.minPrice)}" title="${L('ราคาขั้นต่ำ (Coins)', 'Minimum price')}">
+        <input class="input input--sm" id="hdMinR" type="text" inputmode="decimal" placeholder="Rate ≥%" value="${esc(st.minRate)}" title="${L('โอกาสดรอปขั้นต่ำ (%)', 'Minimum drop rate (%)')}">
+        <input class="input input--sm" id="hdMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
+        <input class="input input--sm" id="hdMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
         <select class="select" id="hdEl"><option value="">${L('ทุกธาตุ', 'All Elements')}</option>${elOpts}</select>
         <select class="select" id="hdMap"><option value="">${L('ทุกแมพ', 'All Maps')}</option>${mapOptionsHtml(st.map)}</select>
         <label class="chip-link" style="padding:5px 10px;user-select:none">
@@ -2150,7 +2220,7 @@
     if (kind === 'mat') {
       const m = MAT[id];
       if (!m) return '';
-      return wrap(atlasImg('mats', m.id, 40), tr(m.n), m.n, pill(`${L('ราคา', 'Price')} ${fmtCoin(m.p)}`, '#f5b942'),
+      return wrap(atlasImg('mats', m.id, 40), tr(m.n), m.n, pill(`${L('ราคา', 'Price')} ${fmtCoin(matSellPrice(m))}`, '#f5b942'),
         `<div>${esc(tr(m.d || ''))}</div><div class="muted" style="margin-top:4px">${esc(matFromText(m))}</div>`);
     }
     if (kind === 'item') {
@@ -2237,7 +2307,7 @@
           <li>${refChip('skill', 'mg_autospell')} ${L('ตีปกติมีโอกาส 15% ร่าย Fireball / Ice Lance / Thunderstrike เอง ไม่มีเวลาร่าย ใช้ SP ครึ่งเดียว', 'Normal attacks have a 15% chance to cast Fireball / Ice Lance / Thunderstrike by themselves, no cast time, half SP')}</li>
           <li>${L('เปิดลูกแก้วน้ำ/ลม/ไฟ แล้ว Auto Cast จะวนธาตุ สองธาตุต่างกันติดกัน = ปฏิกิริยา (จุดแข็งสุดของ Archmage)', 'Open the Water / Wind / Fire orbs so Auto Cast cycles elements; two different elements in a row = a reaction (Archmage’s strength)')} ${refChip('skill', 'am_chainreact')} ${refChip('skill', 'am_convergence')} ${refChip('skill', 'am_doublecast')}</li>
           <li>${L('เพดานดาเมจ: โบนัสจากรูน รอยแปดเปื้อน และเรลิก รวมกันได้สูงสุด +50% ต่อการโจมตี ใส่เกินไม่คุ้ม', 'Damage cap: runes + taints + relics add at most +50% per hit together, more is wasted')}</li>
-          <li>${L('ช่องรูนสกิล: ช่องแรกที่ครึ่งเลเวลสูงสุด ช่องสองที่เลเวลสูงสุด · ตีปกติมีช่อง proc 2 ช่องที่ Lv 40 และ Lv 70', 'Skill rune slots: first at half max level, second at max · the basic attack has two proc slots at Lv 40 and Lv 70')}</li>
+          <li>${L(`ช่องรูนสกิล: ช่องแรกที่ครึ่งเลเวลสูงสุด ช่องสองที่เลเวลสูงสุด · ตีปกติมีช่องรูน ${(RUNE_CFG.basicLv || [40, 70, 90]).length} ช่องที่ Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}`, `Skill rune slots: first at half max level, second at max · the basic attack has ${(RUNE_CFG.basicLv || [40, 70, 90]).length} rune slots at Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}`)}</li>
           <li class="muted">💡 ${L('เอาเมาส์ชี้ชื่อที่มีเส้นประใต้ตัวอักษร จะขึ้นสรุปสั้นๆ ให้กดปุ่ม "ดูรายละเอียดทั้งหมด" ได้ (มือถือแตะที่ชื่อได้เลย)', 'Point at any dotted-underline name for a quick summary with an “Open full details” button (on phones just tap the name)')}</li>
         </ul>
       </section>
@@ -2253,9 +2323,9 @@
               L('จันทร์ = ดาเมจ +40% ตอนกลางคืน · เลือด = ดาเมจ +25% แต่จ่ายค่า SP ด้วย HP (1 SP = 1.5 HP) ถ้า HP บางให้ใช้รูนจันทร์ก่อน · ไม่แนะนำรูนเร็ว (Auto Cast ไม่มีคูลดาวน์)', 'Moonrite = +40% at night · Blood = +25% but SP is paid with HP (1 SP = 1.5 HP); if you are squishy start with Moonrite · skip Haste (Auto Cast has no cooldown)')
             ])}
             ${row([
-              `<strong>${L('ช่อง proc ตีปกติ', 'Basic-attack proc slots')}</strong><div class="muted">Lv 40 / Lv 70</div>`,
-              chips([refChip('rune', 'arc', null, runeDropNote('arc')), refChip('rune', 'spthunder', null, runeDropNote('spthunder')), refChip('rune', 'splord', null, runeDropNote('splord'))]),
-              L('สายฟ้าแตก (Arc): 35% ฟ้ากระโดด +25% ดาเมจกลุ่ม หาง่ายสุด และเรลิก Storm Heart เสริมโดยตรง · สายฟ้าฟาด / เจ้าแห่งอสนี: 10% ฟ้าผ่า +30% ดาเมจฝูง แต่ดรอปยากมาก (0.002%)', 'Arc: 35% chain lightning, +25% group damage, easiest to get; relic Storm Heart boosts it · Thunderstrike / Lord of Thunder: 10% proc, +30% on packs, very rare (0.002%)')
+              `<strong>${L('ช่องรูนตีปกติ', 'Basic-attack rune slots')}</strong><div class="muted">Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}</div>`,
+              chips([refChip('rune', 'arc', null, runeDropNote('arc')), refChip('rune', 'spthunder', null, runeDropNote('spthunder')), refChip('rune', 'splord', null, runeDropNote('splord')), ...(RUNES.tempo ? [refChip('rune', 'tempo', null, runeDropNote('tempo'))] : [])]),
+              L('สายฟ้าแตก (Arc): 35% ฟ้ากระโดด +25% ดาเมจกลุ่ม หาง่ายสุด และเรลิก Storm Heart เสริมโดยตรง · สายฟ้าฟาด / เจ้าแห่งอสนี: 10% ฟ้าผ่า +30% ดาเมจฝูง แต่ดรอปยากมาก (0.002%) · ช่อง Lv 90 (ใหม่): ลองใส่รูนตีปกติสาย Elite เช่น Tempo (เร่ง ASPD เมื่อตีต่อเนื่อง)', 'Arc: 35% chain lightning, +25% group damage, easiest to get; relic Storm Heart boosts it · Thunderstrike / Lord of Thunder: 10% proc, +30% on packs, very rare (0.002%) · New Lv 90 slot: consider Elite basic-attack runes such as Tempo')
             ])}
             ${row([
               `<strong>${refChip('skill', 'am_chain')} ${refChip('skill', 'am_lordthunder')}</strong><div class="muted">${L('ช่อง Lv 5 และ Lv 10 ของแต่ละสกิล', 'Lv 5 + Lv 10 slots of each skill')}</div>`,
@@ -2329,8 +2399,8 @@
   function renderCooking() {
     const st = state.cooking;
     const q = norm(st.q);
-    const minLv = st.minLv !== '' ? Number(st.minLv) : null;
-    const maxLv = st.maxLv !== '' ? Number(st.maxLv) : null;
+    const minLv = numOrNull(st.minLv);
+    const maxLv = numOrNull(st.maxLv);
 
     let list = DISHES_LIST.filter((d) => {
       if (st.pot !== 'all' && String(d.pot) !== st.pot) return false;
@@ -2360,7 +2430,7 @@
     });
 
     const kindLabels = {
-      all: L('ทั้งหมด (8 เมนู)', 'All Dishes (8)'),
+      all: L(`ทั้งหมด (${DISHES_LIST.length} เมนู)`, `All Dishes (${DISHES_LIST.length})`),
       atk: L('⚔️ พลังโจมตี (ATK/MATK)', '⚔️ Attack (ATK/MATK)'),
       def: L('🛡️ ป้องกัน / ลดความเสียหาย', '🛡️ Defense (Damage Reduction)'),
       regen: L('❤️ ฟื้นฟู HP/SP', '❤️ Regeneration (HP/SP)'),
@@ -2426,8 +2496,8 @@
         <select class="select" id="ckKind">
           ${Object.entries(kindLabels).map(([k, lbl]) => `<option value="${k}" ${st.kind === k ? 'selected' : ''}>${lbl}</option>`).join('')}
         </select>
-        <input class="input input--sm" id="ckMinLv" type="number" placeholder="Min Lv" value="${esc(st.minLv)}" title="${L('เลเวลขั้นต่ำ', 'Minimum level')}">
-        <input class="input input--sm" id="ckMaxLv" type="number" placeholder="Max Lv" value="${esc(st.maxLv)}" title="${L('เลเวลสูงสุด', 'Maximum level')}">
+        <input class="input input--sm" id="ckMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}" title="${L('เลเวลขั้นต่ำ', 'Minimum level')}">
+        <input class="input input--sm" id="ckMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}" title="${L('เลเวลสูงสุด', 'Maximum level')}">
         <select class="select" id="ckSort">
           <option value="price" ${st.sort === 'price' ? 'selected' : ''}>Sort: ${L('💰 ราคาขาย (Sell Price)', 'Sell Price')}</option>
           <option value="profit" ${st.sort === 'profit' ? 'selected' : ''}>Sort: ${L('📈 กำไรต่อจาน (Net Profit)', 'Net Profit')}</option>
@@ -2600,12 +2670,13 @@
   function renderMonsters() {
     const st = state.monsters;
     const q = norm(st.q);
-    const minLv = st.minLv !== '' ? Number(st.minLv) : null;
-    const maxLv = st.maxLv !== '' ? Number(st.maxLv) : null;
+    const minLv = numOrNull(st.minLv);
+    const maxLv = numOrNull(st.maxLv);
 
     let list = (W.monsters || []).filter((m) => {
       if (st.kind === 'boss' && !m.boss) return false;
-      if (st.kind === 'normal' && (m.boss || m.story)) return false;
+      if (st.kind === 'normal' && (m.boss || m.story || m.eliteOf)) return false;
+      if (st.kind === 'elite' && !m.eliteOf) return false;
       if (st.kind === 'story' && !m.story) return false;
       if (st.el && (m.el || 'neutral') !== st.el) return false;
       if (st.race && m.race !== st.race) return false;
@@ -2651,7 +2722,7 @@
       </div>
 
       <div class="tabs">
-        ${[['all', L('ทั้งหมด', 'All')], ['boss', L('บอส (Boss)', 'Bosses')], ['normal', L('มอนสเตอร์ทั่วไป', 'Normal')], ['story', L('เนื้อเรื่อง', 'Story')]].map(([k, lbl]) =>
+        ${[['all', L('ทั้งหมด', 'All')], ['boss', L('บอส (Boss)', 'Bosses')], ['elite', L('มอนอีลิต (Elite)', 'Elites')], ['normal', L('มอนสเตอร์ทั่วไป', 'Normal')], ['story', L('เนื้อเรื่อง', 'Story')]].map(([k, lbl]) =>
           `<button type="button" class="tab-btn ${st.kind === k ? 'is-on' : ''}" data-mkind="${k}">${esc(lbl)}</button>`
         ).join('')}
       </div>
@@ -2661,8 +2732,8 @@
         <select class="select" id="monEl"><option value="">${L('ทุกธาตุ', 'All Elements')}</option>${elsOpts}</select>
         <select class="select" id="monRace"><option value="">${L('ทุกเผ่าพันธุ์', 'All Races')}</option>${raceOpts}</select>
         <select class="select" id="monArm"><option value="">${L('ทุกประเภทเกราะ', 'All Armor')}</option>${armOpts}</select>
-        <input class="input input--sm" id="monMinLv" type="number" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="monMaxLv" type="number" placeholder="Max Lv" value="${esc(st.maxLv)}">
+        <input class="input input--sm" id="monMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
+        <input class="input input--sm" id="monMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
         <select class="select" id="monSort">
           <option value="lv" ${st.sort === 'lv' ? 'selected' : ''}>Sort: Lv</option>
           <option value="hp" ${st.sort === 'hp' ? 'selected' : ''}>Sort: HP</option>
@@ -2691,7 +2762,7 @@
         <tbody>
           ${slice.map((m) => `
             <tr data-open="monster" data-id="${esc(m.id)}">
-              <td><div class="name-cell">${monSprite(m, 40)}<div>${nameHtml(m.n)}${m.boss ? pill('BOSS', '#f25c69') : ''}${m.story ? pill('STORY', '#3f95ff') : ''}${newTag('monsters', m.id)}${updTag(m.id)}</div></div></td>
+              <td><div class="name-cell">${monSprite(m, 40)}<div>${nameHtml(m.n)}${m.boss ? pill('BOSS', '#f25c69') : ''}${m.eliteOf ? pill('ELITE', '#f5b942') : ''}${m.story ? pill('STORY', '#3f95ff') : ''}${m.root ? pill('ROOT', '#8a4fe0') : ''}${newTag('monsters', m.id)}${updTag(m.id)}</div></div></td>
               <td class="num">${esc(getDropLvRange(m, m.maps, '', minLv, maxLv).label)}</td>
               <td>${elPill(m.el)}</td>
               <td>
@@ -2712,34 +2783,23 @@
     `;
 
     $('#mainView').querySelectorAll('[data-mkind]').forEach((b) => b.addEventListener('click', () => { st.kind = b.dataset.mkind; st.page = 0; renderMonsters(); }));
-    $('#monQ').addEventListener('input', (e) => { st.q = e.target.value; st.page = 0; renderMonstersKeepFocus('#monQ'); });
+    $('#monQ').addEventListener('input', (e) => { st.q = e.target.value; st.page = 0; keepFocus('#monQ', renderMonsters); });
     $('#monEl').addEventListener('change', (e) => { st.el = e.target.value; st.page = 0; renderMonsters(); });
     $('#monRace').addEventListener('change', (e) => { st.race = e.target.value; st.page = 0; renderMonsters(); });
     $('#monArm').addEventListener('change', (e) => { st.arm = e.target.value; st.page = 0; renderMonsters(); });
-    $('#monMinLv').addEventListener('change', (e) => { st.minLv = e.target.value; st.page = 0; renderMonsters(); });
-    $('#monMaxLv').addEventListener('change', (e) => { st.maxLv = e.target.value; st.page = 0; renderMonsters(); });
+    $('#monMinLv').addEventListener('input', (e) => { st.minLv = e.target.value; st.page = 0; keepFocus('#monMinLv', renderMonsters); });
+    $('#monMaxLv').addEventListener('input', (e) => { st.maxLv = e.target.value; st.page = 0; keepFocus('#monMaxLv', renderMonsters); });
     $('#monSort').addEventListener('change', (e) => { st.sort = e.target.value; st.page = 0; renderMonsters(); });
     $('#monDir').addEventListener('click', () => { st.dir = -st.dir; renderMonsters(); });
     $('#mainView').querySelectorAll('[data-mpage]').forEach((b) => b.addEventListener('click', () => { st.page = Number(b.dataset.page); renderMonsters(); }));
-  }
-
-  function renderMonstersKeepFocus(selector) {
-    const el = $(selector);
-    const pos = el ? el.selectionStart : null;
-    renderMonsters();
-    const el2 = $(selector);
-    if (el2) {
-      el2.focus();
-      if (pos != null) el2.setSelectionRange(pos, pos);
-    }
   }
 
   // ------------------------------------------------------------------ VIEW 3: ITEMS
   function renderItems() {
     const st = state.items;
     const q = norm(st.q);
-    const minLv = st.minLv !== '' ? Number(st.minLv) : null;
-    const maxLv = st.maxLv !== '' ? Number(st.maxLv) : null;
+    const minLv = numOrNull(st.minLv);
+    const maxLv = numOrNull(st.maxLv);
     const rarRank = { common: 1, rare: 2, epic: 3, legend: 4, fashion: 5 };
 
     let list = (W.items || []).filter((it) => {
@@ -2800,8 +2860,8 @@
         </select>
         <select class="select" id="itWt"><option value="">${L('ทุกประเภทอาวุธ', 'All Weapon Types')}</option>${wtOpts}</select>
         <select class="select" id="itEl"><option value="">${L('ทุกธาตุ', 'All Elements')}</option>${elOpts}</select>
-        <input class="input input--sm" id="itMinLv" type="number" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="itMaxLv" type="number" placeholder="Max Lv" value="${esc(st.maxLv)}">
+        <input class="input input--sm" id="itMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
+        <input class="input input--sm" id="itMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
         <select class="select" id="itSort">
           <option value="lv" ${st.sort === 'lv' ? 'selected' : ''}>Sort: Lv</option>
           <option value="atk" ${st.sort === 'atk' ? 'selected' : ''}>Sort: ATK</option>
@@ -2845,17 +2905,12 @@
     `;
 
     $('#mainView').querySelectorAll('[data-itab]').forEach((b) => b.addEventListener('click', () => { st.tab = b.dataset.itab; st.page = 0; renderItems(); }));
-    $('#itQ').addEventListener('input', (e) => {
-      st.q = e.target.value; st.page = 0;
-      const pos = e.target.selectionStart;
-      renderItems();
-      const inp = $('#itQ'); if (inp) { inp.focus(); if (pos != null) inp.setSelectionRange(pos, pos); }
-    });
+    $('#itQ').addEventListener('input', (e) => { st.q = e.target.value; st.page = 0; keepFocus('#itQ', renderItems); });
     $('#itR').addEventListener('change', (e) => { st.r = e.target.value; st.page = 0; renderItems(); });
     $('#itWt').addEventListener('change', (e) => { st.wt = e.target.value; st.page = 0; renderItems(); });
     $('#itEl').addEventListener('change', (e) => { st.el = e.target.value; st.page = 0; renderItems(); });
-    $('#itMinLv').addEventListener('change', (e) => { st.minLv = e.target.value; st.page = 0; renderItems(); });
-    $('#itMaxLv').addEventListener('change', (e) => { st.maxLv = e.target.value; st.page = 0; renderItems(); });
+    $('#itMinLv').addEventListener('input', (e) => { st.minLv = e.target.value; st.page = 0; keepFocus('#itMinLv', renderItems); });
+    $('#itMaxLv').addEventListener('input', (e) => { st.maxLv = e.target.value; st.page = 0; keepFocus('#itMaxLv', renderItems); });
     $('#itSort').addEventListener('change', (e) => { st.sort = e.target.value; st.page = 0; renderItems(); });
     $('#itDir').addEventListener('click', () => { st.dir = -st.dir; renderItems(); });
     $('#mainView').querySelectorAll('[data-ipage]').forEach((b) => b.addEventListener('click', () => { st.page = Number(b.dataset.page); renderItems(); }));
@@ -2902,7 +2957,7 @@
           ${sets.map((s) => `
             <article class="entity-card" style="cursor:default">
               <div class="entity-card__head">
-                <div style="flex:1">${nameHtml(s.n)}</div>
+                <div style="flex:1">${nameHtml(s.n)}${newTag('sets', s.id)}</div>
                 ${pill(`G${s.g} · Lv ${s.lv}`, GRADE_COLOR[s.g] || '#8a8499')}
               </div>
               <div style="font-size:12.5px">
@@ -2926,14 +2981,14 @@
             return `<article class="entity-card" style="cursor:default">
               <div class="entity-card__head">
                 ${m ? monSprite(m, 48) : ''}
-                <div style="flex:1">${nameHtml(bs.n)}<div class="name-sub">${m ? esc(tr(m.n)) : esc(bs.boss)}</div></div>
+                <div style="flex:1">${nameHtml(bs.n)}${newTag('bossSets', bs.boss)}<div class="name-sub">${m ? esc(tr(m.n)) : esc(bs.boss)}</div></div>
                 ${pill('BOSS SET', '#f25c69')}
               </div>
               <div style="font-size:12.5px;color:var(--text-1)">✨ ${esc(tr(bs.text))}</div>
               <div class="entity-card__meta">
                 ${hatIt ? `<button type="button" class="chip-link" data-open="item" data-id="${esc(hatIt.id)}">${itemSprite(hatIt, 24)}<span>${esc(tr(hatIt.n))}</span></button>` : ''}
                 ${accIt ? `<button type="button" class="chip-link" data-open="item" data-id="${esc(accIt.id)}">${itemSprite(accIt, 24)}<span>${esc(tr(accIt.n))}</span></button>` : ''}
-                <span class="pill" style="--c:#8a4fe0">+ ${(bs.w || []).length} ${L('อาวุธในเซ็ต', 'weapons')}</span>
+                <button type="button" class="chip-link" data-open="bossset" data-id="${esc(bs.boss)}" style="border-color:rgba(138,79,224,0.5)">⚔️ ${L(`ดูอาวุธทั้งหมด (${(bs.w || []).length})`, `View all ${(bs.w || []).length} weapons`)}</button>
               </div>
             </article>`;
           }).join('')}
@@ -2970,7 +3025,7 @@
       <div class="page-head">
         <div>
           <h1>🧙 ${L('อาชีพ & สกิลทั้งหมด', 'Jobs & Skills')}</h1>
-          <p>${L('46 อาชีพและ 428 สกิล คลิกที่อาชีพหรือสกิลเพื่อดูตารางความแรงแต่ละเลเวลและอาวุธที่เสริมสกิล', '46 jobs and 428 skills — click to view level scaling tables and skill-boosting weapons')}</p>
+          <p>${L(`${(W.jobs || []).length} อาชีพและ ${ALL_SKILLS.length} สกิล คลิกที่อาชีพหรือสกิลเพื่อดูตารางความแรงแต่ละเลเวล รูนที่ใส่ได้ และอาวุธที่เสริมสกิล`, `${(W.jobs || []).length} jobs and ${ALL_SKILLS.length} skills — click to view level scaling tables, compatible runes, and skill-boosting weapons`)}</p>
         </div>
       </div>
 
@@ -3237,11 +3292,11 @@
     }
 
     const q = norm(st.q);
-    const minLv = st.minLv !== '' ? Number(st.minLv) : null;
-    const maxLv = st.maxLv !== '' ? Number(st.maxLv) : null;
-    const minR = st.minRate !== '' ? Number(st.minRate) : null;
-    const minP = st.minPrice !== '' ? Number(st.minPrice) : null;
-    const maxP = st.maxPrice !== '' ? Number(st.maxPrice) : null;
+    const minLv = numOrNull(st.minLv);
+    const maxLv = numOrNull(st.maxLv);
+    const minR = numOrNull(st.minRate);
+    const minP = numOrNull(st.minPrice);
+    const maxP = numOrNull(st.maxPrice);
 
     let list = FLAT_DROPS.filter((d) => {
       if (st.dtype !== 'all' && d.dtype !== st.dtype) return false;
@@ -3308,11 +3363,11 @@
           <option value="normal" ${st.monType === 'normal' ? 'selected' : ''}>${L('เฉพาะมอนทั่วไป', 'Normal Only')}</option>
           <option value="boss" ${st.monType === 'boss' ? 'selected' : ''}>${L('เฉพาะบอส', 'Boss Only')}</option>
         </select>
-        <input class="input input--sm" id="dropMinLv" type="number" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="dropMaxLv" type="number" placeholder="Max Lv" value="${esc(st.maxLv)}">
-        <input class="input input--sm" id="dropMinR" type="number" step="any" placeholder="Drop >%" value="${esc(st.minRate)}">
-        <input class="input input--sm" id="dropMinP" type="number" step="any" placeholder="Min c" value="${esc(st.minPrice)}">
-        <input class="input input--sm" id="dropMaxP" type="number" step="any" placeholder="Max c" value="${esc(st.maxPrice)}">
+        <input class="input input--sm" id="dropMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
+        <input class="input input--sm" id="dropMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
+        <input class="input input--sm" id="dropMinR" type="text" inputmode="decimal" placeholder="Drop >%" value="${esc(st.minRate)}">
+        <input class="input input--sm" id="dropMinP" type="text" inputmode="decimal" placeholder="Min c" value="${esc(st.minPrice)}">
+        <input class="input input--sm" id="dropMaxP" type="text" inputmode="decimal" placeholder="Max c" value="${esc(st.maxPrice)}">
         <select class="select" id="dropSort">
           <option value="rate" ${st.sort === 'rate' ? 'selected' : ''}>Sort: Rate %</option>
           <option value="ev" ${st.sort === 'ev' ? 'selected' : ''}>Sort: EV (เฉลี่ย/ตัว)</option>
@@ -3347,7 +3402,7 @@
             const lvRange = getDropLvRange(d.mon, d.maps, st.map, minLv, maxLv);
             const mapChips = renderMapLvChips(lvRange.entries, 2);
             return `<tr>
-              <td><div class="name-cell" style="cursor:pointer" data-open="${openKind}" data-id="${esc(d.targetId)}">${icon}<div>${nameHtml(d.targetName)}${newTag(d.dtype === 'item' ? 'items' : d.dtype === 'rune' ? 'runes' : d.dtype === 'card' ? 'cards' : 'materials', d.targetId)}</div></div></td>
+              <td><div class="name-cell" style="cursor:pointer" data-open="${openKind}" data-id="${esc(d.targetId)}">${icon}<div>${nameHtml(d.targetName)}${d.gateLv ? pill(`Lv ${d.gateLv}+`, '#ff8f3f') : ''}${newTag(d.dtype === 'item' ? 'items' : d.dtype === 'rune' ? 'runes' : d.dtype === 'card' ? 'cards' : 'materials', d.targetId)}</div></div></td>
               <td>${pill(d.dtype.toUpperCase(), typeColor)}</td>
               <td><div class="name-cell" style="cursor:pointer" data-open="monster" data-id="${esc(d.mon.id)}">${monSprite(d.mon, 32)}<div>${nameHtml(d.mon.n)}${d.mon.boss ? pill('BOSS', '#f25c69') : ''}${updTag(d.mon.id)} ${elIcon(d.mon.el, 13)}</div></div></td>
               <td class="num">${esc(lvRange.label)}</td>
@@ -3381,20 +3436,21 @@
   function renderMaterialsSubtab() {
     const st = state.drops;
     const q = norm(st.matQ);
-    const minP = st.matMinPrice !== '' ? Number(st.matMinPrice) : null;
-    const maxP = st.matMaxPrice !== '' ? Number(st.matMaxPrice) : null;
+    const minP = numOrNull(st.matMinPrice);
+    const maxP = numOrNull(st.matMaxPrice);
 
     let list = (W.materials || []).filter((mat) => {
+      const mp = matSellPrice(mat) ?? 0;
       if (st.matFilter === 'rare' && !mat.rare) return false;
       if (st.matFilter === 'life' && !mat.life) return false;
-      if (minP != null && (mat.p ?? 0) < minP) return false;
-      if (maxP != null && (mat.p ?? 0) > maxP) return false;
+      if (minP != null && mp < minP) return false;
+      if (maxP != null && mp > maxP) return false;
       if (q && !matchesQuery(mat._q, q)) return false;
       return true;
     });
 
     list.sort((a, b) => {
-      if (st.matSort === 'p') return ((a.p || 0) - (b.p || 0)) * st.matDir;
+      if (st.matSort === 'p') return ((matSellPrice(a) || 0) - (matSellPrice(b) || 0)) * st.matDir;
       if (st.matSort === 'droppers') return ((MAT_DROPPERS[a.id] || []).length - (MAT_DROPPERS[b.id] || []).length) * st.matDir;
       return tr(a.n).localeCompare(tr(b.n)) * st.matDir;
     });
@@ -3424,8 +3480,8 @@
           <option value="rare" ${st.matFilter === 'rare' ? 'selected' : ''}>${L('หายาก (Rare)', 'Rare Only')}</option>
           <option value="life" ${st.matFilter === 'life' ? 'selected' : ''}>${L('จากสกิลชีวิต (Life)', 'Life Skills Only')}</option>
         </select>
-        <input class="input input--sm" id="matMinP" type="number" step="any" placeholder="Min c" value="${esc(st.matMinPrice)}">
-        <input class="input input--sm" id="matMaxP" type="number" step="any" placeholder="Max c" value="${esc(st.matMaxPrice)}">
+        <input class="input input--sm" id="matMinP" type="text" inputmode="decimal" placeholder="Min c" value="${esc(st.matMinPrice)}">
+        <input class="input input--sm" id="matMaxP" type="text" inputmode="decimal" placeholder="Max c" value="${esc(st.matMaxPrice)}">
         <select class="select" id="matSort">
           <option value="p" ${st.matSort === 'p' ? 'selected' : ''}>Sort: Price (ราคา)</option>
           <option value="droppers" ${st.matSort === 'droppers' ? 'selected' : ''}>Sort: Droppers</option>
@@ -3446,7 +3502,7 @@
           ${slice.map((m) => `<tr data-open="mat" data-id="${esc(m.id)}">
             <td><div class="name-cell"><span class="sprite-box">${atlasImg('mats', m.id, 32)}</span><div>${nameHtml(m.n)}${newTag('materials', m.id)}</div></div></td>
             <td><div style="display:flex;gap:4px">${m.rare ? pill('RARE', '#f5b942') : ''}${m.life ? pill('LIFE', '#38c97a') : ''}${!m.rare && !m.life ? '<span class="muted">Common</span>' : ''}</div></td>
-            <td class="num" style="text-align:right;color:var(--gold);font-weight:700">${fmtCoin(m.p)}</td>
+            <td class="num" style="text-align:right;color:var(--gold);font-weight:700">${fmtCoin(matSellPrice(m))}</td>
             <td class="muted">${esc(matFromText(m))}</td>
             <td class="num" style="text-align:right">${(MAT_DROPPERS[m.id] || []).length || '–'}</td>
           </tr>`).join('')}
@@ -3469,8 +3525,8 @@
   function renderCards() {
     const st = state.cards;
     const q = norm(st.q);
-    const minLv = st.minLv !== '' ? Number(st.minLv) : null;
-    const maxLv = st.maxLv !== '' ? Number(st.maxLv) : null;
+    const minLv = numOrNull(st.minLv);
+    const maxLv = numOrNull(st.maxLv);
 
     let list = CARDS_LIST.filter((c) => {
       if (st.kind === 'boss' && !c.boss) return false;
@@ -3508,7 +3564,7 @@
       <div class="page-head">
         <div>
           <h1>🃏 ${L('การ์ดมอนสเตอร์ (Lore Art Cards)', 'Monster Cards (Lore Art Cards)')}</h1>
-          <p>${L('การ์ดทั้งหมด 338 ใบ ดรอป 0.01% จากมอนสเตอร์ — ตั้งร้านขายแนะนำ 500c (ทั่วไป) / 5,000c (บอส)', '338 Monster Art Cards · 0.01% drop rate · Suggested stall price: 500c (normal) / 5,000c (boss)')}</p>
+          <p>${L(`การ์ดทั้งหมด ${CARDS_LIST.length} ใบ ดรอป ${fmtPct(CARD_RATE_PCT)} จากมอนสเตอร์ — ตั้งร้านขายแนะนำ ${fmt(CARD_CFG.price || 500)}c (ทั่วไป) / ${fmt(CARD_CFG.priceBoss || 5000)}c (บอส)`, `${CARDS_LIST.length} Monster Art Cards · ${fmtPct(CARD_RATE_PCT)} drop rate · Suggested stall price: ${fmt(CARD_CFG.price || 500)}c (normal) / ${fmt(CARD_CFG.priceBoss || 5000)}c (boss)`)}</p>
         </div>
       </div>
 
@@ -3522,8 +3578,8 @@
         <input class="input input--search" id="cardQ" type="search" value="${esc(st.q)}" placeholder="${L('ค้นหาชื่อการ์ด / มอนสเตอร์ / สกิล / พาสซีฟ / แมพ...', 'Search card, monster, art, passive, map...')}">
         <select class="select" id="cardEl"><option value="">${L('ทุกธาตุ', 'All Elements')}</option>${elOpts}</select>
         <select class="select" id="cardMap"><option value="">${L('ทุกแมพ', 'All Maps')}</option>${mapOptionsHtml(st.map)}</select>
-        <input class="input input--sm" id="cardMinLv" type="number" placeholder="Min Lv" value="${esc(st.minLv)}">
-        <input class="input input--sm" id="cardMaxLv" type="number" placeholder="Max Lv" value="${esc(st.maxLv)}">
+        <input class="input input--sm" id="cardMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.minLv)}">
+        <input class="input input--sm" id="cardMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.maxLv)}">
         <select class="select" id="cardSort">
           <option value="price" ${st.sort === 'price' ? 'selected' : ''}>Sort: ${L('ราคาตั้งร้าน', 'Stall Price')}</option>
           <option value="lv" ${st.sort === 'lv' ? 'selected' : ''}>Sort: Lv</option>
@@ -3721,10 +3777,10 @@
         ? [...(tables.crops || []), ...Object.entries(S2.farm || {}).map(([id, v]) => ({ id, ...v }))]
         : (tables[st.lifeTab] || []);
       const lq = norm(st.lifeQ);
-      const minLv = st.lifeMinLv !== '' ? Number(st.lifeMinLv) : null;
-      const maxLv = st.lifeMaxLv !== '' ? Number(st.lifeMaxLv) : null;
-      const minP = st.lifeMinPrice !== '' ? Number(st.lifeMinPrice) : null;
-      const maxP = st.lifeMaxPrice !== '' ? Number(st.lifeMaxPrice) : null;
+      const minLv = numOrNull(st.lifeMinLv);
+      const maxLv = numOrNull(st.lifeMaxLv);
+      const minP = numOrNull(st.lifeMinPrice);
+      const maxP = numOrNull(st.lifeMaxPrice);
 
       const resolvePrice = (r) => {
         if (r.price != null) return Number(r.price);
@@ -3782,10 +3838,10 @@
 
           <div class="filter-bar">
             <input class="input input--search" id="lfQ" type="search" value="${esc(st.lifeQ)}" placeholder="${L('ค้นหาชื่อปลา / แร่ / ไม้ / พืช...', 'Search fish, ore, wood, crop...')}">
-            <input class="input input--sm" id="lfMinLv" type="number" placeholder="Min Lv" value="${esc(st.lifeMinLv)}">
-            <input class="input input--sm" id="lfMaxLv" type="number" placeholder="Max Lv" value="${esc(st.lifeMaxLv)}">
-            <input class="input input--sm" id="lfMinP" type="number" step="any" placeholder="Min c" value="${esc(st.lifeMinPrice)}">
-            <input class="input input--sm" id="lfMaxP" type="number" step="any" placeholder="Max c" value="${esc(st.lifeMaxPrice)}">
+            <input class="input input--sm" id="lfMinLv" type="text" inputmode="numeric" placeholder="Min Lv" value="${esc(st.lifeMinLv)}">
+            <input class="input input--sm" id="lfMaxLv" type="text" inputmode="numeric" placeholder="Max Lv" value="${esc(st.lifeMaxLv)}">
+            <input class="input input--sm" id="lfMinP" type="text" inputmode="decimal" placeholder="Min c" value="${esc(st.lifeMinPrice)}">
+            <input class="input input--sm" id="lfMaxP" type="text" inputmode="decimal" placeholder="Max c" value="${esc(st.lifeMaxPrice)}">
             ${st.lifeTab === 'fish' ? `
               <select class="select" id="lfWhen">
                 <option value="all" ${st.lifeWhen === 'all' ? 'selected' : ''}>${L('ทุกช่วงเวลา', 'Any When')}</option>
@@ -3885,7 +3941,7 @@
       <div class="page-head">
         <div>
           <h1>📜 ${L('เควสต์, สกิลชีวิต & การหลอมแร่', 'Quests, Life Skills & Smelting')}</h1>
-          <p>${L('ภารกิจเนื้อเรื่อง 97 เควสต์ อาชีพเสริม 5 สาย ตารางปลูกผัก/ตกปลา/ขุดแร่ และสูตรเตาหลอม', '97 quests, 5 life professions, crops/fish/ore tables, and 22 smelter recipes')}</p>
+          <p>${L(`ภารกิจเนื้อเรื่อง ${(W.quests || []).length} เควสต์ อาชีพเสริม ${(W.life || []).length} สาย ตารางปลูกผัก/ตกปลา/ขุดแร่ และสูตรเตาหลอม ${SMELT_ANALYSIS.length} สูตร`, `${(W.quests || []).length} quests, ${(W.life || []).length} life professions, crops/fish/ore tables, and ${SMELT_ANALYSIS.length} smelter recipes`)}</p>
         </div>
       </div>
       <div class="tabs">
@@ -3927,6 +3983,12 @@
     const monSk = Object.entries((S2.monSkills && S2.monSkills.sk) || {});
     const checkin = S2.checkin || [];
     const gacha = S2.gacha || {};
+    const releases = S2.releases || [];
+    const pets = (S2.pets && S2.pets.list) || [];
+    const petPerks = (S2.pets && S2.pets.perks) || {};
+    const polish = S2.polish || {};
+    const elTable = S2.elTable || {};
+    const reacts = S2.react || [];
 
     const dbFiles = [
       'metadata.json', 'items.json', 'sets.json', 'boss_sets.json', 'monsters.json',
@@ -3963,6 +4025,23 @@
           </section>
         </div>
 
+        ${releases.length ? `
+        <div class="panel" style="margin-bottom:16px">
+          <h2 class="panel__title"><span>🚀 ${L('อัปเดตล่าสุด (Releases)', 'Recent Game Releases')} (${releases.length})</span></h2>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            ${releases.map((rel) => `
+              <div class="kv-box" style="padding:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <strong style="color:var(--gold)">v${esc(rel.v)}</strong>
+                  <span class="muted">${esc(rel.date || '')}</span>
+                </div>
+                <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--text-1)">
+                  ${(rel.notes || []).map((ln) => `<li style="margin-bottom:4px">${esc(tr(ln))}</li>`).join('')}
+                </ul>
+              </div>`).join('')}
+          </div>
+        </div>` : ''}
+
         <div class="panel" style="margin-bottom:16px">
           <h2 class="panel__title"><span>📝 ${L('Patch Notes', 'Patch Notes')} · ${esc(patch.version || '')} (${esc(patch.date || '')})</span></h2>
           <div class="grid-2">
@@ -3992,7 +4071,7 @@
     } else if (st.tab === 'lore') {
       body = `
         <div class="panel" style="margin-bottom:16px">
-          <h2 class="panel__title"><span>📖 ${L('สกิลมอนสเตอร์ (15 แบบ) & ท่าพิเศษ', 'Monster Skills (15) & Lore Arts (22)')}</span></h2>
+          <h2 class="panel__title"><span>📖 ${L(`สกิลมอนสเตอร์ (${monSk.length} แบบ) & ท่าพิเศษ`, `Monster Skills (${monSk.length}) & Lore Arts (${loreFam.length})`)}</span></h2>
           <div class="card-grid">
             ${monSk.map(([id, ms]) => `
               <div class="kv-box" style="padding:10px">
@@ -4004,7 +4083,7 @@
 
         <div class="grid-2">
           <div class="panel">
-            <h2 class="panel__title"><span>✨ ${L('Lore Arts (22 สาย)', 'Lore Arts (22 Families)')}</span></h2>
+            <h2 class="panel__title"><span>✨ ${L(`Lore Arts (${loreFam.length} สาย)`, `Lore Arts (${loreFam.length} Families)`)}</span></h2>
             <div style="display:flex;flex-direction:column;gap:8px">
               ${loreFam.map(([id, fm]) => `
                 <div class="kv-box" style="padding:10px">
@@ -4014,7 +4093,7 @@
             </div>
           </div>
           <div class="panel">
-            <h2 class="panel__title"><span>👑 ${L('Lore Boss Perks & สัตว์ขี่/ปีก', 'Boss Lore, Mounts & Wings')}</span></h2>
+            <h2 class="panel__title"><span>👑 ${L('Lore Boss Perks, สัตว์เลี้ยง, สัตว์ขี่ & ปีก', 'Boss Lore, Pets, Mounts & Wings')}</span></h2>
             <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
               ${loreBoss.map(([id, lb]) => `
                 <div class="kv-box" style="padding:10px">
@@ -4022,13 +4101,81 @@
                   <div style="font-size:12px;color:var(--text-1);margin-top:4px">${esc(tr(lb.d))}</div>
                 </div>`).join('')}
             </div>
+            <h3 style="margin:10px 0 6px;color:var(--gold)">🐾 ${L('สัตว์เลี้ยง (Pets)', 'Pets')} (${pets.length})</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+              ${pets.map((pt) => pill(`${tr(pt.n)} (${pt.tier})`, RAR_COLOR[pt.tier === 'legendary' ? 'legend' : pt.tier] || '#8a8499')).join('')}
+            </div>
             <h3 style="margin:10px 0 6px;color:var(--gold)">🐎 Mounts (${mounts.length}) & 🪽 Wings (${wings.length})</h3>
             <div style="display:flex;flex-wrap:wrap;gap:6px">
               ${mounts.map((mt) => pill(tr(mt.n), RAR_COLOR[mt.t === 'legendary' ? 'legend' : mt.t] || '#8a8499')).join('')}
-              ${wings.slice(0, 14).map((wg) => pill(tr(wg.n), RAR_COLOR[wg.tier === 'legendary' ? 'legend' : wg.tier] || '#8a8499')).join('')}
+              ${wings.slice(0, 18).map((wg) => pill(tr(wg.n), RAR_COLOR[wg.tier === 'legendary' ? 'legend' : wg.tier] || '#8a8499')).join('')}
             </div>
           </div>
         </div>`;
+    } else if (st.tab === 'systems') {
+      const els = elTable.els || [];
+      const tbl = elTable.t || [];
+      body = `
+        ${els.length && tbl.length ? `
+        <section class="panel" style="margin-bottom:16px">
+          <h2 class="panel__title"><span>⚡ ${L('ตารางแพ้-ชนะธาตุ (Attack Element → Target Element %)', 'Element Advantage Chart (Attacker → Defender %)')}</span></h2>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>${L('โจมตี \\ เป้าหมาย', 'Atk \\ Def')}</th>${els.map((e) => `<th style="text-align:center">${elIcon(e, 16)}<br><small>${esc(tr((W.elements && W.elements[e]) || e))}</small></th>`).join('')}</tr></thead>
+            <tbody>
+              ${els.map((atkEl, rIdx) => `<tr>
+                <td>${elPill(atkEl)}</td>
+                ${(tbl[rIdx] || []).map((val) => {
+                  const col = val >= 150 ? 'var(--green)' : val > 100 ? 'var(--gold)' : val <= 50 ? 'var(--red)' : val < 100 ? '#ff8f3f' : 'var(--text-2)';
+                  return `<td class="num" style="text-align:center;color:${col};font-weight:${val !== 100 ? 700 : 400}">${val}%</td>`;
+                }).join('')}
+              </tr>`).join('')}
+            </tbody>
+          </table></div>
+        </section>` : ''}
+
+        ${reacts.length ? `
+        <section class="panel" style="margin-bottom:16px">
+          <h2 class="panel__title"><span>💥 ${L('ปฏิกิริยาธาตุ (Element Reactions)', 'Element Reactions')} (${reacts.length})</span></h2>
+          <div class="card-grid">
+            ${reacts.map((rx) => `
+              <div class="kv-box" style="padding:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
+                  <strong>${esc(tr(rx.n))}</strong>
+                  ${elPill(rx.el)}
+                </div>
+                <div style="font-size:12px;color:var(--text-1)">
+                  ${L('เงื่อนไขเป้าหมาย:', 'Triggers on:')} <strong>${esc((rx.on || []).join(' / '))}</strong>
+                  ${rx.hitK ? ` · Hit ×${rx.hitK}` : ''}${rx.splash ? ` · Splash ${Math.round(rx.splash * 100)}%` : ''}${rx.jumps ? ` · ${rx.jumps} jumps` : ''}${rx.stun ? ` · Stun ${rx.stun}s` : ''}
+                </div>
+              </div>`).join('')}
+          </div>
+        </section>` : ''}
+
+        ${(polish.grades || []).length ? `
+        <section class="panel" style="margin-bottom:16px">
+          <h2 class="panel__title"><span>✨ ${L('ระบบขัดเงาอุปกรณ์ (Gear Polishing)', 'Gear Polishing Grades')}</span></h2>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            ${(polish.grades || []).map((g, i) => `<span class="pill" style="--c:${esc(g.color || '#8a8499')}">${esc(tr(g.n))}${polish.rate && polish.rate[i] != null ? ` → ${polish.rate[i]}%` : ''}</span>`).join('')}
+          </div>
+          ${polish.note ? `<div class="muted" style="font-size:12.5px">${esc(tr(polish.note))}</div>` : ''}
+        </section>` : ''}
+
+        ${Object.keys(petPerks).length ? `
+        <section class="panel">
+          <h2 class="panel__title"><span>🐾 ${L('ระดับสัตว์เลี้ยง & ความสามารถเก็บของ (Pet Perks)', 'Pet Tiers & Auto-Loot Perks')}</span></h2>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Tier</th><th>${L('ความเร็วเดิน+', 'Walk+')}</th><th>${L('ระยะเก็บ', 'Reach')}</th><th>${L('จำนวนเก็บ', 'Pickup')}</th><th>${L('ช่องเพิ่ม', 'Extra Slots')}</th></tr></thead>
+            <tbody>
+              ${Object.entries(petPerks).map(([tier, pk]) => `<tr>
+                <td>${pill(tier.toUpperCase(), RAR_COLOR[tier === 'legendary' ? 'legend' : tier] || '#8a8499')}</td>
+                <td class="num">${pk.walk ? `+${Math.round(pk.walk * 1000) / 10}%` : '–'}</td>
+                <td class="num">${pk.reach || '–'}</td>
+                <td class="num">${pk.take || '–'}</td>
+                <td class="num">${pk.slots || '–'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table></div>
+        </section>` : ''}`;
     } else {
       body = `
         <div class="grid-2">
@@ -4070,8 +4217,9 @@
         </div>
       </div>
       <div class="tabs">
-        <button type="button" class="tab-btn ${st.tab === 'patch' ? 'is-on' : ''}" data-s2tab="patch">${L('Patch Notes & กิจกรรม', 'Patch Notes & Events')}</button>
-        <button type="button" class="tab-btn ${st.tab === 'lore' ? 'is-on' : ''}" data-s2tab="lore">${L('Lore Book, สัตว์ขี่ & ปีก', 'Lore, Mounts & Wings')}</button>
+        <button type="button" class="tab-btn ${st.tab === 'patch' ? 'is-on' : ''}" data-s2tab="patch">${L('Patch Notes & อัปเดต', 'Patch Notes & Releases')}</button>
+        <button type="button" class="tab-btn ${st.tab === 'lore' ? 'is-on' : ''}" data-s2tab="lore">${L('Lore Book, สัตว์เลี้ยง, สัตว์ขี่ & ปีก', 'Lore, Pets, Mounts & Wings')}</button>
+        <button type="button" class="tab-btn ${st.tab === 'systems' ? 'is-on' : ''}" data-s2tab="systems">⚡ ${L('ตารางธาตุ, ปฏิกิริยา & ขัดเงา', 'Elements, Reactions & Polish')}</button>
         <button type="button" class="tab-btn ${st.tab === 'export' ? 'is-on' : ''}" data-s2tab="export">📦 ${L('ดาวน์โหลด JSON / CSV', 'Data Export Hub')}</button>
       </div>
       ${body}
@@ -4256,17 +4404,19 @@
       </div>`;
   }
 
-  // "Used in": smelter recipes and weapon forging recipes that consume this material
+  // "Used in": smelter recipes, cooking dishes, and weapon forging recipes that consume this material
   function matUsedInHtml(mat) {
     const smelt = Object.values((S2.smelt && S2.smelt.recipes) || {}).filter((rc) => rc.in && Object.prototype.hasOwnProperty.call(rc.in, mat.id));
+    const dishes = DISHES_LIST.filter((d) => d.mats && Object.prototype.hasOwnProperty.call(d.mats, mat.id));
     const crafts = [];
     for (const g of ((W.sys && W.sys.craft) || [])) {
       for (const it of (g.list || [])) {
         if (it.mats && Object.prototype.hasOwnProperty.call(it.mats, mat.id)) crafts.push({ it, qty: it.mats[mat.id] });
       }
     }
-    if (!smelt.length && !crafts.length) return '';
+    if (!smelt.length && !dishes.length && !crafts.length) return '';
     const sChips = smelt.slice(0, 20).map((rc) => `<button type="button" class="chip-link" data-open="mat" data-id="${esc(rc.out)}">${atlasImg('mats', rc.out, 20)}<span>${esc(tr((MAT[rc.out] || {}).n || rc.out))}</span><span class="muted">×${rc.in[mat.id]} ${esc(String(rc.skill || '').toUpperCase())} Lv ${rc.lv ?? 1}</span></button>`).join('');
+    const dChips = dishes.map((d) => `<button type="button" class="chip-link" data-open="mat" data-id="${esc(d.id)}">${atlasImg('mats', d.id, 20)}<span>${esc(tr(d.n))}</span><span class="muted">×${d.mats[mat.id]} · Pot ${d.pot}</span></button>`).join('');
     const cChips = crafts.slice(0, 20).map(({ it, qty }) => IT[it.id]
       ? `<button type="button" class="chip-link" data-open="item" data-id="${esc(it.id)}">${itemSprite(IT[it.id], 20)}<span>${esc(tr(it.n))}</span><span class="muted">×${qty}</span></button>`
       : `<span class="chip-link" style="cursor:default"><span>${esc(tr(it.n))}</span><span class="muted">×${qty}</span></span>`).join('');
@@ -4274,6 +4424,7 @@
       <div class="modal-section">
         <h3>🔧 ${L('ใช้ทำอะไรต่อได้', 'Used In')}</h3>
         ${sChips ? `<div class="muted" style="margin-bottom:4px">${L('เตาหลอม / ทอผ้า / เลื่อยไม้', 'Smelter recipes')} (${smelt.length})</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${sChips}</div>` : ''}
+        ${dChips ? `<div class="muted" style="margin-bottom:4px">🍲 ${L('สูตรทำอาหาร', 'Cooking dishes')} (${dishes.length})</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${dChips}</div>` : ''}
         ${cChips ? `<div class="muted" style="margin-bottom:4px">${L('ตีอาวุธใหม่ที่ป๋าหมูหริ่ง', 'Weapon forging at Papa Moo')} (${crafts.length})</div><div style="display:flex;flex-wrap:wrap;gap:6px">${cChips}</div>` : ''}
       </div>`;
   }
@@ -4313,6 +4464,8 @@
       : kind === 'rune' ? RUNES[id]
       : kind === 'job' ? JOB[id]
       : kind === 'skill' ? SKILL_MAP[id]
+      : kind === 'set' ? SET[id]
+      : kind === 'bossset' ? BOSS_SET_BY_BOSS[id]
       : kind === 'card' ? CARDS_LIST.find((c) => c.id === id)
       : null;
     const name = obj ? (obj.n || obj.cardName || id) : id;
@@ -4357,7 +4510,18 @@
       const m = MON[id];
       if (!m) return;
       const bm = S2.bossMoves && S2.bossMoves[m.id];
-      const spawnMaps = (m.maps || []).filter(Boolean);
+      const baseMon = m.eliteOf ? MON[m.eliteOf] : null;
+      const monCard = CARD_BY_MON[m.eliteOf || m.id] || null;
+      const mskDict = (S2.monSkills && S2.monSkills.sk) || {};
+      const ownMsk = Array.isArray(m.msk) ? m.msk : [];
+      const mapMskEntries = Object.entries(m.mskOn || {})
+        .map(([mpid, lst]) => [mpid, (lst || []).filter((sk) => !ownMsk.includes(sk))])
+        .filter(([mpid, lst]) => lst.length && MAP[mpid]);
+      const stHit = m.st2 ? m.st2.hit : m.st;
+      const stMoves = m.st2 && Array.isArray(m.st2.moves)
+        ? Array.from(new Set(m.st2.moves.map((x) => (Array.isArray(x) ? x[0] : (x && x.st ? x.st : x))).filter(Boolean)))
+        : [];
+      const respawnTxt = m.respawn ? (m.respawn >= 60 ? `${Math.round(m.respawn / 60)} ${L('นาที', 'min')}` : `${m.respawn}s`) : '';
       html = `
         <div class="modal-hero">
           <span class="sprite-box">${monSprite(m, 72)}</span>
@@ -4366,11 +4530,14 @@
             <div class="muted">${esc(m.n)} · <code>${esc(m.id)}</code></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
               ${pill(`Lv ${m._lvLabel}`, '#f5b942')}
-              ${m.boss ? pill('BOSS', '#f25c69') : ''}
+              ${m.story ? pill('STORY BOSS', '#8a4fe0') : m.root ? pill(`ROOT BOSS${m.rootLv ? ' Lv ' + m.rootLv : ''}`, '#6a4fd0') : m.boss ? pill('BOSS', '#f25c69') : m.eliteOf ? pill('ELITE', '#f5b942') : ''}
               ${elPill(m.el)}
+              ${m.atkEl && m.atkEl !== m.el ? pill(`${L('โจมตีธาตุ', 'Atk El')}: ${tr((W.elements && W.elements[m.atkEl]) || m.atkEl)}`, EL_COLOR[m.atkEl] || '#8d8578') : ''}
               ${pill(tr((W.races && W.races[m.race]) || m.race), '#6e6a86')}
-              ${m.arm ? pill(m.arm.toUpperCase(), ARM_COLOR[m.arm] || '#8a94a6') : ''}
+              ${m.arm ? pill(`${m.arm.toUpperCase()}${m.armBar ? ' · ' + m.armBar : ''}`, ARM_COLOR[m.arm] || '#8a94a6') : ''}
+              ${respawnTxt ? pill(`⏱ ${respawnTxt}`, '#3aa6c4') : ''}
             </div>
+            ${baseMon ? `<div style="margin-top:6px"><button type="button" class="chip-link" data-open="monster" data-id="${esc(baseMon.id)}">${monSprite(baseMon, 20)}<span>${L('ร่างอีลิตของ', 'Elite of')}: ${esc(tr(baseMon.n))}</span></button></div>` : ''}
           </div>
         </div>
 
@@ -4379,9 +4546,19 @@
           <div class="kv-box"><div class="kv-box__k">ATK</div><div class="kv-box__v">${Array.isArray(m.atk) ? `${fmt(m.atk[0])}–${fmt(m.atk[1])}` : '–'}</div></div>
           <div class="kv-box"><div class="kv-box__k">DEF / MDEF</div><div class="kv-box__v">${m.def ?? '–'} / ${m.mdef ?? '–'}</div></div>
           <div class="kv-box"><div class="kv-box__k">HIT / FLEE</div><div class="kv-box__v">${fmt(m.hit)} / ${fmt(m.flee)}</div></div>
-          <div class="kv-box"><div class="kv-box__k">EXP</div><div class="kv-box__v" style="color:var(--gold)">${fmt(m.exp)}</div></div>
-          <div class="kv-box"><div class="kv-box__k">Job EXP</div><div class="kv-box__v">${fmt(m.jexp)}</div></div>
+          <div class="kv-box"><div class="kv-box__k">EXP / JEXP</div><div class="kv-box__v"><span style="color:var(--gold)">${fmt(m.exp)}</span> / ${fmt(m.jexp)}</div></div>
+          <div class="kv-box"><div class="kv-box__k">${L('ความเร็ว / เกราะ', 'SPD / Armor')}</div><div class="kv-box__v">${m.spd ? fmt(m.spd) : '–'}${m.armBar ? ` · Bar ${fmt(m.armBar)}` : ''}</div></div>
         </div>
+
+        ${(stHit || stMoves.length || ownMsk.length || mapMskEntries.length) ? `<div class="modal-section">
+          <h3>⚡ ${L('สถานะ & สกิลมอนสเตอร์', 'Status & Monster Skills')}</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+            ${stHit ? pill(`${L('ติดสถานะเมื่อตี', 'On hit')}: ${tr(stHit)}`, '#e05b6d') : ''}
+            ${stMoves.map((s) => pill(`${L('สถานะจากสกิล', 'Skill status')}: ${tr(s)}`, '#9a5cf0')).join('')}
+            ${ownMsk.map((sk) => pill(tr((mskDict[sk] && mskDict[sk].n) || sk), '#3f95ff')).join('')}
+          </div>
+          ${mapMskEntries.length ? `<div class="muted" style="font-size:12px">${mapMskEntries.map(([mpid, lst]) => `📍 <strong>${esc(tr(MAP[mpid].n))}</strong>: ${lst.map((sk) => esc(tr((mskDict[sk] && mskDict[sk].n) || sk))).join(', ')}`).join(' · ')}</div>` : ''}
+        </div>` : ''}
 
         <div class="modal-section">
           <h3>🗺️ ${L('แผนที่ที่พบ', 'Spawn Maps')} (${m._mapLvs.length})</h3>
@@ -4401,9 +4578,9 @@
         <div class="modal-section">
           <h3>⚔️ ${L('ไอเทมดรอป', 'Item Drops')} (${(m.drops || []).length})</h3>
           <div style="display:flex;flex-wrap:wrap;gap:6px">
-            ${(m.drops || []).map(([tid, pct]) => {
+            ${(m.drops || []).map(([tid, pct, gateLv]) => {
               const it = IT[tid];
-              return `<button type="button" class="chip-link" data-open="item" data-id="${esc(tid)}">${itemSprite(it, 24)}<span>${esc(tr(it ? it.n : tid))}</span><strong style="color:var(--gold)">${fmtPct(pct)}</strong></button>`;
+              return `<button type="button" class="chip-link" data-open="item" data-id="${esc(tid)}">${itemSprite(it, 24)}<span>${esc(tr(it ? it.n : tid))}</span><strong style="color:var(--gold)">${fmtPct(pct)}</strong>${gateLv ? `<small class="muted">Lv ${gateLv}+</small>` : ''}</button>`;
             }).join('') || '<span class="muted">–</span>'}
           </div>
         </div>
@@ -4418,7 +4595,13 @@
             ${(() => {
               const chips = [];
               const gunDrops = GUN_DROP_BY_MON[m.id] || [];
-              const srcLabel = { gun: L('รูนปืน (แทนรูนเจาะ)', 'Gun rune (replaces its pierce rune)'), fire: L('รูนไฟ (แทนรูนเผา)', 'Fire-mage rune (replaces its burn rune)'), low: L('รูนเลือดต่ำ (สุ่ม 1 ใน 5 ควบคู่รูนประจำตัว)', 'Low-life rune (one of five, beside its own rune)') };
+              const srcLabel = {
+                gun: L('รูนปืน (แทนรูนเจาะ)', 'Gun rune (replaces its pierce rune)'),
+                fire: L('รูนไฟ (แทนรูนเผา)', 'Fire-mage rune (replaces its burn rune)'),
+                low: L('รูนเลือดต่ำ (สุ่ม 1 ใน 5 ควบคู่รูนประจำตัว)', 'Low-life rune (one of five, beside its own rune)'),
+                proj: L('รูนโปรเจกไทล์ (สุ่ม 1 ใน 5 ควบคู่รูนประจำตัว)', 'Projectile rune (one of five, beside its own rune)'),
+                aa: L('รูนตีปกติสาย Elite (สุ่ม 1 ใน 6 จากมอนอีลิตทุกตัว)', 'Basic-attack rune (one of six, elites only)')
+              };
               // the monster's own rune roll first (unless a dedicated table already replaces it), then the dedicated tables
               if (m.rune && !GUN_DROP_MON_KEYS.has(`${m.rune[0]}|${m.id}`)) {
                 const [rid, frac] = m.rune;
@@ -4446,13 +4629,13 @@
             })()}
           </div>
         </div>
-        ${CARD_BY_MON[m.id] ? (() => {
-          const c = CARD_BY_MON[m.id];
+        ${monCard ? (() => {
+          const c = monCard;
           return `<div class="modal-section">
-            <h3>🃏 ${L('การ์ดมอนสเตอร์ (Art Card)', 'Monster Art Card')}</h3>
+            <h3>🃏 ${L('การ์ดมอนสเตอร์ (Art Card)', 'Monster Art Card')}${m.eliteOf ? ` <span class="muted" style="font-size:12px">(${L('ใช้การ์ดเดียวกับร่างหลัก', 'shares base species card')})</span>` : ''}</h3>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <button type="button" class="chip-link" data-open="card" data-id="${esc(c.id)}">${atlasImg('mats', c.cardId, 28)}<span>${esc(tr(c.cardName))}</span><strong style="color:var(--gold)">${fmtPct(c.ratePct)} · ${fmtCoin(c.stallPrice)}</strong></button>
-              ${c.passives.map((p) => `<span class="stat-chip">${esc(tr(p))}</span>`).join('')}
+              ${c.passives.map((p, idx) => `<span class="stat-chip">${c.apModes && c.apModes[idx] === 'A' ? '🟢 ' : '🎲 '}${esc(tr(p))}</span>`).join('')}
             </div>
           </div>`;
         })() : ''}`;
@@ -4470,6 +4653,7 @@
               ${pill(`Lv ${c.lv}`, '#f5b942')}
               ${c.boss ? pill('BOSS CARD', '#f25c69') : pill('NORMAL CARD', '#3f95ff')}
               ${elPill(c.el)}
+              ${fam ? pill(tr(fam.n), '#9a5cf0') : ''}
             </div>
           </div>
         </div>
@@ -4482,13 +4666,17 @@
         <div class="modal-section">
           <h3>✨ ${L('ท่า Lore Art:', 'Lore Art:')} ${esc(tr(c.artName))}</h3>
           <p style="margin:0 0 8px">${esc(tr(c.artDesc))}</p>
-          <div class="stat-chips">${c.passives.map((p) => `<span class="stat-chip">${esc(tr(p))}</span>`).join('')}</div>
+          <div class="stat-chips">${c.passives.map((p, idx) => {
+            const mode = c.apModes && c.apModes[idx] === 'A' ? L('ติดตัวตลอด', 'Always') : L('โอกาสติด', 'Chance');
+            return `<span class="stat-chip"><strong>[${mode}]</strong> ${esc(tr(p))}</span>`;
+          }).join('')}</div>
           ${fam && fam.perks ? `<div style="margin-top:10px;font-size:12.5px;color:var(--text-1)"><strong>${esc(tr(fam.n))} Perks:</strong> ${fam.perks.map((pk) => esc(tr(pk))).join(' · ')}</div>` : ''}
         </div>
         <div class="modal-section">
           <h3>👾 ${L('ดรอปจากมอนสเตอร์ & แมพ', 'Monster & Spawn Maps')}</h3>
           <div style="display:flex;flex-wrap:wrap;gap:6px">
-            ${c.mon ? `<button type="button" class="chip-link" data-open="monster" data-id="${esc(c.mon.id)}">${monSprite(c.mon, 24)}<span>${esc(tr(c.monName))} (Lv ${c.lv})</span></button>` : ''}
+            ${c.mon ? `<button type="button" class="chip-link" data-open="monster" data-id="${esc(c.mon.id)}">${monSprite(c.mon, 24)}<span>${esc(tr(c.monName))} (Lv ${c.mon._lvLabel})</span></button>` : `<span class="muted">${esc(tr(c.monName))}</span>`}
+            ${(c.elites || []).map((em) => `<button type="button" class="chip-link" data-open="monster" data-id="${esc(em.id)}">${monSprite(em, 24)}<span>${esc(tr(em.n))} ⚡ (Lv ${em._lvLabel})</span></button>`).join('')}
             ${(c.maps || []).map((mpid) => `<button type="button" class="chip-link" data-open="map" data-id="${esc(mpid)}">📍 ${esc(tr(MAP[mpid] ? MAP[mpid].n : mpid))}</button>`).join('')}
           </div>
         </div>`;
@@ -4497,24 +4685,36 @@
       if (!it) return;
       const stats = itemStatsList(it);
       const setObj = ITEM_TO_SET[it.id];
+      const bossSetObj = ITEM_TO_BOSS_SET[it.id];
+      const craftObj = CRAFT_BY_ITEM[it.id];
       const droppers = ITEM_DROPPERS[it.id] || [];
+      const KIND_META = { A: [L('ปกติ', 'Plain'), '#6e6a86'], B: [L('ติดคุณสมบัติ', 'Trait'), '#2f86e8'], C: [L('ติด Proc', 'Proc'), '#8a4fe0'], D: [L('อาวุธบอส', 'Boss'), '#e04858'], L: [L('ตำนาน', 'Legend'), '#e0901a'] };
+      const kInfo = it.k && KIND_META[it.k];
+      let srcHint = '';
+      if (Array.isArray(it.src)) {
+        if (it.src[0] === 'w') srcHint = `🌍 ${L(`World Drop — ดรอปสุ่มจากมอนสเตอร์ทั่วโลก โอกาส ${fmtPct(it.src[2])}`, `World Drop — drops from monsters across the world at ${fmtPct(it.src[2])}`)}`;
+        else if (it.src[0] === 'g') srcHint = `🎰 ${L('กล่องแฟชั่น / กาชา (Fashion Box / Gacha)', 'Fashion Box / Gacha')}`;
+      }
       html = `
         <div class="modal-hero">
           <span class="sprite-box">${itemSprite(it, 68)}</span>
           <div style="flex:1">
-            <h2>${esc(tr(it.n))}</h2>
+            <h2>${esc(tr(it.n))}${newTag('items', it.id)}</h2>
             <div class="muted">${esc(it.n)} · <code>${esc(it.id)}</code></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
               ${pill(tr(it.r), RAR_COLOR[it.r] || '#8a8499')}
               ${pill(`Lv ${it.lv ?? 1}`, '#f5b942')}
+              ${it.g ? pill(`Grade ${it.g}`, GRADE_COLOR[it.g] || '#8a8499') : ''}
               ${pill(tr(it.s), '#6e6a86')}
               ${it.wt ? pill(tr((W.wtypes && W.wtypes[it.wt]) || it.wt), '#3f95ff') : ''}
+              ${kInfo ? pill(kInfo[0], kInfo[1]) : ''}
               ${it.el && it.el !== 'neutral' ? elPill(it.el) : ''}
             </div>
           </div>
         </div>
         ${it.d ? `<p style="color:var(--text-1)">${esc(tr(it.d))}</p>` : ''}
         ${it.ab ? `<p style="color:var(--gold);margin-top:4px">✨ ${esc(tr(it.ab))}</p>` : ''}
+        ${it.footwear ? `<p class="muted" style="font-size:12.5px">👟 ${esc(tr(it.footwear))}</p>` : ''}
         <div class="modal-section">
           <h3>📊 ${L('ค่าสเตตัส', 'Stats')}</h3>
           <div class="stat-chips">${stats.map((s) => `<span class="stat-chip">${esc(s)}</span>`).join('') || '<span class="muted">–</span>'}</div>
@@ -4532,6 +4732,15 @@
             }).join('')}
           </div>
         </div>` : ''}
+        ${bossSetObj ? `<div class="modal-section">
+          <h3>👑 ${L('อยู่ในเซ็ตบอส:', 'Part of Boss Set:')} ${esc(tr(bossSetObj.n))}</h3>
+          <div style="font-size:13px;margin-bottom:8px;color:var(--text-1)">✨ ${esc(tr(bossSetObj.text))}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${bossSetObj.hat && IT[bossSetObj.hat] ? `<button type="button" class="chip-link" data-open="item" data-id="${esc(bossSetObj.hat)}">${itemSprite(IT[bossSetObj.hat], 24)}<span>${esc(tr(IT[bossSetObj.hat].n))}</span></button>` : ''}
+            ${bossSetObj.acc && IT[bossSetObj.acc] ? `<button type="button" class="chip-link" data-open="item" data-id="${esc(bossSetObj.acc)}">${itemSprite(IT[bossSetObj.acc], 24)}<span>${esc(tr(IT[bossSetObj.acc].n))}</span></button>` : ''}
+            <button type="button" class="chip-link" data-open="bossset" data-id="${esc(bossSetObj.boss)}">⚔️ ${L(`ดูอาวุธทั้งหมดในเซ็ต (${(bossSetObj.w || []).length})`, `View all ${(bossSetObj.w || []).length} weapons in set`)}</button>
+          </div>
+        </div>` : ''}
         ${(it.wsk || []).length ? `<div class="modal-section">
           <h3>✨ ${L('เสริมสกิล', 'Skill Boosts')}</h3>
           <div style="display:flex;flex-wrap:wrap;gap:6px">
@@ -4541,10 +4750,59 @@
             }).join('')}
           </div>
         </div>` : ''}
+        ${craftObj ? `<div class="modal-section">
+          <h3>🔨 ${L('สูตรตีอาวุธที่ป๋าหมูหริ่ง (Forge)', 'Weapon Forging Recipe (Papa Moo)')}</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+            ${craftObj.coins ? `<span class="stat-chip">💰 ${fmtCoin(craftObj.coins)}</span>` : ''}
+            ${Object.entries(craftObj.mats || {}).map(([mid, qty]) => {
+              const mm = MAT[mid];
+              return `<button type="button" class="chip-link" data-open="mat" data-id="${esc(mid)}">${atlasImg('mats', mid, 20)}<span>${esc(tr(mm ? mm.n : mid))} ×${qty}</span></button>`;
+            }).join('')}
+          </div>
+        </div>` : ''}
         <div class="modal-section">
-          <h3>👾 ${L('ดรอปจากมอนสเตอร์', 'Dropped By')} (${droppers.length})</h3>
+          <h3>👾 ${L('แหล่งที่มา / ดรอปจากมอนสเตอร์', 'Source / Dropped By')} (${droppers.length})</h3>
+          ${srcHint ? `<div style="margin-bottom:8px;font-size:13px;color:var(--gold)">${esc(srcHint)}</div>` : ''}
           <div style="display:flex;flex-wrap:wrap;gap:6px">
-            ${droppers.map(({ mon, ratePct }) => `<button type="button" class="chip-link" data-open="monster" data-id="${esc(mon.id)}">${monSprite(mon, 24)}<span>${esc(tr(mon.n))} (Lv ${mon.lv ?? '?'})</span><strong style="color:var(--gold)">${fmtPct(ratePct)}</strong></button>`).join('') || `<span class="muted">${L('ไม่มีข้อมูลดรอปจากมอนสเตอร์ (อาจมาจากร้านค้า/เควสต์/กาชา)', 'No monster drop sources (shop/quest/gacha)')}</span>`}
+            ${droppers.map(({ mon, ratePct, gateLv }) => `<button type="button" class="chip-link" data-open="monster" data-id="${esc(mon.id)}">${monSprite(mon, 24)}<span>${esc(tr(mon.n))} (Lv ${mon._lvLabel})</span><strong style="color:var(--gold)">${fmtPct(ratePct)}</strong>${gateLv ? `<small class="muted">Lv ${gateLv}+</small>` : ''}</button>`).join('') || (!srcHint && !craftObj ? `<span class="muted">${L('ไม่มีข้อมูลดรอปจากมอนสเตอร์ (อาจมาจากร้านค้า/เควสต์/ชุดเริ่มต้น)', 'No monster drop sources (shop/quest/starter)')}</span>` : '')}
+          </div>
+        </div>`;
+    } else if (kind === 'bossset') {
+      const bs = BOSS_SET_BY_BOSS[id];
+      if (!bs) return;
+      const m = MON[bs.boss];
+      const hatIt = IT[bs.hat];
+      const accIt = IT[bs.acc];
+      html = `
+        <div class="modal-hero">
+          ${m ? `<span class="sprite-box">${monSprite(m, 68)}</span>` : ''}
+          <div style="flex:1">
+            <h2>👑 ${esc(tr(bs.n))}${newTag('bossSets', bs.boss)}</h2>
+            <div class="muted">${esc(bs.n)} · <code>${esc(bs.boss)}</code></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+              ${pill('BOSS SET', '#f25c69')}
+              ${m ? `<button type="button" class="chip-link" data-open="monster" data-id="${esc(m.id)}">👾 ${esc(tr(m.n))} (Lv ${m._lvLabel})</button>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="modal-section">
+          <h3>✨ ${L('โบนัสเซ็ตบอส', 'Boss Set Bonus')}</h3>
+          <div style="font-size:13.5px;color:var(--text-0)">${esc(tr(bs.text))}</div>
+        </div>
+        <div class="modal-section">
+          <h3>🎩 ${L('หมวก & เครื่องประดับในเซ็ต', 'Hat & Accessory')}</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${hatIt ? `<button type="button" class="chip-link" data-open="item" data-id="${esc(hatIt.id)}">${itemSprite(hatIt, 28)}<span>${esc(tr(hatIt.n))}</span></button>` : ''}
+            ${accIt ? `<button type="button" class="chip-link" data-open="item" data-id="${esc(accIt.id)}">${itemSprite(accIt, 28)}<span>${esc(tr(accIt.n))}</span></button>` : ''}
+          </div>
+        </div>
+        <div class="modal-section">
+          <h3>⚔️ ${L('อาวุธที่เข้าเซ็ตทั้งหมด', 'Weapons in Boss Set')} (${(bs.w || []).length})</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${(bs.w || []).map((wid) => {
+              const wit = IT[wid];
+              return wit ? `<button type="button" class="chip-link" data-open="item" data-id="${esc(wid)}">${itemSprite(wit, 24)}<span>${esc(tr(wit.n))}</span><small class="muted">${esc(tr((W.wtypes && W.wtypes[wit.wt]) || wit.wt || ''))}</small></button>` : '';
+            }).join('')}
           </div>
         </div>`;
     } else if (kind === 'set') {
@@ -4631,6 +4889,9 @@
       if (!s) return;
       const boosters = SKILL_BOOSTERS[s.id] || [];
       const lvs = s.lvs || [];
+      const fitRunes = Array.isArray(s.runes) ? s.runes.filter((rid) => RUNES[rid]) : [];
+      const rsl = Array.isArray(s.rsl) ? s.rsl.filter((x) => x != null) : [];
+      const reqList = Array.isArray(s.req) ? s.req : [];
       html = `
         <div class="modal-hero">
           <span class="sprite-box">${atlasImg('skills', s.icon, 68)}</span>
@@ -4641,16 +4902,39 @@
               <button type="button" class="chip-link" data-open="job" data-id="${esc(s.jobId)}">🧙 ${esc(tr(s.jobName))}</button>
               ${s.el ? elPill(s.el) : ''}
               ${s.rg ? pill(`Range ${s.rg}`, '#3f95ff') : ''}
+              ${pill(`Max Lv ${s.max}`, '#f5b942')}
             </div>
           </div>
         </div>
         <p>${esc(tr(s.d))}</p>
+        ${s.grow ? `<div class="modal-section">
+          <h3>🌱 ${L('พัฒนาตามเลเวลสกิล', 'As It Levels Up')}</h3>
+          <div style="font-size:13px;color:var(--text-1)">${String(s.grow).split(' · ').map((step) => `<div style="margin-bottom:4px">• ${esc(tr(step))}</div>`).join('')}</div>
+        </div>` : ''}
+        ${reqList.length ? `<div class="modal-section">
+          <h3>🔑 ${L('สกิลที่ต้องอัปก่อน', 'Prerequisite Skills')}</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${reqList.map((rq) => {
+              const rqId = Array.isArray(rq) ? rq[0] : rq;
+              const rqLv = Array.isArray(rq) ? rq[1] : null;
+              const rqSk = SKILL_MAP[rqId];
+              return rqSk ? `<button type="button" class="chip-link" data-open="skill" data-id="${esc(rqId)}">${atlasImg('skills', rqSk.icon, 20)}<span>${esc(tr(rqSk.n))}${rqLv ? ` Lv ${rqLv}` : ''}</span></button>` : `<span class="stat-chip">${esc(String(rq))}</span>`;
+            }).join('')}
+          </div>
+        </div>` : ''}
+        ${fitRunes.length ? `<div class="modal-section">
+          <h3>🔮 ${L('รูนที่ใส่สกิลนี้ได้', 'Compatible Runes')} (${fitRunes.length})</h3>
+          ${rsl.length ? `<div class="muted" style="font-size:12px;margin-bottom:8px">${L(`ปลดล็อกช่องรูนที่สกิล Lv ${rsl.join(' และ Lv ')}`, `Rune slots open at skill Lv ${rsl.join(' and Lv ')}`)}</div>` : ''}
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${fitRunes.map((rid) => `<button type="button" class="chip-link" data-open="rune" data-id="${esc(rid)}">${atlasImg('mats', `bl_rune_${rid}_1`, 22)}<span>${esc(tr(RUNES[rid].n))}</span></button>`).join('')}
+          </div>
+        </div>` : ''}
         ${lvs.length ? `<div class="modal-section">
           <h3>📈 ${L('ค่าพลังตามเลเวล (Lv 1–' + lvs.length + ')', 'Scaling by Level')}</h3>
           <div class="table-wrap"><table class="data-table">
             <thead><tr><th>Lv</th><th>${L('ความแรง (%)', 'Power (%)')}</th><th>SP</th><th>CD (s)</th></tr></thead>
             <tbody>
-              ${lvs.map((row, idx) => `<tr><td class="num">Lv ${idx + 1}</td><td class="num" style="color:var(--gold)">${row[0] ?? '–'}%</td><td class="num">${row[1] ?? '–'}</td><td class="num">${row[2] ?? '–'}</td></tr>`).join('')}
+              ${lvs.map((row, idx) => `<tr><td class="num">Lv ${idx + 1}</td><td class="num" style="color:var(--gold)">${row[0] != null ? `${row[0]}%` : '–'}</td><td class="num">${row[1] ?? '–'}</td><td class="num">${row[2] ?? '–'}</td></tr>`).join('')}
             </tbody>
           </table></div>
         </div>` : ''}
@@ -4665,6 +4949,9 @@
       if (!mp) return;
       const children = (W.maps || []).filter((x) => x.parent === mp.id);
       const fit = S2.mapFit && S2.mapFit[mp.id];
+      const mskDict = (S2.monSkills && S2.monSkills.sk) || {};
+      const mapQuests = (W.quests || []).filter((q) => q.map === mp.n || q.map === mp.id);
+      const isDark = DARK_MAPS.has(mp.id);
       html = `
         <div class="modal-hero">
           <div style="flex:1">
@@ -4674,47 +4961,132 @@
               ${pill(mp.lv || '–', '#f5b942')}
               ${pill(mp.kind || 'field', '#38c97a')}
               ${mp.secret ? pill('SECRET', '#f25c69') : ''}
+              ${isDark ? pill(L('🌙 พื้นที่มืด/กลางคืนตลอด', '🌙 Always Night / Dark'), '#6a4fd0') : ''}
+              ${mp.parent && MAP[mp.parent] ? `<button type="button" class="chip-link" data-open="map" data-id="${esc(mp.parent)}">↑ ${esc(tr(MAP[mp.parent].n))}</button>` : ''}
             </div>
           </div>
         </div>
         ${(mp.zones || []).length ? `<div class="modal-section"><h3>📌 ${L('โซนย่อย', 'Zones')}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${mp.zones.map((z) => pill(tr(z), '#3f95ff')).join('')}</div></div>` : ''}
-        ${fit ? `<div class="modal-section"><h3>🧭 Map Fit</h3><pre style="margin:0;font-size:12px;color:var(--text-1);white-space:pre-wrap">${esc(JSON.stringify(fit))}</pre></div>` : ''}
+        ${fit ? `<div class="modal-section">
+          <h3>🧭 ${L('ความเหมาะสมของสายอาชีพ & สกิลมอนที่ต้องระวัง', 'Recommended Style & Watch Out')}</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${(fit.best || []).map((b) => pill(`👍 ${L('เหมาะกับ', 'Best')}: ${tr(b)}`, '#38c97a')).join('')}
+            ${(fit.watch || []).map((w) => pill(`⚠️ ${tr((mskDict[w] && mskDict[w].n) || w)}`, '#ff8f3f')).join('')}
+          </div>
+        </div>` : ''}
         <div class="modal-section">
           <h3>👾 ${L('มอนสเตอร์ในแผนที่', 'Spawning Monsters')} (${(mp.mons || []).length})</h3>
           <div style="display:flex;flex-wrap:wrap;gap:6px">
             ${(mp.mons || []).map((mid) => {
               const m = MON[mid];
               const mlv = mp.mlv && mp.mlv[mid];
-              const lvTxt = Array.isArray(mlv) ? `${mlv[0]}–${mlv[1]}` : (mlv || (m ? m.lv : '?'));
-              return `<button type="button" class="chip-link" data-open="monster" data-id="${esc(mid)}">${m ? monSprite(m, 26) : ''}<span>${esc(tr(m ? m.n : mid))}</span><strong style="color:var(--gold)">Lv ${lvTxt}</strong></button>`;
+              const lvTxt = Array.isArray(mlv) ? (mlv[0] === mlv[1] ? `${mlv[0]}` : `${mlv[0]}–${mlv[1]}`) : (mlv || (m ? m.lv : '?'));
+              if (!m) {
+                return `<span class="chip-link" style="cursor:default;opacity:0.65" title="${esc(L('ไม่มีรายละเอียดมอนนี้ในข้อมูล wiki ต้นทาง', 'No monster profile in source wiki'))}"><span>${esc(mid)}</span><small class="muted">Lv ${lvTxt}</small></span>`;
+              }
+              return `<button type="button" class="chip-link" data-open="monster" data-id="${esc(mid)}">${monSprite(m, 26)}<span>${esc(tr(m.n))}${m.boss ? ' 👑' : (m.eliteOf ? ' ⚡' : '')}</span><strong style="color:var(--gold)">Lv ${lvTxt}</strong></button>`;
             }).join('') || '<span class="muted">Safe zone</span>'}
           </div>
         </div>
+        ${mapQuests.length ? `<div class="modal-section">
+          <h3>📜 ${L('เควสต์ในแผนที่นี้', 'Quests Here')} (${mapQuests.length})</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${mapQuests.map((q) => `<button type="button" class="chip-link" data-open="quest" data-id="${esc(q.id)}">📜 ${esc(tr(q.t))} <small class="muted">Lv ${q.lv ?? 1}</small></button>`).join('')}
+          </div>
+        </div>` : ''}
         ${children.length ? `<div class="modal-section"><h3>🪜 ${L('ดันเจี้ยน / ชั้นเชื่อมต่อ', 'Linked Sub-Maps')}</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${children.map((c) => `<button type="button" class="chip-link" data-open="map" data-id="${esc(c.id)}">🗺️ ${esc(tr(c.n))}</button>`).join('')}</div></div>` : ''}`;
     } else if (kind === 'mat') {
       const mat = MAT[id];
       if (!mat) return;
       const droppers = MAT_DROPPERS[mat.id] || [];
       const dish = DISH_BY_ID[mat.id];
+      const fish = FISH_BY_ID[mat.id];
+      const crop = CROP_BY_MAT[mat.id];
+      const ore = ORE_BY_MAT[mat.id];
+      const wood = WOOD_BY_MAT[mat.id];
+      const smeltOut = SMELT_BY_OUT[mat.id];
+      const sellP = matSellPrice(mat);
+      const isNoCoco = /^(lc_|fd_)/.test(mat.id);
+      const cardMatch = /^bl_card_(.+)$/.exec(mat.id);
+      const runeMatch = /^bl_rune_(.+)_([123])$/.exec(mat.id);
+      const linkedCard = cardMatch && CARD_BY_MON[cardMatch[1]];
+      const linkedRune = runeMatch && RUNES[runeMatch[1]] ? runeMatch[1] : null;
       html = `
         <div class="modal-hero">
           <span class="sprite-box">${atlasImg('mats', mat.id, 64)}</span>
           <div style="flex:1">
-            <h2>${esc(tr(mat.n))}</h2>
+            <h2>${esc(tr(mat.n))}${newTag('materials', mat.id)}</h2>
             <div class="muted">${esc(mat.n)} · <code>${esc(mat.id)}</code></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
               ${dish ? pill(L('อาหาร (Dish)', 'Dish'), '#e667ad') : ''}
-              ${pill(`${L('ราคาขาย', 'Sell')}: ${fmtCoin(mat.p)}`, '#f5b942')}
+              ${fish ? pill(L('ปลา (Fish)', 'Fish'), '#3aa6c4') : ''}
+              ${pill(`${L(isNoCoco ? 'มูลค่าอ้างอิง' : 'ราคาขาย', isNoCoco ? 'Ref Value' : 'Sell')}: ${fmtCoin(sellP)}`, '#f5b942')}
+              ${isNoCoco ? pill(L('ลุงโกโก้ไม่รับซื้อตรง', 'Not sold to Uncle Coco'), '#f25c69') : ''}
               ${dish ? pill(`Pot ${dish.pot}`, '#9a5cf0') : ''}
               ${dish ? pill(`Lv ${dish.lv}`, '#3f95ff') : ''}
               ${dish ? pill(L('บัฟ 30 นาที', '30m Buff'), '#38c97a') : ''}
               ${mat.rare ? pill('RARE', '#ff8f3f') : ''}
               ${mat.life ? pill('LIFE', '#38c97a') : ''}
             </div>
+            ${linkedCard ? `<div style="margin-top:8px"><button type="button" class="chip-link" data-open="card" data-id="${esc(linkedCard.id)}">🃏 ${L('ดูข้อมูลการ์ด & สกิล Lore Art', 'Open Card & Lore Art Details')}</button></div>` : ''}
+            ${linkedRune ? `<div style="margin-top:8px"><button type="button" class="chip-link" data-open="rune" data-id="${esc(linkedRune)}">🔮 ${L('ดูข้อมูลรูน & แหล่งดรอปทั้งหมด', 'Open Rune & Drop Maps')}</button></div>` : ''}
           </div>
         </div>
         <p>${esc(tr(mat.d || ''))}</p>
         ${matBrewHtml(mat)}
+        ${fish ? `<div class="modal-section">
+          <h3>🎣 ${L('ข้อมูลการตกปลา (Fishing)', 'Fishing Details')}</h3>
+          <div class="kv-grid">
+            <div class="kv-box"><div class="kv-box__k">Lv</div><div class="kv-box__v">${fish.lv}</div></div>
+            <div class="kv-box"><div class="kv-box__k">${L('เบ็ดที่ต้องการ', 'Rod Tier')}</div><div class="kv-box__v">Rod ${fish.rod}</div></div>
+            <div class="kv-box"><div class="kv-box__k">${L('ช่วงเวลา', 'Time')}</div><div class="kv-box__v">${esc(L((WHEN_LABELS[fish.when || 0] || WHEN_LABELS[0]).th, (WHEN_LABELS[fish.when || 0] || WHEN_LABELS[0]).en))}</div></div>
+            <div class="kv-box"><div class="kv-box__k">${L('ราคาขายจริง', 'Real Sell Price')}</div><div class="kv-box__v" style="color:var(--gold)">${fmtCoin(fish.price)}</div></div>
+          </div>
+          ${(fish.waters || []).length ? `<div style="margin-top:8px;font-size:12.5px"><strong>${L('แหล่งน้ำ:', 'Waters:')}</strong> ${esc(fish.waters.join(', '))}</div>` : ''}
+        </div>` : ''}
+        ${crop ? `<div class="modal-section">
+          <h3>🌱 ${L('ข้อมูลการปลูกผัก (Farming)', 'Farming Details')}</h3>
+          <div class="kv-grid">
+            <div class="kv-box"><div class="kv-box__k">Lv</div><div class="kv-box__v">${crop.lv}</div></div>
+            <div class="kv-box"><div class="kv-box__k">${L('เวลาโต', 'Grow Time')}</div><div class="kv-box__v">${crop.mins} min</div></div>
+            <div class="kv-box"><div class="kv-box__k">EXP</div><div class="kv-box__v">+${crop.xp}</div></div>
+            <div class="kv-box"><div class="kv-box__k">${L('ราคาขาย', 'Sell Price')}</div><div class="kv-box__v" style="color:var(--gold)">${fmtCoin(crop.price)}</div></div>
+          </div>
+        </div>` : ''}
+        ${ore ? `<div class="modal-section">
+          <h3>⛏️ ${L('ข้อมูลการขุดแร่ (Mining)', 'Mining Details')}</h3>
+          <div class="kv-grid">
+            <div class="kv-box"><div class="kv-box__k">${L('โหนดแร่', 'Node')}</div><div class="kv-box__v">${esc(tr(ore.n))}</div></div>
+            <div class="kv-box"><div class="kv-box__k">Lv / Tier</div><div class="kv-box__v">Lv ${ore.lv} · T${ore.tier}</div></div>
+            <div class="kv-box"><div class="kv-box__k">${L('จำนวนครั้งขุด', 'Hits')}</div><div class="kv-box__v">${ore.hits} hits</div></div>
+            <div class="kv-box"><div class="kv-box__k">EXP</div><div class="kv-box__v">+${ore.xp}</div></div>
+          </div>
+        </div>` : ''}
+        ${wood ? `<div class="modal-section">
+          <h3>🪓 ${L('ข้อมูลการตัดไม้ (Woodcutting)', 'Woodcutting Details')}</h3>
+          <div class="kv-grid">
+            <div class="kv-box"><div class="kv-box__k">${L('ต้นไม้', 'Tree')}</div><div class="kv-box__v">${esc(tr(wood.n))}</div></div>
+            <div class="kv-box"><div class="kv-box__k">Lv / Tier</div><div class="kv-box__v">Lv ${wood.lv} · T${wood.tier}</div></div>
+            <div class="kv-box"><div class="kv-box__k">${L('จำนวนครั้งตัด', 'Hits')}</div><div class="kv-box__v">${wood.hits} hits</div></div>
+            <div class="kv-box"><div class="kv-box__k">EXP</div><div class="kv-box__v">+${wood.xp}</div></div>
+          </div>
+        </div>` : ''}
+        ${smeltOut ? `<div class="modal-section">
+          <h3>🔥 ${L('สูตรหลอม / แปรรูป (Smelter Recipe)', 'Smelter Recipe')}</h3>
+          <div class="kv-grid" style="margin-bottom:8px">
+            <div class="kv-box"><div class="kv-box__k">${L('สายสกิล / Lv', 'Skill / Lv')}</div><div class="kv-box__v">${esc(smeltOut.skill.toUpperCase())} Lv ${smeltOut.lv}</div></div>
+            <div class="kv-box"><div class="kv-box__k">${L('ค่าหลอม', 'Fee')}</div><div class="kv-box__v">${fmtCoin(smeltOut.fee)}</div></div>
+            <div class="kv-box"><div class="kv-box__k">${L('มูลค่าอ้างอิง', 'Ref Value')}</div><div class="kv-box__v" style="color:var(--gold)">${fmtCoin(smeltOut.revenue)}</div></div>
+            <div class="kv-box"><div class="kv-box__k">EXP</div><div class="kv-box__v">+${smeltOut.xp}</div></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+            ${smeltOut.inputs.map((inp) => inp.isWild
+              ? `<span class="stat-chip">${esc(inp.id)} ×${inp.qty}</span>`
+              : `<button type="button" class="chip-link" data-open="mat" data-id="${esc(inp.id)}">${atlasImg('mats', inp.id, 20)}<span>${esc(tr(inp.name))} ×${inp.qty}</span></button>`
+            ).join('')}
+          </div>
+          ${(SMELT_WORK_ORDER_NPCS[mat.id] || []).length ? `<div class="muted" style="font-size:12px">📦 ${L('ส่ง Work Orders ได้ที่:', 'Work Order NPCs:')} ${SMELT_WORK_ORDER_NPCS[mat.id].map((n) => esc(tr(n))).join(', ')} (60% pay)</div>` : ''}
+        </div>` : ''}
         ${dish ? `
           <div class="modal-section">
             <h3>🍲 ${L('สูตรและข้อมูลการปรุงอาหาร', 'Cooking & Recipe Details')}</h3>
@@ -4722,8 +5094,8 @@
               <div class="kv-box"><div class="kv-box__k">${L('หม้อต้มที่ต้องใช้', 'Required Pot')}</div><div class="kv-box__v" style="color:var(--gold)">Pot ${dish.pot}</div></div>
               <div class="kv-box"><div class="kv-box__k">${L('เลเวลที่ต้องการ', 'Required Lv')}</div><div class="kv-box__v">Lv ${dish.lv}</div></div>
               <div class="kv-box"><div class="kv-box__k">${L('ค่าปรุงอาหาร', 'Cook Fee')}</div><div class="kv-box__v" style="color:var(--red)">${fmtCoin(dish.cookCost)}</div></div>
-              <div class="kv-box"><div class="kv-box__k">${L('ราคาขาย (NPC/Stall)', 'Sell Price')}</div><div class="kv-box__v" style="color:var(--gold);font-weight:800">${fmtCoin(dish.sellPrice)}</div></div>
-              <div class="kv-box"><div class="kv-box__k">${L('กำไรต่อจาน', 'Net Profit')}</div><div class="kv-box__v" style="color:var(--green);font-weight:700">+${fmtCoin(dish.netProfit)} (+${dish.profitPct}%)</div></div>
+              <div class="kv-box"><div class="kv-box__k">${L('มูลค่าอ้างอิง (แผง V)', 'Ref Value (Stall V)')}</div><div class="kv-box__v" style="color:var(--gold);font-weight:800">${fmtCoin(dish.sellPrice)}</div></div>
+              <div class="kv-box"><div class="kv-box__k">${L('ส่วนต่างต่อจาน', 'Margin')}</div><div class="kv-box__v" style="color:var(--green);font-weight:700">+${fmtCoin(dish.netProfit)} (+${dish.profitPct}%)</div></div>
               <div class="kv-box"><div class="kv-box__k">${L('EXP ทำอาหาร', 'Cooking EXP')}</div><div class="kv-box__v">+${dish.xp}</div></div>
             </div>
             <div style="margin-bottom:8px">
@@ -4764,6 +5136,8 @@
       const isGun = !!GUN_DROP[id];
       const isFire = !!FIRE_DROP[id];
       const isLow = !!LOW_DROP[id];
+      const isProj = !!PROJ_DROP[id];
+      const isAA = !!AA_DROP[id];
       const spellMinLv = Number((SPELL_CFG && SPELL_CFG.lv) || 70);
       const spellRatePct = Number((SPELL_CFG && SPELL_CFG.rate) || 0.00002) * 100;
       const spellElLabels = spellEls.map((el) => tr((W.elements && W.elements[el]) || el)).join(' / ');
@@ -4786,6 +5160,16 @@
           ? L(
               `📖 กติการูนเลือดต่ำ: ดรอปจากค้างคาว/อิมป์/ปลิง/หนอนรากดำ (0.002% – 0.05%) และบอส Bat King / Baphomet (0.8%) ตามตารางด้านล่าง`,
               `📖 Low-HP Blood Rune Rule: Drops from the bat / imp / leech / blackroot-worm family (0.002% – 0.05%) and the Bat King / Baphomet bosses (0.8%), as listed below.`
+            )
+          : isProj
+          ? L(
+              `📖 กติการูนโปรเจกไทล์: ดรอปเสริมจากมอนสเตอร์สายยิงไกล / แยกตัว / ธาตุน้ำ และร่างอีลิตของพวกมัน (มอนทั่วไป 0.002% · อีลิต 0.05%) ควบคู่รูนประจำตัว`,
+              `📖 Projectile Rune Rule: Drops from shooting, splitting, and water monsters plus their elites (0.002% normal · 0.05% elite) alongside their own rune.`
+            )
+          : isAA
+          ? L(
+              `📖 กติการูนตีปกติ (Basic Attack): ดรอปเฉพาะจากมอนสเตอร์อีลิต (Elite) ทั้งหมด 118 ตัว อัตรา 0.0417% ต่อตัว ต่อรูน (สุ่ม 1 ใน 6 รูนตีปกติ ควบคู่รูนประจำตัว)`,
+              `📖 Basic-Attack Rune Rule: Drops exclusively from all 118 Elite monsters at 0.0417% per kill per rune (1 of 6 basic-attack runes alongside its own rune).`
             )
           : L(
               `📖 กติการูนทั่วไป: ดรอปขั้น I จากมอนสเตอร์ในแผนที่ด้านล่าง (รวม ${RUNE_CFG.merge || 3} ชิ้นเป็นขั้นถัดไปฟรี I → II → III ที่แท็บรูนของป๋าหมูหริ่ง)`,
@@ -4918,7 +5302,7 @@
     pushHits(W.jobs || [], 'job', L('อาชีพ', 'Job'), (j) => atlasImg('jobs', j.id, 28), (j) => `${j.n} · Tier ${j.tier}`);
     pushHits(ALL_SKILLS, 'skill', L('สกิล', 'Skill'), (s) => atlasImg('skills', s.icon, 28), (s) => `${s.n} · ${tr(s.jobName)}`);
     pushHits(W.maps || [], 'map', L('แผนที่', 'Map'), () => '🗺️', (mp) => `${mp.n} · ${mp.lv || ''}`);
-    pushHits(W.materials || [], 'mat', L('วัตถุดิบ', 'Material'), (m) => atlasImg('mats', m.id, 28), (m) => `${m.n} · ${fmtCoin(m.p)}${brewInfo(m.id) ? ' · 🧪 ' + L('ไม่ดรอป: ปั๊ม/ทำเอง', 'not a drop: brewed') : ''}`);
+    pushHits(W.materials || [], 'mat', L('วัตถุดิบ', 'Material'), (m) => atlasImg('mats', m.id, 28), (m) => `${m.n} · ${fmtCoin(matSellPrice(m))}${brewInfo(m.id) ? ' · 🧪 ' + L('ไม่ดรอป: ปั๊ม/ทำเอง', 'not a drop: brewed') : ''}`);
     pushHits(DISHES_LIST, 'mat', L('อาหาร', 'Dish'), (d) => atlasImg('mats', d.id, 28), (d) => `${d.n} · ${L('ราคาขาย', 'Sell')} ${fmtCoin(d.sellPrice)} · Pot ${d.pot}`);
     pushHits(CARDS_LIST.map((c) => ({ id: c.id, n: c.cardName, ...c })), 'card', L('การ์ด', 'Card'), (c) => atlasImg('mats', c.cardId, 28), (c) => `${tr(c.monName)} · ${fmtCoin(c.stallPrice)}`);
     pushHits(RUNES_LIST, 'rune', L('รูน', 'Rune'), (r) => atlasImg('mats', `bl_rune_${r.id}_1`, 28), (r) => `${r.n} · ${(RUNE_DROPPERS[r.id] || []).length} ${L('มอน', 'mons')} / ${RUNE_MAP_COUNTS[r.id] || 0} ${L('แมพ', 'maps')}`);

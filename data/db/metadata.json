@@ -3,53 +3,54 @@
   "wiki_version": 2,
   "season": "SS2 · v0.2",
   "s2_version": "v0.2 · Season 2 test · 6 Nov 2026",
-  "wiki_built_at": "2026-11-26T18:06:59.246Z",
-  "scraped_at": "2026-11-29T08:05:47.842025+00:00",
+  "wiki_built_at": "2026-11-30T13:28:59.244Z",
+  "scraped_at": "2026-12-04T14:30:48.845676+00:00",
   "counts": {
-    "items": 2135,
-    "sets": 80,
-    "boss_sets": 5,
+    "items": 2176,
+    "sets": 84,
+    "boss_sets": 6,
     "monsters": 482,
     "bosses": 52,
     "maps": 176,
     "regions": 5,
     "jobs": 46,
     "skills": 428,
-    "materials": 1754,
+    "materials": 1801,
     "cards": 338,
-    "drops_total": 4717,
+    "drops_total": 5569,
     "quests": 97,
-    "runes": 60,
+    "runes": 71,
     "relics": 10,
     "keystones": 4,
     "mounts": 6,
     "wings": 28,
+    "pets": 49,
     "lore_families": 22,
     "smelt_recipes": 22,
     "pages": 19,
-    "th_data_entries": 11166,
-    "th_ui_entries": 2197
+    "th_data_entries": 11550,
+    "th_ui_entries": 2239
   },
   "db_files": [
     {
       "path": "data/db/items.json",
-      "bytes": 1596498
+      "bytes": 1608109
     },
     {
       "path": "data/db/sets.json",
-      "bytes": 68010
+      "bytes": 71712
     },
     {
       "path": "data/db/boss_sets.json",
-      "bytes": 5589
+      "bytes": 8014
     },
     {
       "path": "data/db/monsters.json",
-      "bytes": 1099360
+      "bytes": 1307749
     },
     {
       "path": "data/db/maps.json",
-      "bytes": 422556
+      "bytes": 422558
     },
     {
       "path": "data/db/regions.json",
@@ -57,19 +58,19 @@
     },
     {
       "path": "data/db/jobs.json",
-      "bytes": 1073132
+      "bytes": 1079553
     },
     {
       "path": "data/db/skills.json",
-      "bytes": 656158
+      "bytes": 839239
     },
     {
       "path": "data/db/materials.json",
-      "bytes": 1288254
+      "bytes": 1363996
     },
     {
       "path": "data/db/drops.json",
-      "bytes": 2203327
+      "bytes": 2605058
     },
     {
       "path": "data/db/quests.json",
@@ -77,15 +78,15 @@
     },
     {
       "path": "data/db/cards.json",
-      "bytes": 492219
+      "bytes": 492262
     },
     {
       "path": "data/db/runes_relics_keystones.json",
-      "bytes": 359817
+      "bytes": 801744
     },
     {
       "path": "data/db/monster_skills_lore.json",
-      "bytes": 305194
+      "bytes": 305538
     },
     {
       "path": "data/db/life_smelt.json",
@@ -93,27 +94,27 @@
     },
     {
       "path": "data/db/mounts_wings_gacha.json",
-      "bytes": 10930
+      "bytes": 22650
     },
     {
       "path": "data/db/systems_season2.json",
-      "bytes": 117688
+      "bytes": 189122
     }
   ],
   "csv_files": [
     {
       "path": "data/csv/items.csv",
-      "bytes": 698412,
-      "rows": 2135
+      "bytes": 718886,
+      "rows": 2176
     },
     {
       "path": "data/csv/monsters.csv",
-      "bytes": 111507,
+      "bytes": 137302,
       "rows": 482
     },
     {
       "path": "data/csv/maps.csv",
-      "bytes": 38541,
+      "bytes": 38543,
       "rows": 176
     },
     {
@@ -123,18 +124,18 @@
     },
     {
       "path": "data/csv/skills.csv",
-      "bytes": 229789,
+      "bytes": 231655,
       "rows": 428
     },
     {
       "path": "data/csv/materials.csv",
-      "bytes": 804236,
-      "rows": 1754
+      "bytes": 847791,
+      "rows": 1801
     },
     {
       "path": "data/csv/drops.csv",
-      "bytes": 949837,
-      "rows": 4717
+      "bytes": 1146246,
+      "rows": 5569
     },
     {
       "path": "data/csv/quests.csv",
@@ -143,12 +144,12 @@
     },
     {
       "path": "data/csv/runes.csv",
-      "bytes": 27456,
-      "rows": 60
+      "bytes": 32304,
+      "rows": 71
     },
     {
       "path": "data/csv/cards.csv",
-      "bytes": 201867,
+      "bytes": 201910,
       "rows": 338
     }
   ],
@@ -156,32 +157,32 @@
     {
       "source": "data/wiki_hats128.webp",
       "path": "assets/atlas/wiki_hats128.webp",
-      "bytes": 1324150
+      "bytes": 1335132
     },
     {
       "source": "data/wiki_items.webp",
       "path": "assets/atlas/wiki_items.webp",
-      "bytes": 4467650
+      "bytes": 4849540
     },
     {
       "source": "data/wiki_jobs.webp",
       "path": "assets/atlas/wiki_jobs.webp",
-      "bytes": 367402
+      "bytes": 367332
     },
     {
       "source": "data/wiki_mats.webp",
       "path": "assets/atlas/wiki_mats.webp",
-      "bytes": 2599248
+      "bytes": 2716562
     },
     {
       "source": "data/wiki_mons.webp",
       "path": "assets/atlas/wiki_mons.webp",
-      "bytes": 2397034
+      "bytes": 2390170
     },
     {
       "source": "data/wiki_skills.webp",
       "path": "assets/atlas/wiki_skills.webp",
-      "bytes": 638784
+      "bytes": 638888
     },
     {
       "source": "assets/el/earth.webp",
@@ -241,7 +242,7 @@
     {
       "source": "assets/s2/logo.webp",
       "path": "assets/logo.webp",
-      "bytes": 64824
+      "bytes": 64818
     },
     {
       "source": "assets/b2/map.webp",

@@ -2718,5 +2718,141 @@
     "b2_th": "HIT +20 · DEX +4",
     "b3_th": "HIT +40 · DEX +8",
     "pas_th": "เดินเร็ว +20% · ความเร็วโจมตี +5%"
+  },
+  {
+    "id": "hv_wyrmmother",
+    "n": "Forest Wyrm Mother Scale Armour",
+    "line": "hv",
+    "g": 4,
+    "lv": 97,
+    "pcs": [
+      "top_of_hv_wyrmmother",
+      "pants_of_hv_wyrmmother",
+      "acc_of_hv_wyrmmother"
+    ],
+    "b2": "HP +18% · VIT +5",
+    "b3": "HP +37% · VIT +9",
+    "pas": "Cannot die once every 261 s (left at 1 HP, invincible 2.3 s)",
+    "body": {
+      "top": "top_of_hv_wyrmmother",
+      "pants": "pants_of_hv_wyrmmother"
+    },
+    "acc": "acc_of_hv_wyrmmother",
+    "bonuses": [
+      {
+        "hpPct": 18,
+        "vit": 5
+      },
+      {
+        "hpPct": 37,
+        "vit": 9
+      }
+    ],
+    "name_th": "เกราะเกล็ดมารดาไพร",
+    "b2_th": "HP +18% · VIT +5",
+    "b3_th": "HP +37% · VIT +9",
+    "pas_th": "ตายไม่ได้ 1 ครั้งทุก 261 วินาที (เหลือ HP 1 อมตะ 2.3 วิ)"
+  },
+  {
+    "id": "lt_starthief",
+    "n": "Fallen-Star Thief Outfit",
+    "line": "lt",
+    "g": 4,
+    "lv": 97,
+    "pcs": [
+      "top_of_lt_starthief",
+      "pants_of_lt_starthief",
+      "acc_of_lt_starthief"
+    ],
+    "b2": "Attack speed +9% · Critical +4.6%",
+    "b3": "Attack speed +18% · Critical +9.2%",
+    "pas": "11.5% chance of 1 more material on pickup",
+    "body": {
+      "top": "top_of_lt_starthief",
+      "pants": "pants_of_lt_starthief"
+    },
+    "acc": "acc_of_lt_starthief",
+    "bonuses": [
+      {
+        "aspd": 9,
+        "crit": 4.6
+      },
+      {
+        "aspd": 18,
+        "crit": 9.2
+      }
+    ],
+    "name_th": "ชุดจอมโจรดาวตก",
+    "b2_th": "ความเร็วโจมตี +9% · คริติคอล +4.6%",
+    "b3_th": "ความเร็วโจมตี +18% · คริติคอล +9.2%",
+    "pas_th": "วัตถุดิบที่เก็บได้ 11.5% ได้เพิ่มอีก 1 ชิ้น"
+  },
+  {
+    "id": "mg_puppeteer",
+    "n": "Hundred-String Puppeteer Outfit",
+    "line": "mg",
+    "g": 4,
+    "lv": 97,
+    "pcs": [
+      "top_of_mg_puppeteer",
+      "pants_of_mg_puppeteer",
+      "acc_of_mg_puppeteer"
+    ],
+    "b2": "MATK +14% · SP +14%",
+    "b3": "MATK +28% · SP +28%",
+    "pas": "All elements 18.4% stronger",
+    "body": {
+      "top": "top_of_mg_puppeteer",
+      "pants": "pants_of_mg_puppeteer"
+    },
+    "acc": "acc_of_mg_puppeteer",
+    "bonuses": [
+      {
+        "matk": 14,
+        "spPct": 14
+      },
+      {
+        "matk": 28,
+        "spPct": 28
+      }
+    ],
+    "name_th": "ชุดนักเชิดร้อยสาย",
+    "b2_th": "MATK +14% · SP +14%",
+    "b3_th": "MATK +28% · SP +28%",
+    "pas_th": "ทุกธาตุแรงขึ้น 18.4%"
+  },
+  {
+    "id": "rg_starweb",
+    "n": "Star-Web Hunter Outfit",
+    "line": "rg",
+    "g": 4,
+    "lv": 97,
+    "pcs": [
+      "top_of_rg_starweb",
+      "pants_of_rg_starweb",
+      "acc_of_rg_starweb"
+    ],
+    "b2": "HIT +23 · DEX +5",
+    "b3": "HIT +46 · DEX +9",
+    "pas": "Move speed +23% · Attack speed +5.75%",
+    "body": {
+      "top": "top_of_rg_starweb",
+      "pants": "pants_of_rg_starweb"
+    },
+    "acc": "acc_of_rg_starweb",
+    "bonuses": [
+      {
+        "hit": 23,
+        "dex": 5
+      },
+      {
+        "hit": 46,
+        "dex": 9
+      }
+    ],
+    "name_th": "ชุดพรานสายใยดาว",
+    "b2_th": "HIT +23 · DEX +5",
+    "b3_th": "HIT +46 · DEX +9",
+    "pas_th": "เดินเร็ว +23% · ความเร็วโจมตี +5.75%"
   }
 ]

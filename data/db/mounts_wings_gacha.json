@@ -269,6 +269,569 @@
       }
     ]
   },
+  "pets": {
+    "tiers": [
+      {
+        "id": "common",
+        "n": "Common",
+        "col": "#7d8392"
+      },
+      {
+        "id": "uncommon",
+        "n": "Uncommon",
+        "col": "#5fc46a"
+      },
+      {
+        "id": "rare",
+        "n": "Rare",
+        "col": "#4f97ff"
+      },
+      {
+        "id": "epic",
+        "n": "Epic",
+        "col": "#b06cff"
+      },
+      {
+        "id": "legendary",
+        "n": "Legend",
+        "col": "#ffb43c"
+      },
+      {
+        "id": "mystic",
+        "n": "Mystic",
+        "col": "#ff6fa0"
+      }
+    ],
+    "list": [
+      {
+        "id": "ink",
+        "n": "Ink",
+        "tier": "epic",
+        "kind": "cat",
+        "free": 1,
+        "gid": "pet_ink"
+      },
+      {
+        "id": "pet_c1",
+        "n": "Muddy Piglet",
+        "tier": "common",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_c1"
+      },
+      {
+        "id": "pet_c2",
+        "n": "Acorn-Cap Mouse",
+        "tier": "common",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_c2"
+      },
+      {
+        "id": "pet_c3",
+        "n": "Patchwork Tabby",
+        "tier": "common",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_c3"
+      },
+      {
+        "id": "pet_c4",
+        "n": "Leaf Frog",
+        "tier": "common",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_c4"
+      },
+      {
+        "id": "pet_bc1",
+        "n": "Soot Sprite",
+        "tier": "common",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bc1"
+      },
+      {
+        "id": "pet_bc2",
+        "n": "Burlap Cat",
+        "tier": "common",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bc2"
+      },
+      {
+        "id": "pet_bc3",
+        "n": "Pebble Crab",
+        "tier": "common",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bc3"
+      },
+      {
+        "id": "pet_bc4",
+        "n": "Candle Slug",
+        "tier": "common",
+        "kind": "float",
+        "free": 0,
+        "gid": "pet_bc4"
+      },
+      {
+        "id": "pet_u1",
+        "n": "Mushroom Hedgehog",
+        "tier": "uncommon",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_u1"
+      },
+      {
+        "id": "pet_u2",
+        "n": "Red Panda",
+        "tier": "uncommon",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_u2"
+      },
+      {
+        "id": "pet_u3",
+        "n": "Snowy Owlet",
+        "tier": "uncommon",
+        "kind": "bird",
+        "free": 0,
+        "gid": "pet_u3"
+      },
+      {
+        "id": "pet_u4",
+        "n": "Lop-Eared Bunny",
+        "tier": "uncommon",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_u4"
+      },
+      {
+        "id": "pet_bu1",
+        "n": "Moss Lamb",
+        "tier": "uncommon",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bu1"
+      },
+      {
+        "id": "pet_bu2",
+        "n": "Scarecrow Crowlet",
+        "tier": "uncommon",
+        "kind": "bird",
+        "free": 0,
+        "gid": "pet_bu2"
+      },
+      {
+        "id": "pet_bu3",
+        "n": "Mushroom Mole",
+        "tier": "uncommon",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bu3"
+      },
+      {
+        "id": "pet_bu4",
+        "n": "Thistle Bunny",
+        "tier": "uncommon",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bu4"
+      },
+      {
+        "id": "pet_r1",
+        "n": "Amethyst Turtle",
+        "tier": "rare",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_r1"
+      },
+      {
+        "id": "pet_r2",
+        "n": "Clockwork Mouse",
+        "tier": "rare",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_r2"
+      },
+      {
+        "id": "pet_r3",
+        "n": "Bell Kitten",
+        "tier": "rare",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_r3"
+      },
+      {
+        "id": "pet_r4",
+        "n": "Glowcap Toad",
+        "tier": "rare",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_r4"
+      },
+      {
+        "id": "pet_br1",
+        "n": "Fire-Pot Fox",
+        "tier": "rare",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_br1"
+      },
+      {
+        "id": "pet_br2",
+        "n": "Lantern Moth",
+        "tier": "rare",
+        "kind": "float",
+        "free": 0,
+        "gid": "pet_br2"
+      },
+      {
+        "id": "pet_br3",
+        "n": "Rune Golem Pup",
+        "tier": "rare",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_br3"
+      },
+      {
+        "id": "pet_br4",
+        "n": "Porcelain Bunny",
+        "tier": "rare",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_br4"
+      },
+      {
+        "id": "pet_e1",
+        "n": "Ember Salamander",
+        "tier": "epic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_e1"
+      },
+      {
+        "id": "pet_e2",
+        "n": "Frost Bunny",
+        "tier": "epic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_e2"
+      },
+      {
+        "id": "pet_e3",
+        "n": "Storm Ferret",
+        "tier": "epic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_e3"
+      },
+      {
+        "id": "pet_e4",
+        "n": "Venom Bat Kitten",
+        "tier": "epic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_e4"
+      },
+      {
+        "id": "pet_be1",
+        "n": "Spirit Fox Cub",
+        "tier": "epic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_be1"
+      },
+      {
+        "id": "pet_be2",
+        "n": "Thorn Wolf Pup",
+        "tier": "epic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_be2"
+      },
+      {
+        "id": "pet_be3",
+        "n": "Bubble Axolotl",
+        "tier": "epic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_be3"
+      },
+      {
+        "id": "pet_be4",
+        "n": "Shadow Crowlet",
+        "tier": "epic",
+        "kind": "bird",
+        "free": 0,
+        "gid": "pet_be4"
+      },
+      {
+        "id": "pet_l1",
+        "n": "Phoenix Chick",
+        "tier": "legendary",
+        "kind": "bird",
+        "free": 0,
+        "gid": "pet_l1"
+      },
+      {
+        "id": "pet_l2",
+        "n": "Darkwood Fawn",
+        "tier": "legendary",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_l2"
+      },
+      {
+        "id": "pet_l3",
+        "n": "Midnight Dragonling",
+        "tier": "legendary",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_l3"
+      },
+      {
+        "id": "pet_l4",
+        "n": "Sun Lion Cub",
+        "tier": "legendary",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_l4"
+      },
+      {
+        "id": "pet_bl1",
+        "n": "Heavenly Qilin",
+        "tier": "legendary",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bl1"
+      },
+      {
+        "id": "pet_bl2",
+        "n": "Blood Moon Wolf Pup",
+        "tier": "legendary",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bl2"
+      },
+      {
+        "id": "pet_bl3",
+        "n": "Golden Clockwork Owl",
+        "tier": "legendary",
+        "kind": "bird",
+        "free": 0,
+        "gid": "pet_bl3"
+      },
+      {
+        "id": "pet_bl4",
+        "n": "Flower Garden Turtle",
+        "tier": "legendary",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bl4"
+      },
+      {
+        "id": "pet_m1",
+        "n": "Void Cat",
+        "tier": "mystic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_m1"
+      },
+      {
+        "id": "pet_m2",
+        "n": "Star Whale Calf",
+        "tier": "mystic",
+        "kind": "float",
+        "free": 0,
+        "gid": "pet_m2"
+      },
+      {
+        "id": "pet_m3",
+        "n": "Prism Jellyfish",
+        "tier": "mystic",
+        "kind": "float",
+        "free": 0,
+        "gid": "pet_m3"
+      },
+      {
+        "id": "pet_m4",
+        "n": "Broken Moon Puppet Cat",
+        "tier": "mystic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_m4"
+      },
+      {
+        "id": "pet_bm1",
+        "n": "Dream Sheep",
+        "tier": "mystic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bm1"
+      },
+      {
+        "id": "pet_bm2",
+        "n": "Broken Clock Cat",
+        "tier": "mystic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bm2"
+      },
+      {
+        "id": "pet_bm3",
+        "n": "Aurora Fox",
+        "tier": "mystic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bm3"
+      },
+      {
+        "id": "pet_bm4",
+        "n": "Dark Eye Sapling",
+        "tier": "mystic",
+        "kind": "cat",
+        "free": 0,
+        "gid": "pet_bm4"
+      }
+    ],
+    "perks": {
+      "common": {
+        "walk": 0,
+        "run": 0,
+        "reach": 0,
+        "take": 0,
+        "rest": 0,
+        "slots": 0
+      },
+      "uncommon": {
+        "walk": 0.005,
+        "run": 550,
+        "reach": 450,
+        "take": 1,
+        "rest": 1,
+        "slots": 1
+      },
+      "rare": {
+        "walk": 0.007,
+        "run": 700,
+        "reach": 600,
+        "take": 2,
+        "rest": 0.85,
+        "slots": 1
+      },
+      "epic": {
+        "walk": 0.01,
+        "run": 850,
+        "reach": 750,
+        "take": 2,
+        "rest": 0.7,
+        "slots": 2
+      },
+      "legendary": {
+        "walk": 0.02,
+        "run": 1000,
+        "reach": 900,
+        "take": 3,
+        "rest": 0.6,
+        "slots": 3
+      },
+      "mystic": {
+        "walk": 0.03,
+        "run": 1300,
+        "reach": 1300,
+        "take": 4,
+        "rest": 0.4,
+        "slots": 3
+      }
+    },
+    "ink": {
+      "walk": 0.007,
+      "run": 700,
+      "reach": 600,
+      "take": 2,
+      "rest": 0.85,
+      "slots": 0
+    },
+    "rent": "rare",
+    "fuse": [
+      {
+        "from": "common",
+        "n": 5,
+        "to": "uncommon",
+        "coins": 40000,
+        "chance": 0.8,
+        "failStars": 4
+      },
+      {
+        "from": "uncommon",
+        "n": 5,
+        "to": "rare",
+        "coins": 80000,
+        "chance": 0.8,
+        "failStars": 8
+      },
+      {
+        "from": "rare",
+        "n": 4,
+        "to": "epic",
+        "coins": 160000,
+        "chance": 0.8,
+        "failStars": 16
+      },
+      {
+        "from": "epic",
+        "n": 4,
+        "to": "legendary",
+        "coins": 320000,
+        "chance": 0.8,
+        "failStars": 32
+      },
+      {
+        "from": "legendary",
+        "n": 4,
+        "to": "mystic",
+        "coins": 1000000,
+        "chance": 1,
+        "failStars": 0
+      }
+    ],
+    "gacha": {
+      "prices": {
+        "1": 150,
+        "10": 1350
+      },
+      "weights": {
+        "common": 450,
+        "uncommon": 280,
+        "rare": 160,
+        "epic": 70,
+        "legendary": 33,
+        "mystic": 7
+      },
+      "pity": 80,
+      "pityTier": "legendary",
+      "tenFloor": "rare",
+      "starsPerPull": 1,
+      "dupStars": {
+        "common": 1,
+        "uncommon": 2,
+        "rare": 4,
+        "epic": 8,
+        "legendary": 20,
+        "mystic": 40
+      },
+      "starPick": 120,
+      "starTiers": [
+        "epic"
+      ]
+    },
+    "name": {
+      "cost": 10000,
+      "max": 12
+    }
+  },
   "gacha": {
     "rates": [
       [

@@ -276,9 +276,16 @@ def main() -> None:
     flat_drops: list[dict[str, Any]] = []
 
     runes_cfg: dict[str, Any] = s2.get("runes", {})
+    dedicated_tables = (
+        ("gun", runes_cfg.get("gunDrop") or {}),
+        ("fire", runes_cfg.get("fireDrop") or {}),
+        ("low", runes_cfg.get("lowDrop") or {}),
+        ("proj", runes_cfg.get("projDrop") or {}),
+        ("aa", runes_cfg.get("aaDrop") or {}),
+    )
     dedicated_keys: set[str] = set()
-    for _tbl in ("gunDrop", "fireDrop", "lowDrop"):
-        for _rid, _rows in (runes_cfg.get(_tbl) or {}).items():
+    for _src, _table in dedicated_tables:
+        for _rid, _rows in _table.items():
             for _row in _rows or []:
                 if float(_row[1] or 0) > 0:
                     dedicated_keys.add(f"{_rid}|{_row[0]}")
@@ -318,38 +325,41 @@ def main() -> None:
         m_maps = [mp for mp in (m.get("maps") or []) if mp is not None]
         m_map_names = [map_by_id[mp]["n"] if mp in map_by_id else mp for mp in m_maps]
 
-        # Note: monster.drops chance is ALREADY percent (e.g. 0.06 = 0.06%)
+        # Note: monster.drops chance is ALREADY percent (e.g. 0.06 = 0.06%); optional 3rd element is min monster Lv gate
         for d in m.get("drops", []):
             tid, rate_pct = d[0], round(float(d[1]), 6)
+            gate_lv = int(d[2]) if len(d) > 2 and d[2] is not None else None
             it = item_by_id.get(tid)
             tn = it["n"] if it else tid
             tn_th = tr(tn)
-            item_droppers.setdefault(tid, []).append(
-                {
-                    "monster_id": mid,
-                    "monster_name": mn,
-                    "monster_name_th": mn_th,
-                    "monster_lv": mlv,
-                    "boss": mboss,
-                    "rate_pct": rate_pct,
-                }
-            )
-            flat_drops.append(
-                {
-                    "monster_id": mid,
-                    "monster_name": mn,
-                    "monster_name_th": mn_th,
-                    "monster_lv": mlv,
-                    "boss": mboss,
-                    "drop_type": "item",
-                    "target_id": tid,
-                    "target_name": tn,
-                    "target_name_th": tn_th,
-                    "rate_pct": rate_pct,
-                    "maps": m_maps,
-                    "map_names": m_map_names,
-                }
-            )
+            dropper_entry: dict[str, Any] = {
+                "monster_id": mid,
+                "monster_name": mn,
+                "monster_name_th": mn_th,
+                "monster_lv": mlv,
+                "boss": mboss,
+                "rate_pct": rate_pct,
+            }
+            if gate_lv is not None:
+                dropper_entry["min_lv_gate"] = gate_lv
+            item_droppers.setdefault(tid, []).append(dropper_entry)
+            flat_entry: dict[str, Any] = {
+                "monster_id": mid,
+                "monster_name": mn,
+                "monster_name_th": mn_th,
+                "monster_lv": mlv,
+                "boss": mboss,
+                "drop_type": "item",
+                "target_id": tid,
+                "target_name": tn,
+                "target_name_th": tn_th,
+                "rate_pct": rate_pct,
+                "maps": m_maps,
+                "map_names": m_map_names,
+            }
+            if gate_lv is not None:
+                flat_entry["min_lv_gate"] = gate_lv
+            flat_drops.append(flat_entry)
 
         # Note: monster.mats chance is a fraction (0..1 -> multiply by 100 for %)
         for mt in m.get("mats", []):
@@ -386,12 +396,12 @@ def main() -> None:
             )
 
         # Note: monster.rune chance is a fraction (0..1 -> multiply by 100 for %)
-        # (monsters listed in a dedicated table - gunDrop / fireDrop / lowDrop - use that table's rate instead)
+        # (monsters listed in a dedicated table - gunDrop / fireDrop / lowDrop / projDrop / aaDrop - use that table's rate for matching rune)
         if m.get("rune") and f"{m['rune'][0]}|{mid}" not in dedicated_keys:
             add_rune_drop(m, m["rune"][0], float(m["rune"][1]) * 100.0, "direct", m_maps)
 
-    # Dedicated per-rune drop tables (gun runes: scorpions, fire runes: salamander, low-HP blood runes: bats/imps/bosses)
-    for src, table in (("gun", runes_cfg.get("gunDrop") or {}), ("fire", runes_cfg.get("fireDrop") or {}), ("low", runes_cfg.get("lowDrop") or {})):
+    # Dedicated per-rune drop tables (gun, fire, low-HP blood, projectile, basic-attack elites)
+    for src, table in dedicated_tables:
         for rid, rows in table.items():
             for row in rows or []:
                 mon_obj = mon_by_id.get(row[0])
@@ -556,18 +566,28 @@ def main() -> None:
                         "icon": s.get("icon", ""),
                         "req": s.get("req", []),
                         "lvs": s.get("lvs", []),
+                        "grow": s.get("grow", ""),
+                        "runes": s.get("runes", []),
+                        "rsl": s.get("rsl", []),
                     }
                 )
         j_entry["sk"] = sk_list
         jobs_norm.append(j_entry)
 
-    # Materials
+    # Materials (preserve real sell price from lifeTables.fish where materials.p is placeholder 1)
+    fish_price_by_id: dict[str, Any] = {
+        f["id"]: f["price"] for f in (life_tables.get("fish") or []) if f.get("id") and f.get("price") is not None
+    }
     materials_norm: list[dict[str, Any]] = []
     for mat in materials_raw:
         entry = dict(mat)
         entry["name_th"] = tr(mat.get("n", ""))
         entry["desc_th"] = tr(mat.get("d", ""))
         entry["from_th"] = tr(mat.get("from", ""))
+        if mat["id"] in fish_price_by_id:
+            entry["real_price"] = fish_price_by_id[mat["id"]]
+        else:
+            entry["real_price"] = mat.get("p")
         entry["dropped_by"] = mat_droppers.get(mat["id"], [])
         materials_norm.append(entry)
 
@@ -688,6 +708,7 @@ def main() -> None:
     mounts_wings_gacha = {
         "mounts": s2.get("mounts", {}),
         "wings": s2.get("wings", {}),
+        "pets": s2.get("pets", {}),
         "gacha": s2.get("gacha", {}),
         "checkin": s2.get("checkin", []),
         "sbBig": W.get("sbBig", []),
@@ -699,6 +720,7 @@ def main() -> None:
         "sys": sys_data,
         "patch": s2.get("patch", {}),
         "posts": s2.get("posts", []),
+        "releases": s2.get("releases", []),
         "armour": s2.get("armour", {}),
         "bloodMoon": s2.get("bloodMoon", {}),
         "mapEvent": s2.get("mapEvent", {}),
@@ -715,6 +737,22 @@ def main() -> None:
         "party": s2.get("party", {}),
         "dropK": s2.get("dropK", {}),
         "bossK": s2.get("bossK", {}),
+        "gearHigh": s2.get("gearHigh", {}),
+        "levelGap": s2.get("levelGap", []),
+        "night": s2.get("night", {}),
+        "nightK": s2.get("nightK"),
+        "bellK": s2.get("bellK"),
+        "bell": s2.get("bell", []),
+        "build": s2.get("build", {}),
+        "optRows": s2.get("optRows", {}),
+        "itemRoll": s2.get("itemRoll", {}),
+        "sw": s2.get("sw", {}),
+        "polish": s2.get("polish", {}),
+        "react": s2.get("react", []),
+        "elTable": s2.get("elTable", {}),
+        "equipmentLayout": W.get("equipmentLayout", {}),
+        "equipmentSource": W.get("equipmentSource", {}),
+        "skillNames": W.get("skillNames", {}),
         "wtypes": wtypes,
         "races": races,
         "elements": elements,
@@ -779,7 +817,7 @@ def main() -> None:
     add_csv(
         "monsters.csv",
         [
-            "id", "n", "name_th", "lv", "boss", "story", "el", "atkEl", "race", "arm", "armKind", "armBar",
+            "id", "n", "name_th", "lv", "lo", "boss", "story", "eliteOf", "el", "atkEl", "race", "arm", "armKind", "armBar",
             "hp", "atk_min", "atk_max", "def", "mdef", "hit", "flee", "exp", "jexp", "maps", "drop_count", "mat_count", "rune_drops",
         ],
         [
@@ -788,8 +826,10 @@ def main() -> None:
                 "n": m.get("n", ""),
                 "name_th": m.get("name_th", ""),
                 "lv": m.get("lv", ""),
+                "lo": m.get("lo", ""),
                 "boss": m.get("boss", False),
                 "story": m.get("story", False),
+                "eliteOf": m.get("eliteOf", ""),
                 "el": m.get("el", ""),
                 "atkEl": m.get("atkEl", ""),
                 "race": m.get("race", ""),
@@ -888,13 +928,14 @@ def main() -> None:
 
     add_csv(
         "materials.csv",
-        ["id", "n", "name_th", "p", "rare", "life", "from", "from_th", "d", "desc_th", "drop_sources"],
+        ["id", "n", "name_th", "p", "real_price", "rare", "life", "from", "from_th", "d", "desc_th", "drop_sources"],
         [
             {
                 "id": mat["id"],
                 "n": mat.get("n", ""),
                 "name_th": mat.get("name_th", ""),
                 "p": mat.get("p", ""),
+                "real_price": mat.get("real_price", ""),
                 "rare": mat.get("rare", False),
                 "life": mat.get("life", False),
                 "from": mat.get("from", ""),
@@ -909,7 +950,7 @@ def main() -> None:
 
     add_csv(
         "drops.csv",
-        ["monster_id", "monster_name", "monster_name_th", "monster_lv", "boss", "drop_type", "target_id", "target_name", "target_name_th", "rate_pct", "maps"],
+        ["monster_id", "monster_name", "monster_name_th", "monster_lv", "boss", "drop_type", "target_id", "target_name", "target_name_th", "rate_pct", "min_lv_gate", "source", "maps"],
         [
             {
                 **d,
@@ -1010,6 +1051,7 @@ def main() -> None:
             "keystones": len(s2.get("keystone", {}).get("branches", {})),
             "mounts": len(s2.get("mounts", {}).get("list", [])),
             "wings": len(s2.get("wings", {}).get("list", [])),
+            "pets": len(s2.get("pets", {}).get("list", [])),
             "lore_families": len(s2.get("lore", {}).get("fam", {})),
             "smelt_recipes": len(s2.get("smelt", {}).get("recipes", {})),
             "pages": len(pages_manifest),

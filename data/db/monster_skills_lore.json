@@ -1543,7 +1543,7 @@
             "Earth damage +6%"
           ],
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Take 10% less damage for 4 s",
             "gap 3 s"
           ]
@@ -1609,7 +1609,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Poison for 3 s",
             "gap 3 s"
           ],
@@ -1645,7 +1645,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Burn for 3 s",
             "gap 3 s"
           ],
@@ -1681,7 +1681,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Target takes 11% more for 5 s",
             "gap 3 s"
           ],
@@ -1717,7 +1717,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Attack and move 10% faster for 5 s",
             "gap 3 s"
           ],
@@ -1753,7 +1753,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Attack and move 10% faster for 5 s",
             "gap 3 s"
           ],
@@ -2104,7 +2104,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Attack and move 10% faster for 5 s",
             "gap 3 s"
           ],
@@ -2209,7 +2209,7 @@
             "Wind damage +6%"
           ],
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Attack and move 7% faster for 5 s",
             "gap 3 s"
           ]
@@ -2311,7 +2311,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "A spirit fights beside you for 6 s (53% ATK/MATK)",
             "gap 3 s"
           ],
@@ -2479,7 +2479,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Attack and move 11% faster for 5 s",
             "gap 3 s"
           ],
@@ -2551,7 +2551,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Attack and move 11% faster for 5 s",
             "gap 3 s"
           ],
@@ -2764,7 +2764,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Burn for 3 s",
             "gap 3 s"
           ],
@@ -2836,7 +2836,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Target takes 12% more for 5 s",
             "gap 3 s"
           ],
@@ -3121,7 +3121,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Attack and move 11% faster for 5 s",
             "gap 3 s"
           ],
@@ -3367,7 +3367,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Attack and move 10% faster for 5 s",
             "gap 3 s"
           ],
@@ -3580,7 +3580,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Shock for 3 s",
             "gap 3 s"
           ],
@@ -3616,7 +3616,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Take 15% less damage for 4 s",
             "gap 3 s"
           ],
@@ -3724,7 +3724,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Target takes 12% more for 5 s",
             "gap 3 s"
           ],
@@ -3976,7 +3976,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "A spirit fights beside you for 6 s (49% ATK/MATK)",
             "gap 3 s"
           ],
@@ -4048,7 +4048,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Shock for 3 s",
             "gap 3 s"
           ],
@@ -4084,7 +4084,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "A spirit fights beside you for 6 s (52% ATK/MATK)",
             "gap 3 s"
           ],
@@ -4408,7 +4408,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "A spirit fights beside you for 6 s (55% ATK/MATK)",
             "gap 3 s"
           ],
@@ -4444,7 +4444,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Heal 6% HP",
             "gap 3 s"
           ],
@@ -4924,7 +4924,7 @@
             "Water damage +6%"
           ],
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Heal 2.7% HP",
             "gap 3 s"
           ]
@@ -5302,7 +5302,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Target takes 8% more for 5 s",
             "gap 3 s"
           ],
@@ -5548,7 +5548,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Attack and move 11% faster for 5 s",
             "gap 3 s"
           ],
@@ -5977,7 +5977,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Take 16% less damage for 4 s",
             "gap 3 s"
           ],
@@ -6121,7 +6121,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Take 17% less damage for 4 s",
             "gap 3 s"
           ],
@@ -6229,7 +6229,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Shock for 3 s",
             "gap 3 s"
           ],
@@ -7957,7 +7957,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "A spirit fights beside you for 6 s (53% ATK/MATK)",
             "gap 3 s"
           ],
@@ -8353,7 +8353,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "A spirit fights beside you for 6 s (49% ATK/MATK)",
             "gap 3 s"
           ],
@@ -8674,7 +8674,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Attack and move 11% faster for 5 s",
             "gap 3 s"
           ],
@@ -8782,7 +8782,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Shock for 3 s",
             "gap 3 s"
           ],
@@ -9070,7 +9070,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Heal 5.5% HP",
             "gap 3 s"
           ],
@@ -9781,7 +9781,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Attack and move 11% faster for 5 s",
             "gap 3 s"
           ],
@@ -9925,7 +9925,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Heal 4.3% HP",
             "gap 3 s"
           ],
@@ -10249,7 +10249,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Poison for 3 s",
             "gap 3 s"
           ],
@@ -10429,7 +10429,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Poison for 3 s",
             "gap 3 s"
           ],
@@ -10717,7 +10717,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Take 18% less damage for 4 s",
             "gap 3 s"
           ],
@@ -10861,7 +10861,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Shock for 3 s",
             "gap 3 s"
           ],
@@ -11659,7 +11659,7 @@
             "Wind damage +7%"
           ],
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Spirit strike 50% ATK/MATK",
             "gap 3 s"
           ]
@@ -11944,7 +11944,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Shock for 3 s",
             "gap 3 s"
           ],
@@ -12448,7 +12448,7 @@
         ],
         "apw": [
           [
-            "On a dash 35%",
+            "On a dash (Shift) 35%",
             "Foe gets Burn for 3 s",
             "gap 3 s"
           ],

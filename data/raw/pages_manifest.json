@@ -6,8 +6,8 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 9893,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/wiki.js?v=0437fccab2"
     ]
@@ -19,8 +19,8 @@
     "description": "Night Camp Season 2 (version 0.2): patch notes, Blood Moon Night, map events, the Camp Calendar, armour and pierce, runes, keystones, relics, the smelter, work orders and the mines.",
     "bytes": 8275,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
       "js/p_season2.js?v=ed712d0180"
@@ -33,8 +33,8 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 6772,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
       "js/p_guide.js?v=da85748f9b"
@@ -47,8 +47,8 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 7665,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
       "js/p_jobs.js?v=b07c8f7118"
@@ -61,11 +61,11 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 7706,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
-      "js/p_skills.js?v=c191d42f3d"
+      "js/p_skills.js?v=79ac22ebbd"
     ]
   },
   {
@@ -75,11 +75,11 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 7968,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
-      "js/p_runes.js?v=6d33b27993"
+      "js/p_runes.js?v=79a1012fad"
     ]
   },
   {
@@ -89,8 +89,8 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 7186,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
       "js/p_weapons.js?v=100f14bc40"
@@ -103,11 +103,11 @@
     "description": "Try Night Camp outfits with the combined Pants + Shoes item, matching 2-piece and 3-piece set bonuses, and new character art previews.",
     "bytes": 9139,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
-      "js/doll.min.js?v=d2117e3ef1",
+      "js/doll.min.js?v=f5134a8008",
       "js/sharecard.js?v=c22518b2f1",
       "js/stage.js?v=bd5b20a358",
       "js/equipment.js",
@@ -122,11 +122,11 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 7931,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
-      "js/doll.min.js?v=d2117e3ef1",
+      "js/doll.min.js?v=f5134a8008",
       "js/p_hats.js?v=33a36f8fe3"
     ]
   },
@@ -137,8 +137,8 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 7097,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
       "js/p_monsters.js?v=301db06831"
@@ -151,8 +151,8 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 8852,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
       "js/p_monskills.js?v=d607bb88e6"
@@ -165,11 +165,11 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 9059,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
-      "js/p_lore.js?v=0cb98d1edf"
+      "js/p_lore.js?v=7f1e15baf4"
     ]
   },
   {
@@ -179,8 +179,8 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 7738,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
       "js/p_maps.js?v=440912abdc"
@@ -191,13 +191,13 @@
     "url": "https://play.nightcamp.app/wiki/drops.html",
     "title": "Drops · Night Camp Wiki",
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
-    "bytes": 7483,
+    "bytes": 7515,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
-      "js/p_drops.js?v=6cd09f082e"
+      "js/p_drops.js?v=afa7c7c447"
     ]
   },
   {
@@ -207,8 +207,8 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 8042,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
       "js/p_quests.js?v=2463ee1db5"
@@ -221,8 +221,8 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 7534,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
       "js/p_life.js?v=d30dd344f6"
@@ -235,11 +235,11 @@
     "description": "Night Camp Wiki: jobs, skills, weapons, outfits, hats, monsters, maps, drops, quests and every system of the game, in one place.",
     "bytes": 6820,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
-      "js/p_systems.js?v=d9a8914bdc"
+      "js/p_systems.js?v=f9d69854f4"
     ]
   },
   {
@@ -249,11 +249,11 @@
     "description": "Looks Night Camp players made in the Dressing Room and published: give hearts, leave comments and try any look on.",
     "bytes": 8743,
     "scripts": [
-      "data/wiki_en.js?v=0a3925a646",
-      "js/lang.js?v=9bbf13f2af",
+      "data/wiki_en.js?v=d369cf731f",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3",
       "js/common.js?v=64fbfef4fd",
-      "js/doll.min.js?v=d2117e3ef1",
+      "js/doll.min.js?v=f5134a8008",
       "js/stage.js?v=bd5b20a358",
       "js/equipment.js",
       "js/p_gallery.js?v=67cb711990"
@@ -266,7 +266,7 @@
     "description": "How Night Camp Wiki content and character artwork may be viewed and shared, and what requires permission from its rights holders.",
     "bytes": 7449,
     "scripts": [
-      "js/lang.js?v=9bbf13f2af",
+      "js/lang.js?v=4641099848",
       "js/shell.js?v=558e4a95d3"
     ]
   }

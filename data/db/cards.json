@@ -121,11 +121,11 @@
     "base_price": 23,
     "passives": [
       "Earth damage +6%",
-      "On a dash 35% · Take 10% less damage for 4 s · gap 3 s"
+      "On a dash (Shift) 35% · Take 10% less damage for 4 s · gap 3 s"
     ],
     "passives_th": [
       "ดาเมจธาตุดิน +6%",
-      "แดชหรือหลบ 35% · รับดาเมจลด 10% 4 วิ · เว้น 3 วิ"
+      "กดแดช (Shift) 35% · รับดาเมจลด 10% 4 วิ · เว้น 3 วิ"
     ],
     "maps": [
       "woods",
@@ -229,11 +229,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Poison for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Poison for 3 s · gap 3 s",
       "Poison damage +8%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดพิษ 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดพิษ 3 วิ · เว้น 3 วิ",
       "ดาเมจธาตุพิษ +8%"
     ],
     "maps": [
@@ -294,11 +294,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Burn for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Burn for 3 s · gap 3 s",
       "Damage to bosses +6%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดเผา 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดเผา 3 วิ · เว้น 3 วิ",
       "แรงกับบอส +6%"
     ],
     "maps": [
@@ -362,11 +362,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Target takes 11% more for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Target takes 11% more for 5 s · gap 3 s",
       "Cast time −6%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · เป้ารับดาเมจเพิ่ม 11% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · เป้ารับดาเมจเพิ่ม 11% 5 วิ · เว้น 3 วิ",
       "ร่ายเร็วขึ้น 6%"
     ],
     "maps": [
@@ -442,11 +442,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Attack and move 10% faster for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Attack and move 10% faster for 5 s · gap 3 s",
       "Skill cooldowns −3%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ตีและเดินเร็วขึ้น 10% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ตีและเดินเร็วขึ้น 10% 5 วิ · เว้น 3 วิ",
       "คูลดาวน์สกิลลดลง 3%"
     ],
     "maps": [
@@ -504,11 +504,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Attack and move 10% faster for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Attack and move 10% faster for 5 s · gap 3 s",
       "Cast time −5%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ตีและเดินเร็วขึ้น 10% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ตีและเดินเร็วขึ้น 10% 5 วิ · เว้น 3 วิ",
       "ร่ายเร็วขึ้น 5%"
     ],
     "maps": [
@@ -1001,11 +1001,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Attack and move 10% faster for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Attack and move 10% faster for 5 s · gap 3 s",
       "Double attack 5%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ตีและเดินเร็วขึ้น 10% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ตีและเดินเร็วขึ้น 10% 5 วิ · เว้น 3 วิ",
       "ตีเบิ้ล 5%"
     ],
     "maps": [
@@ -1167,11 +1167,11 @@
     "base_price": 23,
     "passives": [
       "Wind damage +6%",
-      "On a dash 35% · Attack and move 7% faster for 5 s · gap 3 s"
+      "On a dash (Shift) 35% · Attack and move 7% faster for 5 s · gap 3 s"
     ],
     "passives_th": [
       "ดาเมจธาตุลม +6%",
-      "แดชหรือหลบ 35% · ตีและเดินเร็วขึ้น 7% 5 วิ · เว้น 3 วิ"
+      "กดแดช (Shift) 35% · ตีและเดินเร็วขึ้น 7% 5 วิ · เว้น 3 วิ"
     ],
     "maps": [
       "marsh",
@@ -1313,11 +1313,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · A spirit fights beside you for 6 s (53% ATK/MATK) · gap 3 s",
+      "On a dash (Shift) 35% · A spirit fights beside you for 6 s (53% ATK/MATK) · gap 3 s",
       "Ghost damage +9%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · เรียกวิญญาณช่วยตี 6 วิ (53% ATK/MATK) · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · เรียกวิญญาณช่วยตี 6 วิ (53% ATK/MATK) · เว้น 3 วิ",
       "ดาเมจธาตุวิญญาณ +9%"
     ],
     "maps": [
@@ -1563,11 +1563,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Attack and move 11% faster for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Attack and move 11% faster for 5 s · gap 3 s",
       "Skill area +5%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
       "สกิลวงกว้างขึ้น 5%"
     ],
     "maps": [
@@ -1660,11 +1660,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Attack and move 11% faster for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Attack and move 11% faster for 5 s · gap 3 s",
       "Damage to bosses +5%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
       "แรงกับบอส +5%"
     ],
     "maps": [
@@ -1972,11 +1972,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Burn for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Burn for 3 s · gap 3 s",
       "Skill SP cost −6%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดเผา 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดเผา 3 วิ · เว้น 3 วิ",
       "สกิลกิน SP ลดลง 6%"
     ],
     "maps": [
@@ -2087,11 +2087,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Target takes 12% more for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Target takes 12% more for 5 s · gap 3 s",
       "Skill SP cost −6%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · เป้ารับดาเมจเพิ่ม 12% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · เป้ารับดาเมจเพิ่ม 12% 5 วิ · เว้น 3 วิ",
       "สกิลกิน SP ลดลง 6%"
     ],
     "maps": [
@@ -2475,11 +2475,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Attack and move 11% faster for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Attack and move 11% faster for 5 s · gap 3 s",
       "Reactions +8%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
       "ปฏิกิริยาธาตุแรงขึ้น 8%"
     ],
     "maps": [
@@ -2834,11 +2834,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Attack and move 10% faster for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Attack and move 10% faster for 5 s · gap 3 s",
       "Skill SP cost −5%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ตีและเดินเร็วขึ้น 10% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ตีและเดินเร็วขึ้น 10% 5 วิ · เว้น 3 วิ",
       "สกิลกิน SP ลดลง 5%"
     ],
     "maps": [
@@ -3101,11 +3101,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Shock for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Shock for 3 s · gap 3 s",
       "Damage to bosses +5%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
       "แรงกับบอส +5%"
     ],
     "maps": [
@@ -3151,11 +3151,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Take 15% less damage for 4 s · gap 3 s",
+      "On a dash (Shift) 35% · Take 15% less damage for 4 s · gap 3 s",
       "Cast time −5%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · รับดาเมจลด 15% 4 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · รับดาเมจลด 15% 4 วิ · เว้น 3 วิ",
       "ร่ายเร็วขึ้น 5%"
     ],
     "maps": [
@@ -3286,11 +3286,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Target takes 12% more for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Target takes 12% more for 5 s · gap 3 s",
       "Skill cooldowns −5%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · เป้ารับดาเมจเพิ่ม 12% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · เป้ารับดาเมจเพิ่ม 12% 5 วิ · เว้น 3 วิ",
       "คูลดาวน์สกิลลดลง 5%"
     ],
     "maps": [
@@ -3639,11 +3639,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · A spirit fights beside you for 6 s (49% ATK/MATK) · gap 3 s",
+      "On a dash (Shift) 35% · A spirit fights beside you for 6 s (49% ATK/MATK) · gap 3 s",
       "Double attack 7%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · เรียกวิญญาณช่วยตี 6 วิ (49% ATK/MATK) · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · เรียกวิญญาณช่วยตี 6 วิ (49% ATK/MATK) · เว้น 3 วิ",
       "ตีเบิ้ล 7%"
     ],
     "maps": [
@@ -3721,11 +3721,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Shock for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Shock for 3 s · gap 3 s",
       "Shock chance +10%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
       "ติดช็อตง่ายขึ้น +10%"
     ],
     "maps": [
@@ -3762,11 +3762,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · A spirit fights beside you for 6 s (52% ATK/MATK) · gap 3 s",
+      "On a dash (Shift) 35% · A spirit fights beside you for 6 s (52% ATK/MATK) · gap 3 s",
       "Max HP +5%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · เรียกวิญญาณช่วยตี 6 วิ (52% ATK/MATK) · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · เรียกวิญญาณช่วยตี 6 วิ (52% ATK/MATK) · เว้น 3 วิ",
       "HP สูงสุด +5%"
     ],
     "maps": [
@@ -4188,11 +4188,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · A spirit fights beside you for 6 s (55% ATK/MATK) · gap 3 s",
+      "On a dash (Shift) 35% · A spirit fights beside you for 6 s (55% ATK/MATK) · gap 3 s",
       "Damage to bosses +7%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · เรียกวิญญาณช่วยตี 6 วิ (55% ATK/MATK) · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · เรียกวิญญาณช่วยตี 6 วิ (55% ATK/MATK) · เว้น 3 วิ",
       "แรงกับบอส +7%"
     ],
     "maps": [
@@ -4229,11 +4229,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Heal 6% HP · gap 3 s",
+      "On a dash (Shift) 35% · Heal 6% HP · gap 3 s",
       "Damage to bosses +7%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ฟื้น HP 6% · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ฟื้น HP 6% · เว้น 3 วิ",
       "แรงกับบอส +7%"
     ],
     "maps": [
@@ -4834,11 +4834,11 @@
     "base_price": 23,
     "passives": [
       "Water damage +6%",
-      "On a dash 35% · Heal 2.7% HP · gap 3 s"
+      "On a dash (Shift) 35% · Heal 2.7% HP · gap 3 s"
     ],
     "passives_th": [
       "ดาเมจธาตุน้ำ +6%",
-      "แดชหรือหลบ 35% · ฟื้น HP 2.7% · เว้น 3 วิ"
+      "กดแดช (Shift) 35% · ฟื้น HP 2.7% · เว้น 3 วิ"
     ],
     "maps": [
       "marsh2",
@@ -5329,11 +5329,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Target takes 8% more for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Target takes 8% more for 5 s · gap 3 s",
       "Double attack 4%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · เป้ารับดาเมจเพิ่ม 8% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · เป้ารับดาเมจเพิ่ม 8% 5 วิ · เว้น 3 วิ",
       "ตีเบิ้ล 4%"
     ],
     "maps": [
@@ -5634,11 +5634,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Attack and move 11% faster for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Attack and move 11% faster for 5 s · gap 3 s",
       "Wind damage taken −9%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
       "รับดาเมจธาตุลมลดลง 9%"
     ],
     "maps": [
@@ -6201,11 +6201,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Take 16% less damage for 4 s · gap 3 s",
+      "On a dash (Shift) 35% · Take 16% less damage for 4 s · gap 3 s",
       "Skill SP cost −6%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · รับดาเมจลด 16% 4 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · รับดาเมจลด 16% 4 วิ · เว้น 3 วิ",
       "สกิลกิน SP ลดลง 6%"
     ],
     "maps": [
@@ -6395,11 +6395,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Take 17% less damage for 4 s · gap 3 s",
+      "On a dash (Shift) 35% · Take 17% less damage for 4 s · gap 3 s",
       "Skill cooldowns −4%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · รับดาเมจลด 17% 4 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · รับดาเมจลด 17% 4 วิ · เว้น 3 วิ",
       "คูลดาวน์สกิลลดลง 4%"
     ],
     "maps": [
@@ -6536,11 +6536,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Shock for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Shock for 3 s · gap 3 s",
       "Reactions +11%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
       "ปฏิกิริยาธาตุแรงขึ้น 11%"
     ],
     "maps": [
@@ -8548,11 +8548,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · A spirit fights beside you for 6 s (53% ATK/MATK) · gap 3 s",
+      "On a dash (Shift) 35% · A spirit fights beside you for 6 s (53% ATK/MATK) · gap 3 s",
       "Reactions +11%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · เรียกวิญญาณช่วยตี 6 วิ (53% ATK/MATK) · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · เรียกวิญญาณช่วยตี 6 วิ (53% ATK/MATK) · เว้น 3 วิ",
       "ปฏิกิริยาธาตุแรงขึ้น 11%"
     ],
     "maps": [
@@ -8969,11 +8969,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · A spirit fights beside you for 6 s (49% ATK/MATK) · gap 3 s",
+      "On a dash (Shift) 35% · A spirit fights beside you for 6 s (49% ATK/MATK) · gap 3 s",
       "Cast time −7%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · เรียกวิญญาณช่วยตี 6 วิ (49% ATK/MATK) · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · เรียกวิญญาณช่วยตี 6 วิ (49% ATK/MATK) · เว้น 3 วิ",
       "ร่ายเร็วขึ้น 7%"
     ],
     "maps": [
@@ -9311,11 +9311,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Attack and move 11% faster for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Attack and move 11% faster for 5 s · gap 3 s",
       "Shock chance +8%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
       "ติดช็อตง่ายขึ้น +8%"
     ],
     "maps": [
@@ -9425,11 +9425,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Shock for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Shock for 3 s · gap 3 s",
       "Cast time −5%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
       "ร่ายเร็วขึ้น 5%"
     ],
     "maps": [
@@ -9729,11 +9729,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Heal 5.5% HP · gap 3 s",
+      "On a dash (Shift) 35% · Heal 5.5% HP · gap 3 s",
       "Skill SP cost −6%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ฟื้น HP 5.5% · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ฟื้น HP 5.5% · เว้น 3 วิ",
       "สกิลกิน SP ลดลง 6%"
     ],
     "maps": [
@@ -10495,11 +10495,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Attack and move 11% faster for 5 s · gap 3 s",
+      "On a dash (Shift) 35% · Attack and move 11% faster for 5 s · gap 3 s",
       "Crit damage +8%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ตีและเดินเร็วขึ้น 11% 5 วิ · เว้น 3 วิ",
       "คริแรงขึ้น 8%"
     ],
     "maps": [
@@ -10647,11 +10647,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Heal 4.3% HP · gap 3 s",
+      "On a dash (Shift) 35% · Heal 4.3% HP · gap 3 s",
       "Double attack 5%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ฟื้น HP 4.3% · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ฟื้น HP 4.3% · เว้น 3 วิ",
       "ตีเบิ้ล 5%"
     ],
     "maps": [
@@ -10989,11 +10989,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Poison for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Poison for 3 s · gap 3 s",
       "Skill SP cost −6%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดพิษ 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดพิษ 3 วิ · เว้น 3 วิ",
       "สกิลกิน SP ลดลง 6%"
     ],
     "maps": [
@@ -11179,11 +11179,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Poison for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Poison for 3 s · gap 3 s",
       "Damage to bosses +6%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดพิษ 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดพิษ 3 วิ · เว้น 3 วิ",
       "แรงกับบอส +6%"
     ],
     "maps": [
@@ -11483,11 +11483,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Take 18% less damage for 4 s · gap 3 s",
+      "On a dash (Shift) 35% · Take 18% less damage for 4 s · gap 3 s",
       "Crack chance +10%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · รับดาเมจลด 18% 4 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · รับดาเมจลด 18% 4 วิ · เว้น 3 วิ",
       "ติดร้าวง่ายขึ้น +10%"
     ],
     "maps": [
@@ -11635,11 +11635,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Shock for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Shock for 3 s · gap 3 s",
       "Crit damage +11%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
       "คริแรงขึ้น 11%"
     ],
     "maps": [
@@ -12510,11 +12510,11 @@
     "base_price": 23,
     "passives": [
       "Wind damage +7%",
-      "On a dash 35% · Spirit strike 50% ATK/MATK · gap 3 s"
+      "On a dash (Shift) 35% · Spirit strike 50% ATK/MATK · gap 3 s"
     ],
     "passives_th": [
       "ดาเมจธาตุลม +7%",
-      "แดชหรือหลบ 35% · วิญญาณฟาดเป้า 50% ATK/MATK · เว้น 3 วิ"
+      "กดแดช (Shift) 35% · วิญญาณฟาดเป้า 50% ATK/MATK · เว้น 3 วิ"
     ],
     "maps": [
       "cascades"
@@ -12813,11 +12813,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Shock for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Shock for 3 s · gap 3 s",
       "Skill cooldowns −4%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดช็อต 3 วิ · เว้น 3 วิ",
       "คูลดาวน์สกิลลดลง 4%"
     ],
     "maps": [
@@ -13345,11 +13345,11 @@
     "stall_price": 500,
     "base_price": 23,
     "passives": [
-      "On a dash 35% · Foe gets Burn for 3 s · gap 3 s",
+      "On a dash (Shift) 35% · Foe gets Burn for 3 s · gap 3 s",
       "Double attack 6%"
     ],
     "passives_th": [
-      "แดชหรือหลบ 35% · ศัตรูติดเผา 3 วิ · เว้น 3 วิ",
+      "กดแดช (Shift) 35% · ศัตรูติดเผา 3 วิ · เว้น 3 วิ",
       "ตีเบิ้ล 6%"
     ],
     "maps": [
