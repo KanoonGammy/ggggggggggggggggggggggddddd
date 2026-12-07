@@ -35,8 +35,8 @@
       craftDir: -1
     },
     monsters: { q: '', kind: 'all', el: '', race: '', arm: '', minLv: '', maxLv: '', sort: 'lv', dir: 1, page: 0 },
-    items: { tab: 'all', q: '', r: '', wt: '', el: '', minLv: '', maxLv: '', sort: 'lv', dir: 1, page: 0 },
-    craft: { q: '', wt: '', g: '', minLv: '', maxLv: '', sort: 'lv', dir: 1, viewMode: 'cards' },
+    items: { tab: 'all', q: '', r: '', k: '', wtCat: '', wt: '', job: '', el: '', minLv: '', maxLv: '', sort: 'lv', dir: 1, page: 0 },
+    craft: { q: '', wtCat: '', wt: '', job: '', g: '', minLv: '', maxLv: '', sort: 'lv', dir: 1, viewMode: 'cards' },
     sets: { tab: 'regular', q: '', g: '' },
     jobs: { tab: 'jobs', tier: 'all', q: '', skJob: '', skType: '', skEl: '', skQ: '', skSort: 'n', skDir: 1, skPage: 0 },
     maps: { region: '', kind: '', secret: 'all', q: '' },
@@ -288,6 +288,49 @@
   const MAP = byId(W.maps);
   const REG = byId(W.regions);
   const JOB = byId(W.jobs);
+  for (const j of (W.jobs || [])) {
+    let wt = Array.isArray(j.wt) ? j.wt.slice() : [];
+    const anc = [j.id];
+    let cur = j;
+    while (cur && cur.from && JOB[cur.from]) {
+      cur = JOB[cur.from];
+      anc.push(cur.id);
+      if (!wt.length && Array.isArray(cur.wt) && cur.wt.length) wt = cur.wt.slice();
+    }
+    j._wt = wt;
+    j._wtSet = new Set(wt);
+    j._anc = new Set(anc);
+  }
+
+  const WTYPE_GROUPS = [
+    { id: 'melee', icon: '⚔️', th: 'สายประชิด / หนัก (ดาบ·หอก·ขวาน·ค้อน·กระบอง)', en: 'Melee / Heavy', wts: ['sword', 'gsword', 'spear', 'lance', 'axe', 'gaxe', 'hammer', 'mace', 'dsword'] },
+    { id: 'magic', icon: '🪄', th: 'สายเวท (คทา·ออร์บ·ตะเกียง·คัมภีร์)', en: 'Magic / Books', wts: ['staff', 'orb', 'lantern', 'book'] },
+    { id: 'ranged', icon: '🏹', th: 'สายยิงไกล (ธนู·หน้าไม้·ปืน)', en: 'Ranged / Guns', wts: ['bow', 'xbow', 'pistol', 'shotgun'] },
+    { id: 'rogue', icon: '🗡️', th: 'สายโจร / นินจา / เคียว / หุ่น', en: 'Rogue / Reaper / Puppet', wts: ['dagger', 'katar', 'huuma', 'scythe', 'sickle', 'puppet', 'wire'] },
+    { id: 'support', icon: '🙏', th: 'นักพรต / กวี / กระดิ่ง / คบเพลิง', en: 'Monk / Bard / Shepherd', wts: ['knuckle', 'qstaff', 'bell', 'instrument', 'whip', 'torch'] }
+  ];
+  const WTYPE_GROUP_BY_ID = Object.fromEntries(WTYPE_GROUPS.map((g) => [g.id, new Set(g.wts)]));
+
+  function jobMatchesWeapon(jobId, weaponObj) {
+    if (!jobId) return true;
+    const j = JOB[jobId];
+    if (!j || !weaponObj) return true;
+    if (weaponObj.wt && j._wtSet && j._wtSet.has(weaponObj.wt)) return true;
+    if (Array.isArray(weaponObj.wsk) && weaponObj.wsk.some((b) => b[1] === j.id || (j._anc && j._anc.has(b[1])))) return true;
+    return false;
+  }
+
+  function jobOptionsHtml(selectedJobId) {
+    return (W.jobs || [])
+      .filter((j) => (j._wt && j._wt.length > 0))
+      .slice()
+      .sort((a, b) => (a.tier - b.tier) || tr(a.n).localeCompare(tr(b.n)))
+      .map((j) => {
+        const wNames = j._wt.map((w) => tr((W.wtypes && W.wtypes[w]) || w)).join('/');
+        return `<option value="${esc(j.id)}" ${selectedJobId === j.id ? 'selected' : ''}>T${j.tier} · ${esc(tr(j.n))} (${esc(wNames)})</option>`;
+      })
+      .join('');
+  }
   const MAT = byId(W.materials);
   const SET = byId(W.sets);
   const S2 = W.s2 || {};
@@ -3084,6 +3127,8 @@
     const minLv = numOrNull(st.minLv);
     const maxLv = numOrNull(st.maxLv);
     const rarRank = { common: 1, rare: 2, epic: 3, legend: 4, fashion: 5 };
+    const catSet = st.wtCat ? WTYPE_GROUP_BY_ID[st.wtCat] : null;
+    const selJob = st.job ? JOB[st.job] : null;
 
     let list = (W.items || []).filter((it) => {
       if (st.tab === 'weapons' && it.s !== 'weapon') return false;
@@ -3091,7 +3136,10 @@
       if (st.tab === 'hats' && !['hat', 'glasses'].includes(it.s)) return false;
       if (st.tab === 'acc' && !['shield', 'acc'].includes(it.s)) return false;
       if (st.r && it.r !== st.r) return false;
+      if (st.k && it.k !== st.k) return false;
+      if (catSet && !catSet.has(it.wt)) return false;
       if (st.wt && it.wt !== st.wt) return false;
+      if (selJob && !jobMatchesWeapon(st.job, it)) return false;
       if (st.el && (it.el || 'neutral') !== st.el) return false;
       if (minLv != null && (it.lv || 0) < minLv) return false;
       if (maxLv != null && (it.lv || 0) > maxLv) return false;
@@ -3114,14 +3162,22 @@
     st.page = Math.min(st.page, pages - 1);
     const slice = list.slice(st.page * PER, st.page * PER + PER);
 
-    const wtOpts = Object.entries(W.wtypes || {}).map(([k, v]) => `<option value="${k}" ${st.wt === k ? 'selected' : ''}>${esc(tr(v))}</option>`).join('');
+    const wtEntries = Object.entries(W.wtypes || {}).filter(([k]) => (!catSet || catSet.has(k)) && (!selJob || (selJob._wtSet && selJob._wtSet.has(k))));
+    const wtOpts = wtEntries.map(([k, v]) => `<option value="${k}" ${st.wt === k ? 'selected' : ''}>${esc(tr(v))}</option>`).join('');
     const elOpts = Object.entries(W.elements || {}).map(([k, v]) => `<option value="${k}" ${st.el === k ? 'selected' : ''}>${esc(tr(v))}</option>`).join('');
+    const kindLabels = [
+      ['A', L('A · ปกติ (Plain)', 'A · Plain')],
+      ['B', L('B · ติดคุณสมบัติ (Trait)', 'B · Trait')],
+      ['C', L('C · ติด Proc', 'C · Proc')],
+      ['D', L('D · อาวุธบอส (Boss)', 'D · Boss')],
+      ['L', L('L · ตำนาน (Legend)', 'L · Legend')]
+    ];
 
     $('#mainView').innerHTML = `
       <div class="page-head">
         <div>
           <h1>⚔️ ${L('อาวุธ & อุปกรณ์ทั้งหมด', 'Items, Weapons & Gear')}</h1>
-          <p>${L('คลิกไอเทมเพื่อดูค่าสเตตัส โบนัสเซ็ต และมอนสเตอร์ที่ดรอป', 'Click any item to inspect stats, set bonuses, and drop sources')}</p>
+          <p>${L('กรองตามอาชีพ หมวดอาวุธ ชนิดอาวุธ ระดับ และเลเวล · คลิกไอเทมเพื่อดูสเตตัส เซ็ต สูตรคราฟต์ และมอนสเตอร์ที่ดรอป', 'Filter by job, weapon category, type, rarity & level · click any item to inspect stats, sets, craft recipe & drops')}</p>
         </div>
       </div>
 
@@ -3136,13 +3192,30 @@
         <button type="button" class="tab-btn" data-view="craft">🔨 ${L('อาวุธคราฟต์ (Forge)', 'Craft Weapons')} (${CRAFT_WEAPONS_LIST.length})</button>
       </div>
 
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        <button type="button" class="chip-link ${!st.wtCat ? 'is-active' : ''}" data-itcat="">🌟 ${L('ทุกหมวดอาวุธ', 'All Weapon Categories')}</button>
+        ${WTYPE_GROUPS.map((g) => `<button type="button" class="chip-link ${st.wtCat === g.id ? 'is-active' : ''}" data-itcat="${g.id}">${g.icon} ${esc(L(g.th, g.en))}</button>`).join('')}
+      </div>
+
       <div class="filter-bar">
         <input class="input input--search" id="itQ" type="search" value="${esc(st.q)}" placeholder="${L('ค้นหาชื่อไอเทม / คำอธิบาย / ID...', 'Search item name, description, ID...')}">
+        <select class="select" id="itJob">
+          <option value="">${L('ทุกอาชีพ (45 อาชีพ)', 'All Jobs')}</option>
+          ${jobOptionsHtml(st.job)}
+        </select>
+        <select class="select" id="itWtCat">
+          <option value="">${L('ทุกหมวดอาวุธ (5 หมวด)', 'All Categories')}</option>
+          ${WTYPE_GROUPS.map((g) => `<option value="${g.id}" ${st.wtCat === g.id ? 'selected' : ''}>${g.icon} ${esc(L(g.th, g.en))}</option>`).join('')}
+        </select>
+        <select class="select" id="itWt"><option value="">${L('ทุกชนิดอาวุธ', 'All Weapon Types')}</option>${wtOpts}</select>
         <select class="select" id="itR">
           <option value="">${L('ทุกระดับ', 'All Rarities')}</option>
           ${['common', 'rare', 'epic', 'legend', 'fashion'].map((r) => `<option value="${r}" ${st.r === r ? 'selected' : ''}>${esc(tr(r))}</option>`).join('')}
         </select>
-        <select class="select" id="itWt"><option value="">${L('ทุกประเภทอาวุธ', 'All Weapon Types')}</option>${wtOpts}</select>
+        <select class="select" id="itK">
+          <option value="">${L('ทุกประเภทพลัง (A–L)', 'All Kinds (A–L)')}</option>
+          ${kindLabels.map(([k, lbl]) => `<option value="${k}" ${st.k === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}
+        </select>
         <select class="select" id="itEl"><option value="">${L('ทุกธาตุ', 'All Elements')}</option>${elOpts}</select>
         <div class="field-group">
           <span class="field-group__lbl">Lv</span>
@@ -3162,9 +3235,9 @@
       <div class="filter-summary">
         <div class="filter-summary__left">
           <span>${L('พบ', 'Showing')} <strong class="num" style="color:var(--gold)">${fmt(list.length)}</strong> / ${fmt((W.items || []).length)} ${L('ชิ้น', 'items')}</span>
-          ${(st.q || st.tab !== 'all' || st.r || st.wt || st.el || st.minLv || st.maxLv) ? `<button type="button" class="btn btn--ghost" id="itReset">↺ ${L('ล้างตัวกรอง', 'Reset Filters')}</button>` : ''}
+          ${(st.q || st.tab !== 'all' || st.r || st.k || st.wtCat || st.wt || st.job || st.el || st.minLv || st.maxLv) ? `<button type="button" class="btn btn--ghost" id="itReset">↺ ${L('ล้างตัวกรอง', 'Reset Filters')}</button>` : ''}
         </div>
-        <span>💡 ${L('คลิกไอเทมเพื่อดูสเตตัส เซ็ต สูตรตี และมอนที่ดรอป', 'Click any item to inspect stats, set, forge recipe & droppers')}</span>
+        <span>💡 ${L('เลือกอาชีพ (เช่น Paladin / Dawn Warden) หรือหมวดอาวุธเพื่อคัดอาวุธที่ใส่ได้ทันที', 'Pick a Job (e.g. Paladin / Dawn Warden) or Weapon Category to filter equippable weapons')}</span>
       </div>
 
       <div class="table-wrap"><table class="data-table">
@@ -3201,15 +3274,37 @@
     `;
 
     $('#mainView').querySelectorAll('[data-itab]').forEach((b) => b.addEventListener('click', () => { st.tab = b.dataset.itab; st.page = 0; renderItems(); }));
+    $('#mainView').querySelectorAll('[data-itcat]').forEach((b) => b.addEventListener('click', () => {
+      st.wtCat = b.dataset.itcat;
+      if (st.wtCat && !['all', 'weapons'].includes(st.tab)) st.tab = 'weapons';
+      if (st.wt && st.wtCat && !WTYPE_GROUP_BY_ID[st.wtCat].has(st.wt)) st.wt = '';
+      st.page = 0;
+      renderItems();
+    }));
     $('#itQ').addEventListener('input', (e) => { st.q = e.target.value; st.page = 0; keepFocus('#itQ', renderItems); });
+    $('#itJob').addEventListener('change', (e) => {
+      st.job = e.target.value;
+      if (st.job && !['all', 'weapons'].includes(st.tab)) st.tab = 'weapons';
+      if (st.job && st.wt && JOB[st.job] && JOB[st.job]._wtSet && !JOB[st.job]._wtSet.has(st.wt)) st.wt = '';
+      st.page = 0;
+      renderItems();
+    });
+    $('#itWtCat').addEventListener('change', (e) => {
+      st.wtCat = e.target.value;
+      if (st.wtCat && !['all', 'weapons'].includes(st.tab)) st.tab = 'weapons';
+      if (st.wt && st.wtCat && !WTYPE_GROUP_BY_ID[st.wtCat].has(st.wt)) st.wt = '';
+      st.page = 0;
+      renderItems();
+    });
     $('#itR').addEventListener('change', (e) => { st.r = e.target.value; st.page = 0; renderItems(); });
+    $('#itK').addEventListener('change', (e) => { st.k = e.target.value; st.page = 0; renderItems(); });
     $('#itWt').addEventListener('change', (e) => { st.wt = e.target.value; st.page = 0; renderItems(); });
     $('#itEl').addEventListener('change', (e) => { st.el = e.target.value; st.page = 0; renderItems(); });
     $('#itMinLv').addEventListener('input', (e) => { st.minLv = e.target.value; st.page = 0; keepFocus('#itMinLv', renderItems); });
     $('#itMaxLv').addEventListener('input', (e) => { st.maxLv = e.target.value; st.page = 0; keepFocus('#itMaxLv', renderItems); });
     $('#itSort').addEventListener('change', (e) => { st.sort = e.target.value; st.page = 0; renderItems(); });
     $('#itDir').addEventListener('click', () => { st.dir = -st.dir; renderItems(); });
-    if ($('#itReset')) $('#itReset').addEventListener('click', () => { Object.assign(st, { tab: 'all', q: '', r: '', wt: '', el: '', minLv: '', maxLv: '', page: 0 }); renderItems(); });
+    if ($('#itReset')) $('#itReset').addEventListener('click', () => { Object.assign(st, { tab: 'all', q: '', r: '', k: '', wtCat: '', wt: '', job: '', el: '', minLv: '', maxLv: '', page: 0 }); renderItems(); });
     $('#mainView').querySelectorAll('[data-ipage]').forEach((b) => b.addEventListener('click', () => { st.page = Number(b.dataset.page); renderItems(); }));
   }
 
@@ -3219,9 +3314,13 @@
     const q = norm(st.q);
     const minLv = numOrNull(st.minLv);
     const maxLv = numOrNull(st.maxLv);
+    const catSet = st.wtCat ? WTYPE_GROUP_BY_ID[st.wtCat] : null;
+    const selJob = st.job ? JOB[st.job] : null;
 
     let list = CRAFT_WEAPONS_LIST.filter((c) => {
+      if (catSet && !catSet.has(c.wt)) return false;
       if (st.wt && c.wt !== st.wt) return false;
+      if (selJob && !jobMatchesWeapon(st.job, c)) return false;
       if (st.g && String(c.grade) !== st.g) return false;
       if (minLv != null && c.lv < minLv) return false;
       if (maxLv != null && c.lv > maxLv) return false;
@@ -3243,12 +3342,12 @@
       return String(va).localeCompare(String(vb)) * st.dir;
     });
 
-    const wtGroups = Array.from(new Map(CRAFT_WEAPONS_LIST.map((c) => [c.wt, c.wtName])).entries());
+    const wtGroups = Array.from(new Map(CRAFT_WEAPONS_LIST.map((c) => [c.wt, c.wtName])).entries())
+      .filter(([wtId]) => (!catSet || catSet.has(wtId)) && (!selJob || (selJob._wtSet && selJob._wtSet.has(wtId))));
     const craftPresets = [
       ['all', `🌟 ${L(`ทั้งหมด (${CRAFT_WEAPONS_LIST.length})`, `All (${CRAFT_WEAPONS_LIST.length})`)}`],
       ['mace', `🔨 ${L('กระบอง (Paladin/Priest)', 'Maces')}`],
-      ['sword', `⚔️ ${L('ดาบ (Sword)', 'Swords')}`],
-      ['staff', `🪄 ${L('คทา (Staff)', 'Rods/Staves')}`],
+      ...WTYPE_GROUPS.map((g) => [`cat:${g.id}`, `${g.icon} ${L(g.th.split(' (')[0], g.en)}`]),
       ['g4', `💎 Grade 4 (Lv 75+)`]
     ];
 
@@ -3321,13 +3420,21 @@
       </div>
 
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
-        ${craftPresets.map(([k, lbl]) => `<button type="button" class="chip-link ${(k === 'all' && !st.wt && !st.g) || st.wt === k || (k === 'g4' && st.g === '4') ? 'is-active' : ''}" data-cwpreset="${k}">${lbl}</button>`).join('')}
+        ${craftPresets.map(([k, lbl]) => `<button type="button" class="chip-link ${(k === 'all' && !st.wtCat && !st.wt && !st.job && !st.g) || st.wt === k || (k.startsWith('cat:') && st.wtCat === k.slice(4)) || (k === 'g4' && st.g === '4') ? 'is-active' : ''}" data-cwpreset="${k}">${lbl}</button>`).join('')}
       </div>
 
       <div class="filter-bar">
         <input class="input input--search" id="cwQ" type="search" value="${esc(st.q)}" placeholder="${L('ค้นหาชื่ออาวุธ, วัตถุดิบที่ใช้, หรือสกิลที่เสริม...', 'Search weapon, material, skill boost...')}">
+        <select class="select" id="cwJob">
+          <option value="">${L('ทุกอาชีพ (45 อาชีพ)', 'All Jobs')}</option>
+          ${jobOptionsHtml(st.job)}
+        </select>
+        <select class="select" id="cwCat">
+          <option value="">${L('ทุกหมวดอาวุธ (5 หมวด)', 'All Categories')}</option>
+          ${WTYPE_GROUPS.map((g) => `<option value="${g.id}" ${st.wtCat === g.id ? 'selected' : ''}>${g.icon} ${esc(L(g.th, g.en))}</option>`).join('')}
+        </select>
         <select class="select" id="cwType">
-          <option value="">${L('ทุกประเภทอาวุธ (30 สาย)', 'All 30 Weapon Types')}</option>
+          <option value="">${L('ทุกชนิดอาวุธ', 'All Weapon Types')}</option>
           ${wtGroups.map(([wtId, wtN]) => `<option value="${esc(wtId)}" ${st.wt === wtId ? 'selected' : ''}>${esc(tr(wtN))}</option>`).join('')}
         </select>
         <select class="select" id="cwGrade">
@@ -3357,9 +3464,9 @@
       <div class="filter-summary">
         <div class="filter-summary__left">
           <span>${L('พบ', 'Showing')} <strong class="num" style="color:var(--gold)">${fmt(list.length)}</strong> / ${fmt(CRAFT_WEAPONS_LIST.length)} ${L('ชิ้น', 'weapons')}</span>
-          ${(st.q || st.wt || st.g || st.minLv || st.maxLv) ? `<button type="button" class="btn btn--ghost" id="cwReset">↺ ${L('ล้างตัวกรอง', 'Reset Filters')}</button>` : ''}
+          ${(st.q || st.wtCat || st.wt || st.job || st.g || st.minLv || st.maxLv) ? `<button type="button" class="btn btn--ghost" id="cwReset">↺ ${L('ล้างตัวกรอง', 'Reset Filters')}</button>` : ''}
         </div>
-        <span>💡 ${L('คลิกการ์ดวัตถุดิบเพื่อดูมอนสเตอร์ที่ดรอปหรือวิธีหลอมทันที', 'Click any ingredient chip to see drop monsters or smelter recipes')}</span>
+        <span>💡 ${L('เลือกอาชีพหรือหมวดอาวุธเพื่อดูเฉพาะที่สายเราคราฟต์ใช้ได้ · คลิกวัตถุดิบเพื่อดูมอนสเตอร์ที่ดรอป', 'Filter by job or category · click any ingredient chip to see drop monsters')}</span>
       </div>
 
       ${bodyHtml}
@@ -3368,17 +3475,28 @@
     $('#cwQ').addEventListener('input', (e) => { st.q = e.target.value; keepFocus('#cwQ', renderCraftWeapons); });
     $('#cwMinLv').addEventListener('input', (e) => { st.minLv = e.target.value; keepFocus('#cwMinLv', renderCraftWeapons); });
     $('#cwMaxLv').addEventListener('input', (e) => { st.maxLv = e.target.value; keepFocus('#cwMaxLv', renderCraftWeapons); });
+    $('#cwJob').addEventListener('change', (e) => {
+      st.job = e.target.value;
+      if (st.job && st.wt && JOB[st.job] && JOB[st.job]._wtSet && !JOB[st.job]._wtSet.has(st.wt)) st.wt = '';
+      renderCraftWeapons();
+    });
+    $('#cwCat').addEventListener('change', (e) => {
+      st.wtCat = e.target.value;
+      if (st.wt && st.wtCat && !WTYPE_GROUP_BY_ID[st.wtCat].has(st.wt)) st.wt = '';
+      renderCraftWeapons();
+    });
     $('#cwType').addEventListener('change', (e) => { st.wt = e.target.value; renderCraftWeapons(); });
     $('#cwGrade').addEventListener('change', (e) => { st.g = e.target.value; renderCraftWeapons(); });
     $('#cwSort').addEventListener('change', (e) => { st.sort = e.target.value; renderCraftWeapons(); });
     $('#cwDir').addEventListener('click', () => { st.dir = -st.dir; renderCraftWeapons(); });
     $('#cwViewCards').addEventListener('click', () => { st.viewMode = 'cards'; renderCraftWeapons(); });
     $('#cwViewTable').addEventListener('click', () => { st.viewMode = 'table'; renderCraftWeapons(); });
-    if ($('#cwReset')) $('#cwReset').addEventListener('click', () => { Object.assign(st, { q: '', wt: '', g: '', minLv: '', maxLv: '' }); renderCraftWeapons(); });
+    if ($('#cwReset')) $('#cwReset').addEventListener('click', () => { Object.assign(st, { q: '', wtCat: '', wt: '', job: '', g: '', minLv: '', maxLv: '' }); renderCraftWeapons(); });
     $('#mainView').querySelectorAll('[data-cwpreset]').forEach((b) => b.addEventListener('click', () => {
       const p = b.dataset.cwpreset;
-      Object.assign(st, { q: '', wt: '', g: '', minLv: '', maxLv: '' });
-      if (p === 'mace' || p === 'sword' || p === 'staff') st.wt = p;
+      Object.assign(st, { q: '', wtCat: '', wt: '', job: '', g: '', minLv: '', maxLv: '' });
+      if (p === 'mace') st.wt = 'mace';
+      else if (p.startsWith('cat:')) st.wtCat = p.slice(4);
       else if (p === 'g4') st.g = '4';
       renderCraftWeapons();
     }));
@@ -3528,7 +3646,7 @@
               <span class="stat-chip">HP/Lv +${j.hp}</span>
               <span class="stat-chip">SP/Lv +${j.sp}</span>
               <span class="stat-chip">${(j.sk || []).length} ${L('สกิล', 'skills')}</span>
-              ${(j.wt || []).slice(0, 3).map((w) => `<span class="stat-chip">${esc(tr((W.wtypes && W.wtypes[w]) || w))}</span>`).join('')}
+              ${(j._wt || []).slice(0, 3).map((w) => `<span class="stat-chip">${esc(tr((W.wtypes && W.wtypes[w]) || w))}</span>`).join('')}
             </div>
           </article>`).join('')}
       </div>
@@ -5422,7 +5540,7 @@
           <div class="kv-box"><div class="kv-box__k">Max Job Lv</div><div class="kv-box__v">${j.maxJob}</div></div>
           <div class="kv-box"><div class="kv-box__k">HP / Lv</div><div class="kv-box__v">+${j.hp}</div></div>
           <div class="kv-box"><div class="kv-box__k">SP / Lv</div><div class="kv-box__v">+${j.sp}</div></div>
-          <div class="kv-box"><div class="kv-box__k">${L('อาวุธที่ใช้ได้', 'Weapons')}</div><div class="kv-box__v" style="font-size:12px">${(j.wt || []).map((w) => tr((W.wtypes && W.wtypes[w]) || w)).join(', ')}</div></div>
+          <div class="kv-box"><div class="kv-box__k">${L('อาวุธที่ใช้ได้', 'Weapons')}</div><div class="kv-box__v" style="font-size:12px">${(j._wt || []).map((w) => tr((W.wtypes && W.wtypes[w]) || w)).join(', ') || '–'}</div></div>
         </div>
         <div class="modal-section">
           <h3>✨ ${L('สกิลประจำอาชีพ', 'Job Skills')} (${(j.sk || []).length})</h3>
