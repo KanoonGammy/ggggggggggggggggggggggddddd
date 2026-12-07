@@ -37,7 +37,7 @@
     monsters: { q: '', kind: 'all', el: '', race: '', arm: '', minLv: '', maxLv: '', sort: 'lv', dir: 1, page: 0 },
     items: { tab: 'all', q: '', r: '', k: '', wtCat: '', wt: '', job: '', el: '', minLv: '', maxLv: '', sort: 'lv', dir: 1, page: 0 },
     craft: { q: '', wtCat: '', wt: '', job: '', g: '', minLv: '', maxLv: '', sort: 'lv', dir: 1, viewMode: 'cards' },
-    sets: { tab: 'regular', q: '', g: '' },
+    sets: { tab: 'regular', q: '', g: '', minLv: '', maxLv: '' },
     jobs: { tab: 'jobs', tier: 'all', q: '', skJob: '', skType: '', skEl: '', skQ: '', skSort: 'n', skDir: 1, skPage: 0 },
     maps: { region: '', kind: '', secret: 'all', q: '' },
     drops: { tab: 'drops', q: '', dtype: 'all', monType: 'all', el: '', map: '', minLv: '', maxLv: '', minRate: '', minPrice: '', maxPrice: '', sort: 'rate', dir: -1, page: 0, matFilter: 'all', matQ: '', matMinPrice: '', matMaxPrice: '', matSort: 'p', matDir: -1, matPage: 0 },
@@ -59,7 +59,7 @@
     },
     runes: { tab: 'runes', kind: '', on: '', q: '' },
     cooking: { q: '', pot: 'all', kind: 'all', minLv: '', maxLv: '', sort: 'price', dir: -1, viewMode: 'cards' },
-    guides: { sel: 'archmage' },
+    guides: { sel: 'archmage', style: 'all' },
     quests: { tab: 'quests', ch: '', q: '', lifeTab: 'crops', lifeQ: '', lifeMinLv: '', lifeMaxLv: '', lifeMinPrice: '', lifeMaxPrice: '', lifeWhen: 'all', lifeSort: 'price', lifeDir: -1 },
     s2: { tab: 'patch' }
   };
@@ -503,6 +503,23 @@
     if (bs.hat) ITEM_TO_BOSS_SET[bs.hat] = bs;
     if (bs.acc) ITEM_TO_BOSS_SET[bs.acc] = bs;
     for (const wid of (bs.w || [])) ITEM_TO_BOSS_SET[wid] = bs;
+    const lvNums = [bs.hat, bs.acc, ...(bs.w || [])]
+      .map((id) => IT[id] && Number(IT[id].lv))
+      .filter((v) => Number.isFinite(v) && v > 0);
+    const monLv = MON[bs.boss] && Number(MON[bs.boss].lv);
+    if (lvNums.length) {
+      bs._minLv = Math.min(...lvNums);
+      bs._maxLv = Math.max(...lvNums);
+    } else if (Number.isFinite(monLv) && monLv > 0) {
+      bs._minLv = monLv;
+      bs._maxLv = monLv;
+    } else {
+      bs._minLv = null;
+      bs._maxLv = null;
+    }
+    bs._lvLabel = bs._minLv != null
+      ? (bs._minLv === bs._maxLv ? `Lv ${bs._minLv}` : `Lv ${bs._minLv}–${bs._maxLv}`)
+      : '';
   }
   const CRAFT_BY_ITEM = {};
   const CRAFT_WEAPONS_LIST = [];
@@ -2486,9 +2503,19 @@
     { id: 'paladin_mace', icon: '🔨', th: 'Paladin / Dawn Warden · กระบอง (Mace)', en: 'Paladin / Dawn Warden · Mace' }
   ];
 
+  function guideStyleBar(options) {
+    const cur = state.guides.style || 'all';
+    return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      ${options.map(([id, icon, th, en]) => `<button type="button" class="chip-link ${cur === id ? 'is-active' : ''}" data-gstyle="${id}">${icon} ${esc(L(th, en))}</button>`).join('')}
+    </div>`;
+  }
+
   function guideArchmage() {
     const chips = (arr) => `<div class="guide-chips">${arr.join('')}</div>`;
     const row = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
+    const gStyle = state.guides.style || 'all';
+    const showAuto = gStyle === 'all' || gStyle === 'auto';
+    const showCast = gStyle === 'all' || gStyle === 'cast';
     return `
       <section class="panel guide-intro">
         <h2 class="panel__title"><span>📌 ${L('กฎที่ควรรู้ก่อน', 'Key rules first')}</span></h2>
@@ -2502,56 +2529,96 @@
       </section>
 
       <section class="panel">
-        <h2 class="panel__title"><span>🔮 ${L('รูนที่แนะนำ', 'Recommended runes')}</span></h2>
-        <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>${L('ใส่ที่ไหน', 'Where')}</th><th>${L('รูน (ขั้น III)', 'Runes (tier III)')}</th><th>${L('เหตุผล', 'Why')}</th></tr></thead>
-          <tbody>
-            ${row([
-              `<strong>${L('สกิล Auto Cast', 'Auto Cast skill')}</strong><div class="muted">${L('ช่อง Lv 5 และ Lv 10 · รับได้แค่รูน "ทุกสกิล" 6 ตัว', 'Lv 5 + Lv 10 slots · only the 6 “all skills” runes fit')}</div>`,
-              chips([refChip('rune', 'moonrite', null, runeDropNote('moonrite')), refChip('rune', 'blood', null, runeDropNote('blood'))]),
-              L('จันทร์ = ดาเมจ +40% ตอนกลางคืน · เลือด = ดาเมจ +25% แต่จ่ายค่า SP ด้วย HP (1 SP = 1.5 HP) ถ้า HP บางให้ใช้รูนจันทร์ก่อน · ไม่แนะนำรูนเร็ว (Auto Cast ไม่มีคูลดาวน์)', 'Moonrite = +40% at night · Blood = +25% but SP is paid with HP (1 SP = 1.5 HP); if you are squishy start with Moonrite · skip Haste (Auto Cast has no cooldown)')
-            ])}
-            ${row([
-              `<strong>${L('ช่องรูนตีปกติ', 'Basic-attack rune slots')}</strong><div class="muted">Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}</div>`,
-              chips([refChip('rune', 'arc', null, runeDropNote('arc')), refChip('rune', 'spthunder', null, runeDropNote('spthunder')), refChip('rune', 'splord', null, runeDropNote('splord')), ...(RUNES.tempo ? [refChip('rune', 'tempo', null, runeDropNote('tempo'))] : [])]),
-              L('สายฟ้าแตก (Arc): 35% ฟ้ากระโดด +25% ดาเมจกลุ่ม หาง่ายสุด และเรลิก Storm Heart เสริมโดยตรง · สายฟ้าฟาด / เจ้าแห่งอสนี: 10% ฟ้าผ่า +30% ดาเมจฝูง แต่ดรอปยากมาก (0.002%) · ช่อง Lv 90 (ใหม่): ลองใส่รูนตีปกติสาย Elite เช่น Tempo (เร่ง ASPD เมื่อตีต่อเนื่อง)', 'Arc: 35% chain lightning, +25% group damage, easiest to get; relic Storm Heart boosts it · Thunderstrike / Lord of Thunder: 10% proc, +30% on packs, very rare (0.002%) · New Lv 90 slot: consider Elite basic-attack runes such as Tempo')
-            ])}
-            ${row([
-              `<strong>${refChip('skill', 'am_chain')} ${refChip('skill', 'am_lordthunder')}</strong><div class="muted">${L('ช่อง Lv 5 และ Lv 10 ของแต่ละสกิล', 'Lv 5 + Lv 10 slots of each skill')}</div>`,
-              chips([refChip('rune', 'focus', null, runeDropNote('focus')), refChip('rune', 'echo', null, runeDropNote('echo')), refChip('rune', 'wpierce', null, runeDropNote('wpierce')), refChip('rune', 'wide', null, runeDropNote('wide')), refChip('rune', 'heavy', null, runeDropNote('heavy'))]),
-              L('หดแน่น = ดาเมจ +50% · ก้อง = ร่ายซ้ำ 55% · เจาะเวท = เจาะเกราะเวท 35% (ดีกับมอนเกราะเวทหนา) · ขยาย = พื้นที่ +60% (Lord of Thunder) · หนัก = ดาเมจ +40% แต่ดีเลย์ +25% (ทางเลือก)', 'Focus = +50% damage · Echo = recast 55% · Ward Pierce = 35% magic-armor pierce · Wide = +60% area (Lord of Thunder) · Heavy = +40% damage, +25% delay (alternative)')
-            ])}
-          </tbody>
-        </table></div>
+        <h2 class="panel__title"><span>🔮 ${L('รูนที่แนะนำ — แยกตามสาย (Runes by Playstyle)', 'Recommended Runes by Playstyle')}</span></h2>
+        ${guideStyleBar([
+          ['all', '🌟', 'แสดงทุกสาย', 'All Playstyles'],
+          ['auto', '⚡', 'สายตี (Auto-Spell)', 'Auto-Spell Basic'],
+          ['cast', '🔮', 'สายร่ายสกิล (Spell Burst)', 'Skill Caster']
+        ])}
+
+        ${showAuto ? `
+          <h3 style="margin:10px 0 6px;font-size:14px;color:var(--gold)">⚡ ${L('สายตี Auto-Spell (ตีปกติวนธาตุ + ปฏิกิริยา)', 'Auto-Spell Playstyle (Basic Attack + Reactions)')}</h3>
+          <div class="table-wrap" style="margin-bottom:14px"><table class="data-table">
+            <thead><tr><th>${L('ใส่ที่ไหน', 'Where')}</th><th>${L('รูน (ขั้น III)', 'Runes (Tier III)')}</th><th>${L('เหตุผล', 'Why')}</th></tr></thead>
+            <tbody>
+              ${row([
+                `<strong>${L('ช่องรูนตีปกติ', 'Basic-attack rune slots')}</strong><div class="muted">Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}</div>`,
+                chips([
+                  ...(RUNES.tempo ? [refChip('rune', 'tempo', null, runeDropNote('tempo'))] : []),
+                  refChip('rune', 'arc', null, runeDropNote('arc')),
+                  refChip('rune', 'spthunder', null, runeDropNote('spthunder')),
+                  refChip('rune', 'splord', null, runeDropNote('splord'))
+                ]),
+                L('เร่งจังหวะ (Tempo) เพิ่ม ASPD 5 ขั้นทำให้ Auto Cast ออกถี่ขึ้นมาก · สายฟ้าแตก (Arc): 35% ฟ้ากระโดด หาง่ายสุดและเข้ากับ Storm Heart · เจ้าแห่งอสนี/สายฟ้าฟาด 10% (ทางเลือกปลายเกม)', 'Tempo stacks +ASPD so Auto Cast fires more often · Arc (35% chain lightning) is easiest to farm and pairs with Storm Heart · Thunderstrike / Lord of Thunder (rare proc).')
+              ])}
+              ${row([
+                `<strong>${refChip('skill', 'mg_autospell')}</strong><div class="muted">${L('ช่อง Lv 5 และ Lv 10 · ใส่ได้เฉพาะรูน "ทุกสกิล"', 'Lv 5 + Lv 10 slots · all-skill runes only')}</div>`,
+                chips([refChip('rune', 'moonrite', null, runeDropNote('moonrite')), refChip('rune', 'blood', null, runeDropNote('blood'))]),
+                L('จันทร์ = +40% ตอนกลางคืน · เลือด = +25% จ่ายด้วย HP (1 SP = 1.5 HP) ถ้าเลือดน้อยให้ใช้รูนจันทร์ก่อน · ไม่ต้องใส่รูนเร็ว (Auto Cast ไม่มี CD)', 'Moonrite = +40% at night · Blood = +25% using HP instead of SP · skip Haste (no cooldown).')
+              ])}
+              ${row([
+                `<strong>${refChip('skill', 'am_orbwater')} ${refChip('skill', 'am_orbwind')} ${refChip('skill', 'am_orbfire')}</strong><div class="muted">${L('สกิลบัฟลูกแก้ว 3 ธาตุ', 'Elemental Orb buffs')}</div>`,
+                chips([refChip('rune', 'shell', null, runeDropNote('shell')), refChip('rune', 'haste', null, runeDropNote('haste')), refChip('rune', 'share', null, runeDropNote('share'))]),
+                L('เปลือก = กดเปิดลูกแก้วได้โล่ 16% Max HP ช่วยกันตายได้ดีมากสำหรับเมจตัวบาง · เร็ว = ลดคูลดาวน์บัฟ · แบ่งปัน = แชร์บัฟให้เพื่อน 80%', 'Shell grants a 16% Max HP shield when toggling orbs (huge survivability for squishy mages) · Swift reduces CD · Share passes 80% to allies.')
+              ])}
+            </tbody>
+          </table></div>` : ''}
+
+        ${showCast ? `
+          <h3 style="margin:10px 0 6px;font-size:14px;color:var(--accent)">🔮 ${L('สายร่ายสกิล / Burst เวท (กดสกิล AoE & ธาตุ)', 'Spell Caster Playstyle (Active AoE & Burst)')}</h3>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>${L('ใส่ที่ไหน', 'Where')}</th><th>${L('รูน (ขั้น III)', 'Runes (Tier III)')}</th><th>${L('เหตุผล', 'Why')}</th></tr></thead>
+            <tbody>
+              ${row([
+                `<strong>${refChip('skill', 'am_chain')} ${refChip('skill', 'am_lordthunder')} ${refChip('skill', 'meteor')}</strong><div class="muted">${L('สกิลพื้นที่สายฟ้า / มหาเวท', 'AoE lightning & grand spells')}</div>`,
+                chips([refChip('rune', 'focus', null, runeDropNote('focus')), refChip('rune', 'echo', null, runeDropNote('echo')), refChip('rune', 'wpierce', null, runeDropNote('wpierce')), refChip('rune', 'wide', null, runeDropNote('wide')), refChip('rune', 'heavy', null, runeDropNote('heavy'))]),
+                L('หดแน่น = +50% ดาเมจเดี่ยว/บอส · ก้อง = ร่ายซ้ำ 55% · เจาะเวท = เจาะ MDEF 35% (มอนเกราะเวทหนา) · ขยาย = พื้นที่ +60% · หนัก = +40% ดาเมจ', 'Focus = +50% burst · Echo = 55% recast · Ward Pierce = 35% MDEF pierce · Wide = +60% area · Heavy = +40% dmg.')
+              ])}
+              ${row([
+                `<strong>${refChip('skill', 'fireball')} ${refChip('skill', 'am_trinity')}</strong><div class="muted">${L('สกิลลูกไฟ / มหาเวทสามธาตุ (Proj)', 'Projectile / Multi-hit spells')}</div>`,
+                chips([refChip('rune', 'split', null, runeDropNote('split')), refChip('rune', 'bounce', null, runeDropNote('bounce')), refChip('rune', 'pierce', null, runeDropNote('pierce')), refChip('rune', 'echo', null, runeDropNote('echo'))]),
+                L('สกิลสายยิงใส่รูน Projectile ได้: แยก (+2 นัด) / สะท้อน (ชิ่ง 3 ตัว) · ส่วน Trinity Force ใส่ทะลุ (100% power) ได้ด้วย ช่วยโปรยสถานะธาตุทำปฏิกิริยาหลายตัวพร้อมกัน', 'Projectile spells accept Split (+2 shots) and Bounce (3 hops); Trinity Force also accepts Pierce (full damage) to spread reactions across packs.')
+              ])}
+              ${row([
+                `<strong>${L('ช่องรูนตีปกติ (เสริมสายร่าย)', 'Basic-attack slots (for casters)')}</strong><div class="muted">Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}</div>`,
+                chips([...(RUNES.charge ? [refChip('rune', 'charge', null, runeDropNote('charge'))] : []), ...(RUNES.skillrhythm ? [refChip('rune', 'skillrhythm', null, runeDropNote('skillrhythm'))] : [])]),
+                L('สะสมพลัง (Charge): ตีปกติเก็บชาร์จให้สกิลถัดไปแรงขึ้นสูงสุด +54% · จังหวะสกิล (Skill Rhythm): ตีลดคูลดาวน์สกิล 0.2 วิ/ฮิต', 'Charge boosts your next cast up to +54% · Skill Rhythm shaves 0.2s off skill cooldowns per basic hit.')
+              ])}
+            </tbody>
+          </table></div>` : ''}
+
         <div class="muted" style="margin-top:8px">⚠️ ${L('รูนไฟของ Fire Mage (lavapool, firefan ฯลฯ) ใช้ได้เฉพาะ Fire Mage ไม่ต้องหา', 'Fire Mage runes (lavapool, firefan…) only work for Fire Mage, skip them')}</div>
       </section>
 
       <section class="panel">
-        <h2 class="panel__title"><span>🃏 ${L('การ์ด (Lore Book) — สกิลโจมตี', 'Cards (Lore Book) — attack arts')}</span></h2>
+        <h2 class="panel__title"><span>🃏 ${L('การ์ด (Lore Book) — สกิลกดใช้ (เน้นมอนปกติที่ฟาร์มได้)', 'Cards (Lore Book) — Cast Arts (Farmable Normal Picks First)')}</span></h2>
+        <div class="panel" style="margin:0 0 12px;padding:10px 12px;background:rgba(245,185,66,0.08);border-color:rgba(245,185,66,0.35)">
+          <div style="font-size:12.5px;color:var(--text-1)">⚠️ <strong>${L('หมายเหตุความเป็นจริงเรื่องอัตราดรอป:', 'Drop-rate reality check:')}</strong> ${L('การ์ดทุกใบดรอป 0.01% (1 ใน 10,000) การ์ดมอนปกติพอฟาร์มเป็นฝูงได้จริง ส่วน <strong>การ์ดบอส</strong> บอสเกิดน้อยมาก แทบไม่สามารถฟาร์มดรอปได้จริง — แนะนำให้ทำชุดมอนปกติเป็นหลักก่อนครับ', 'Every card drops at 0.01% (1 in 10,000). Normal mobs spawn in packs and can actually be farmed; Boss Cards practically never drop in normal play, so treat normal cards as your core setup.')}</div>
+        </div>
         <p style="margin-top:0">${L('มี 2 ช่องกดใช้ ถ้าใส่การ์ด 2 ธาตุที่ทำปฏิกิริยากัน (น้ำ+ลม · ลม+ไฟ · น้ำ+ไฟ) ปฏิกิริยา แรงขึ้น 30% (นับเฉพาะช่องกดใช้ ช่อง passive ไม่นับ) · อัปการ์ดถึง Lv 10 ได้พลัง ×1.5', 'Two cast slots; two arts whose elements react (water+wind · wind+fire · water+fire) make reactions 30% stronger (cast slots only, passive slots do not count) · Lv 10 art = ×1.5 power')}</p>
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>${L('แนว', 'Tier')}</th><th>${L('การ์ด', 'Cards')}</th><th>${L('ทำอะไร', 'What it does')}</th></tr></thead>
+          <thead><tr><th>${L('ระดับความคุ้ม / โอกาสหาได้จริง', 'Practicality Tier')}</th><th>${L('การ์ด', 'Cards')}</th><th>${L('ทำอะไร', 'What it does')}</th></tr></thead>
           <tbody>
-            ${row([`<strong>${L('สายแรง (การ์ดบอส ~5,000c)', 'Strong (boss cards ~5,000c)')}</strong>`,
-              chips([refChip('card', 'sb_vosse', null, L('ลม', 'wind')), refChip('card', 'lava_dragon', null, L('ไฟ', 'fire')), refChip('card', 'sb_ivy', null, L('ไฟ', 'fire'))]),
-              L('Voss: ใบมีดลมหมุน 120% ทุก 0.5 วิ นาน 6 วิ (~1,440%) คูลดาวน์ 30 วิ · มังกรลาวา: ลมหายใจไฟ 900% รวม คูลดาวน์ 40 วิ · Ivy: ระเบิดไฟ 300% มอนที่ติดไฟโดนสองเท่า คูลดาวน์ 20 วิ', 'Voss: wind blades 120% every 0.5 s for 6 s (~1,440%), cd 30 s · Lava Dragon: fire breath 900% total, cd 40 s · Ivy: 300% blast, burning foes take double, cd 20 s')])}
-            ${row([`<strong>${L('สายประหยัด', 'Budget')}</strong>`,
-              chips([refChip('card', 'bell_puppet', null, L('ลม', 'wind')), refChip('card', 'ammonite', null, L('น้ำ', 'water')), refChip('card', 'sluice_spirit', null, L('น้ำ', 'water'))]),
-              L('หุ่นระฆัง: ดึง 3 ตัวเข้ามา 258% คูลดาวน์ 14 วิ · แอมโมไนต์: คลื่นน้ำ 256% คูลดาวน์ 12 วิ · ภูตน้ำล้นประตู: มอนรับดาเมจเพิ่ม 25% นาน 6 วิ', 'Bell Puppet: pulls 3 foes in, 258%, cd 14 s · Ammonite: water wave 256%, cd 12 s · Overflow Gate Sprite: foes take +25% damage for 6 s')])}
+            ${row([`<strong>${L('✅ สายฟาร์มจริง (มอนปกติ — แนะนำหลัก)', '✅ Realistic / Farmable (Normal Mobs)')}</strong>`,
+              chips([refChip('card', 'bell_puppet', null, L('ลม · Lv 99', 'wind · Lv 99')), refChip('card', 'ammonite', null, L('น้ำ · Lv 98', 'water · Lv 98')), refChip('card', 'sluice_spirit', null, L('น้ำ · Lv 86', 'water · Lv 86')), refChip('card', 'mirage_wisp', null, L('ไฟ · Lv 80', 'fire · Lv 80'))]),
+              L('หุ่นระฆัง: ดึง 3 ตัว 258% (ลม) · แอมโมไนต์: คลื่นน้ำ 256% · ภูตน้ำล้นประตู: มอนรับดาเมจเพิ่ม 25% นาน 6 วิ (น้ำ) · ภูตภาพลวงตา: วิ่งทิ้งทางไฟ (ไฟ) — จับคู่ทำปฏิกิริยา +30% ได้จริงโดยไม่ต้องพึ่งการ์ดบอส!', 'Bell Puppet (wind pull 258%), Ammonite (water wave 256%), Sluice Spirit (water +25% vuln), Mirage Wisp (fire trail) — complete +30% reaction pairs from farmable normal mobs.')])}
+            ${row([`<strong>${L('👑 การ์ดบอส (ทางเลือกเผื่อโชคดี / ตลาด ~5,000c)', '👑 Boss Cards (Luxury / Drop 0.01% Boss)')}</strong><div class="muted">${L('แทบไม่ดรอปในการเล่นจริง', 'Unrealistic to self-farm')}</div>`,
+              chips([refChip('card', 'sb_vosse', null, L('ลม (Boss)', 'wind (Boss)')), refChip('card', 'lava_dragon', null, L('ไฟ (Boss)', 'fire (Boss)')), refChip('card', 'sb_ivy', null, L('ไฟ (Boss)', 'fire (Boss)'))]),
+              L('Voss: ใบมีดลมหมุน 120% ทุก 0.5 วิ 6 วิ (~1,440%) · มังกรลาวา: ลมหายใจไฟ 900% · Ivy: ระเบิดไฟ 300% (ติดไฟโดน ×2) — แรงมากแต่ดรอป 0.01% จากบอส อย่าคาดหวังฟาร์มเอง', 'Voss (~1,440% wind orbit), Lava Dragon (900% breath), Ivy (300% blast) — top numbers, but 0.01% boss-only drops.')])}
           </tbody>
         </table></div>
       </section>
 
       <section class="panel">
-        <h2 class="panel__title"><span>🎴 ${L('การ์ด — Passive (P1, P2 เปิดที่อาชีพที่ 2 · P3 ที่อาชีพที่ 3)', 'Cards — Passive (P1, P2 open at job 2 · P3 at job 3)')}</span></h2>
-        <p style="margin-top:0">${L('เลือกการ์ดที่ทั้งสองส่วนทำงานตลอด ไม่ต้องรอพุ่งหรือโดนตี เหมาะกับสายร่ายอยู่กับที่ (การ์ดหนึ่งใบอยู่ได้ช่องเดียว ใช้ทั้งช่องกดและ passive ไม่ได้)', 'Pick arts whose two parts are always on, ideal for a stationary caster (one art sits in one slot at a time)')}</p>
+        <h2 class="panel__title"><span>🎴 ${L('การ์ด — Passive (มอนปกติที่ฟาร์มได้ · P1, P2 คลาส 2 · P3 คลาส 3)', 'Cards — Passive (Farmable Normal Cards · P1/P2 T2 · P3 T3)')}</span></h2>
+        <p style="margin-top:0">${L('เลือกการ์ดมอนปกติที่ทั้งสองส่วนทำงานตลอด ไม่ต้องรอพุ่งหรือโดนตี เหมาะกับทั้งสาย Auto-Spell และสายร่าย (การ์ดหนึ่งใบอยู่ได้ช่องเดียว ใช้ทั้งช่องกดและ passive ไม่ได้)', 'Pick normal-mob arts whose passives stay active; works for both Auto-Spell and Spell Casters (one card per slot).')}</p>
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>${L('ลำดับ', 'Rank')}</th><th>${L('การ์ด', 'Card')}</th><th>Passive</th></tr></thead>
+          <thead><tr><th>${L('ลำดับ', 'Rank')}</th><th>${L('การ์ด (มอนปกติ)', 'Card (Normal Mob)')}</th><th>Passive</th></tr></thead>
           <tbody>
             ${row(['1', chips([refChip('card', 'ash_weaver', null, L('ไฟ Lv 45', 'fire Lv 45'))]), L('ดาเมจไฟ +8% / โอกาสติดไฟ +8%', 'Fire damage +8% / burn chance +8%')])}
             ${row(['2', chips([refChip('card', 'moon_hare', null, L('ลม Lv 22', 'wind Lv 22'))]), L('ดาเมจลม +6% / โอกาสช็อต +6%', 'Wind damage +6% / shock chance +6%')])}
             ${row(['3', chips([refChip('card', 'leap_trout', null, L('น้ำ Lv 25', 'water Lv 25'))]), L('ดาเมจน้ำ +6% / ดาเมจคริ +7%', 'Water damage +6% / crit damage +7%')])}
-            ${row([L('ปลายเกม', 'Late game'), chips([refChip('card', 'pterosaur', null, L('ลม Lv 95', 'wind Lv 95')), refChip('card', 'kraken_arm', null, L('น้ำ Lv 92', 'water Lv 92')), refChip('card', 'hollow_bellringer', null, L('มืด Lv 99', 'shadow Lv 99'))]), L('ปฏิกิริยา +11% (อีกส่วนเป็น proc)', 'Reactions +11% (the other part is a proc)')])}
+            ${row([L('ปลายเกม (มอนปกติ)', 'Late game (Normal)'), chips([refChip('card', 'pterosaur', null, L('ลม Lv 95', 'wind Lv 95')), refChip('card', 'kraken_arm', null, L('น้ำ Lv 92', 'water Lv 92')), refChip('card', 'hollow_bellringer', null, L('มืด Lv 99', 'shadow Lv 99'))]), L('ปฏิกิริยา +11% (อีกส่วนเป็น proc)', 'Reactions +11% (the other part is a proc)')])}
           </tbody>
         </table></div>
       </section>
@@ -2569,117 +2636,218 @@
   function guidePaladinMace() {
     const chips = (arr) => `<div class="guide-chips">${arr.join('')}</div>`;
     const row = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
+    const gStyle = state.guides.style || 'auto';
+    const showAuto = gStyle === 'all' || gStyle === 'auto';
+    const showCast = gStyle === 'all' || gStyle === 'cast';
+    const showTank = gStyle === 'all' || gStyle === 'tank';
     return `
       <section class="panel guide-intro">
-        <h2 class="panel__title"><span>📌 ${L('โครงสร้างบิลด์ Paladin · กระบอง (Mace) → Dawn Warden', 'Core Concept: Paladin · Mace → Dawn Warden')}</span></h2>
+        <h2 class="panel__title"><span>⚔️ ${L('โครงสร้างหลัก: พาราดินสายตีธรรมดา (Normal Attack Paladin · กระบอง → Dawn Warden)', 'Core Build: Auto-Attack Paladin · Mace → Dawn Warden')}</span></h2>
         <ul class="guide-list">
-          <li><strong>${L('สายผสม ตีปกติ + เบิร์สสกิลธาตุแสง + แทงก์ถึกที่สุด:', 'Hybrid Auto-Attack + Holy Skill Burst + Top Frontline Tank:')}</strong> ${refChip('skill', 'pal_holyblade')} ${L('ตีประชิดแรง +40% ธาตุแสง & ทุกครั้งที่ 5 ฟันกางเขน 160%', 'Melee hits +40% Holy & every 5th hit unleashes a 160% Light Cross')} · ${refChip('skill', 'pal_faithblade')} ${L('ตีปกติฮีลเพื่อนในทีม + ตีครบ 10 ครั้งฟันกางเขนอีกก้อน', 'Basic attacks heal lowest ally + 10th hit AoE cross')}</li>
-          <li><strong>${L('ตัวคูณหลักประจำตัว:', 'Core Self-Buff & Loop:')}</strong> ${refChip('skill', 'pal_zeal')} ${L('ASPD +20% + อาวุธเป็นธาตุแสง + ตีคริฟื้น HP + ออร่าแสงเผา 10% Max HP/วิ', '+20% ASPD, Holy weapon element, crit heal & 10% Max HP/s aura')} · ${L('เข้าคู่สกิลกดเบิร์ส', 'paired with burst skills')} ${refChip('skill', 'pal_cross')} ${refChip('skill', 'pal_strike')} ${refChip('skill', 'pal_heaven')} ${refChip('skill', 'pal_shieldchain')}</li>
-          <li><strong>${L('เปลี่ยนคลาส 1 → 2 → 3:', 'Job Progression:')}</strong> ${L('ตอนเป็น Knight (คลาส 1) ยังถือกระบองไม่ได้ ให้ใช้ดาบ/หอก/ขวานเก็บเวลก่อน · พอเปลี่ยนเป็น Paladin (คลาส 2) จะปลดล็อกกระบอง และต่อคลาส 3', 'Knight (Tier 1) uses swords/spears/axes first; Mace unlocks at Paladin (Tier 2) and carries into')} ${refChip('skill', 'dw_dawn')} ${refChip('skill', 'dw_awaken')} (${L('Dawn Warden: ปลุกพลัง 4 สกิลหลัก + ร่างอาทิตย์อุทัย', 'Dawn Warden: awakens 4 main skills + Rising Sun Form')})</li>
-          <li><strong>${L('กฎรูน & ช่องสวมใส่:', 'Rune & Slot Rules:')}</strong> ${L(`เพดานโบนัส +50% ต่อฮิต · ช่องรูนตีปกติเปิดที่ Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}`, `+50% bonus cap per hit · Basic-attack slots unlock at Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}`)}</li>
+          <li><strong>${L('คอมโบตีธรรมดา + กางเขนอัตโนมัติ (5 / 10 ฮิต):', 'Auto-Attack Loop (5th / 10th Hit Procs):')}</strong> ${refChip('skill', 'pal_holyblade')} ${L('ตีประชิดแรงขึ้น +40% ธาตุแสง & ทุกครั้งที่ 5 ฟันกางเขน 160%', 'Melee hits +40% Holy & every 5th hit triggers a 160% Light Cross')} · ${refChip('skill', 'pal_faithblade')} ${L('ตีปกติฮีลเพื่อนในทีม + ทุกครั้งที่ 10 ฟันกางเขน 150% และ <strong>ทำให้บ้าคลั่งไม่ลด HP</strong>', 'Basic attacks heal lowest ally + 10th hit 150% Cross + <strong>removes Berserk HP drain</strong>')}</li>
+          <li><strong>${L('บัฟเร่งตี & ดาเมจทะลุเกราะ:', 'Speed Buffs & Basic-Attack Steroids:')}</strong> ${refChip('skill', 'pal_zeal')} (${L('ASPD +20% · อาวุธธาตุแสง · ตีคริฟื้น HP 1% · ออร่าเผา 10% Max HP/วิ', '+20% ASPD · Holy element · crit heal 1% · 10% Max HP/s burn aura')}) + ${refChip('skill', 'kn_berserk')} (${L('ASPD +20% · ATK +20% · ดูดเลือด 1% · ตีครั้งที่ 3 ปล่อยคลื่นดาบ', '+20% ASPD · +20% ATK · 1% leech · wave every 3rd hit')}) + ${refChip('skill', 'kn_aurablade')} (${L('ตีปกติบวกดาเมจไม่สน DEF', 'Flat DEF-ignoring basic dmg')}) + ${refChip('skill', 'kn_cleave')} (${L('ตีรอบตัว 20% + คลื่นดาบทุกฮิตที่ 5', '20% cleave + wave every 5th hit')})</li>
+          <li><strong>${L('ข้อควรรู้เรื่องสกิล & คลาส:', 'Important Notes:')}</strong> ${L('คลาส 1 (Knight) ยังถือกระบองไม่ได้ ให้ถือดาบเก็บเวลก่อน · สกิล', 'Knight (T1) uses swords first;')} ${refChip('skill', 'kn_quicken')} ${L('ใช้กับกระบองไม่ได้ (ได้เฉพาะดาบ/ขวานยักษ์) จึงเร่ง ASPD หลักจาก ศรัทธาร้อนแรง + บ้าคลั่ง + รูน Tempo + เซ็ตเกราะเบาแทน · คลาส 3 ได้', 'does not work with Maces, so get ASPD from Zeal + Berserk + Tempo + Light Sets. T3 adds')} ${refChip('skill', 'dw_dawn')} ${refChip('skill', 'dw_awaken')}</li>
+          <li><strong>${L('เพดานรูน & ช่องตีปกติ:', 'Rune Rules:')}</strong> ${L(`เพดานโบนัส +50% ต่อฮิต · ช่องรูนตีปกติเปิดที่ Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}`, `+50% bonus cap per hit · Basic-attack rune slots unlock at Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}`)}</li>
         </ul>
       </section>
 
       <section class="panel">
-        <h2 class="panel__title"><span>🔨 ${L('อาวุธกระบอง (Mace) & เซ็ตเกราะแนะนำตามช่วงเลเวล', 'Recommended Maces & Heavy Armor Sets')}</span></h2>
+        <h2 class="panel__title"><span>🔨 ${L('กระบอง โล่ และเซ็ตเกราะแนะนำ (เน้นสายตีธรรมดา)', 'Maces, Shields & Sets (Auto-Attack Focus)')}</span></h2>
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>${L('ช่วงเลเวล', 'Stage')}</th><th>${L('กระบองที่แนะนำ', 'Recommended Mace')}</th><th>${L('ชุดเกราะ / เซ็ตบอส', 'Armor Set / Boss Set')}</th><th>${L('จุดเด่น & แหล่งหา', 'Why & Where to Get')}</th></tr></thead>
+          <thead><tr><th>${L('ช่วงเลเวล', 'Stage')}</th><th>${L('กระบอง & โล่ (เน้นตีปกติ / Proc)', 'Mace & Shield (On-Hit / Basic)')}</th><th>${L('ชุดเกราะ / เซ็ตบอส (เลือกแนว ASPD หรือ ถึก)', 'Armor Set (ASPD/Crit vs Tank)')}</th><th>${L('จุดเด่นสำหรับสายตีธรรมดา', 'Why for Normal Attacks')}</th></tr></thead>
           <tbody>
             ${row([
-              `<strong>${L('ต้นเกม Lv 18–38', 'Early Lv 18–38')}</strong>`,
-              chips([refChip('item', 'mc_scarecrow', null, 'Lv 18'), refChip('item', 'mc_batscepter', null, 'Lv 23 Boss'), refChip('item', 'mc_hedgehog', null, 'Lv 36'), refChip('item', 'mc_mushcap', null, 'Lv 38 Boss')]),
-              chips([refChip('set', 'hv_iron', null, 'G2 Lv 26'), refChip('bossset', 'bat_king'), refChip('bossset', 'mushking')]),
-              L('ช่วงคลาส 2 ต้น: คทาราชาค้างคาวดูดเลือด 4% กลางคืน + หมวกเห็ดราชาเสริมโล่พิฆาต +25% · ถ้ายังไม่มีของดรอปให้คราฟต์กระบอง G1–G2 ในหมวด อาวุธคราฟต์ ได้เลย', 'Bat Scepter drains 4% HP at night; Mushroom King boosts Smiting Shield +25%. Or forge G1–G2 maces in Craft Weapons.')
+              `<strong>${L('ต้นเกม Lv 18–49', 'Early Lv 18–49')}</strong>`,
+              chips([refChip('item', 'mc_batscepter', null, 'Lv 23 Boss'), refChip('item', 'mc_mushcap', null, 'Lv 38 Boss'), refChip('item', 'mc_ashwisp', null, 'Lv 47'), refChip('item', 'mc_antqueen', null, 'Lv 49 Boss'), refChip('item', 'sh_glowwing', null, 'Shield Lv 30')]),
+              chips([refChip('set', 'lt_shadow', null, 'ASPD Lv 38'), refChip('set', 'hv_iron', null, 'Tank Lv 26'), refChip('bossset', 'bat_king'), refChip('bossset', 'ant_queen')]),
+              L('คทาราชาค้างคาวดูดเลือด 4% กลางคืน · หัวนางพญามด (ตี 15% มอนเกราะแตก ลด DEF + เรียกมดช่วยตี) หรือ ภูตเถ้าถ่าน (เลือดน้อยตีแรง +28%) · เน้นตีไวเลือก ชุดนักย่องเงา (ASPD +8% คริ +4%) หรือ เกราะเหล็ก เพื่อยืนชน', 'Bat Scepter drains 4% HP at night; Ant Queen cracks DEF (15%); Ash Wisp gains up to +28% at low HP. Pick Shadow Set (ASPD/Crit) or Iron Set (tank).')
             ])}
             ${row([
-              `<strong>${L('กลางเกม Lv 55–74', 'Mid Lv 55–74')}</strong>`,
-              chips([refChip('item', 'mc_nightflower', null, 'Lv 65 Holy'), refChip('item', 'mc_cocoon', null, 'Lv 67'), refChip('item', 'mc_cryptskull', null, 'Lv 74 Boss')]),
-              chips([refChip('set', 'hv_turtle', null, 'G3 Lv 66'), refChip('bossset', 'crypt_lord')]),
-              L('กระบองดอกราตรีเป็นธาตุศักดิ์สิทธิ์ + แสงฟื้นฟู 160% รอบตัว · กะโหลกราชาสุสาน +25% ดาบสวรรค์พิพากษา · เซ็ตเต่าโบราณช่วยกันตายเวลาเลือดต่ำกว่า 40%', 'Night Bloom Mace deals Holy damage & heals + scorches nearby; Tomb King Skull boosts Heaven Blade +25%; Ancient Turtle helps survive spikes.')
+              `<strong>${L('กลางเกม Lv 55–75', 'Mid Lv 55–75')}</strong>`,
+              chips([refChip('item', 'mc_nightflower', null, 'Lv 65 Holy'), refChip('item', 'mc_hurricane', null, 'Lv 69 Wind'), refChip('item', 'mc_cryptskull', null, 'Lv 74 Boss'), refChip('item', 'sh_geode', null, 'Shield Lv 65'), refChip('item', 'sh_hollowcrest', null, 'Shield Lv 75')]),
+              chips([refChip('set', 'lt_panther', null, 'Crit Lv 56'), refChip('set', 'lt_mantis', null, 'Crit Lv 70'), refChip('set', 'hv_turtle', null, 'Tank Lv 66')]),
+              L('กระบองดอกราตรีเป็นธาตุแสง + ตีติดแสงฟื้นฟู+เผารอบตัว 160% (เข้ากับสายตีที่สุดในช่วง G3) หรือ กระบองพายุหมุน (11% ใบมีดลม 160%) · สายตีแนะนำเกราะเบา เสือดำ / ตั๊กแตนตำข้าว (ASPD +12% คริ +6% คริแรง +40%~50%) หรือสลับ เต่าโบราณ ตอนลงบอส', 'Night Bloom Mace (Holy + 8% heal & burn proc) is best for G3 basic attacks. Pair with Panther/Mantis Light sets (+12% ASPD, +40–50% crit dmg) or Turtle for tough bosses.')
             ])}
             ${row([
-              `<strong>${L('ท้ายเกม Lv 84–99', 'Endgame Lv 84–99')}</strong>`,
-              chips([refChip('item', 'mace_rook', null, 'Lv 84'), refChip('item', 'mc_saintlamp', null, 'Lv 95 Boss'), refChip('item', 'mc_morningstar', null, 'Lv 99 Legend')]),
-              chips([refChip('set', 'hv_wyrm', null, 'G4 Lv 80'), refChip('set', 'hv_guardian', null, 'G4 Lv 95'), refChip('set', 'hv_wyrmmother', null, 'G4 Lv 97')]),
-              L('Endgame สูงสุด: Spirit Lamp (Lv 95 แสงฟื้นฟู+เผา 300% + โล่พิฆาต +25%) และ Morning Star (Lv 99 ธาตุแสง ตีครบ 5 ครั้งปล่อยคลื่นแสง 250% + Cross +30%) คู่เกราะลดดาเมจ 16% / กันตาย 1 ครั้ง', 'Spirit Lamp (+25% Smiting Shield & 300% Holy nova) & Morning Star Legend Club (+30% Cross, every 5th hit 250% Crescent Wave) paired with Wyrm/Guardian/Wyrmmother.')
+              `<strong>${L('ท้ายเกม Lv 80–99', 'Endgame Lv 80–99')}</strong>`,
+              chips([refChip('item', 'mace_rook', null, 'Lv 84'), refChip('item', 'mc_dragonclaw', null, 'Lv 95 Boss'), refChip('item', 'mc_saintlamp', null, 'Lv 95 Boss'), refChip('item', 'mc_morningstar', null, 'Lv 99 Legend'), refChip('item', 'sh_midnight', null, 'Shield Lv 95')]),
+              chips([refChip('set', 'lt_storm', null, 'ASPD Lv 80'), refChip('set', 'lt_ghostcat', null, 'Lv 90'), refChip('set', 'hv_wyrm', null, 'Tank Lv 80'), refChip('set', 'hv_wyrmmother', null, 'Lv 97')]),
+              L('Endgame สายตี: ดาวรุ่งอรุณ Morning Star (Lv 99 ธาตุแสง ATK 203 · ทุกการตีครั้งที่ 5 ปล่อย Crescent Wave 250% ตรงจังหวะกางเขนฮิตที่ 5!) หรือ โคมวิญญาณ/กรงเล็บมังกร · เซ็ตสายตีแนะนำ พายุสายฟ้า (ASPD +16% · คริ +8% · ตีครั้งที่ 5 ฟ้าผ่า 150%) หรือใช้ เกราะมังกรไพร/มารดาไพร ถ้าเน้นไม่ตาย', 'Endgame BIS: Morning Star (Lv 99 Holy ATK 203, every 5th hit 250% Crescent Wave matching Holy Blade!). Pair with Storm Set (+16% ASPD, 5th-hit 150% thunder) or Wyrmmother for death save.')
             ])}
           </tbody>
         </table></div>
       </section>
 
       <section class="panel">
-        <h2 class="panel__title"><span>🔮 ${L('รูนที่แนะนำ (Runes)', 'Recommended Runes')}</span></h2>
+        <h2 class="panel__title"><span>🔮 ${L('รูนที่แนะนำ — โฟกัสสายตีธรรมดา (สลับดูสายอื่นได้)', 'Recommended Runes — Auto-Attack Focus (Switchable)')}</span></h2>
+        ${guideStyleBar([
+          ['auto', '⚔️', 'สายตีธรรมดา (แนะนำหลัก)', 'Auto-Attack (Primary)'],
+          ['all', '🌟', 'เทียบทุกสาย', 'All Playstyles'],
+          ['cast', '💥', 'สายร่ายสกิล / Burst แสง', 'Skill Caster / Burst'],
+          ['tank', '🛡️', 'สายแทงก์ / ซัพพอร์ต', 'Tank & Party']
+        ])}
+
+        ${showAuto ? `
+          <h3 style="margin:10px 0 6px;font-size:14px;color:var(--gold)">⚔️ ${L('สายตีธรรมดา / ASPD (ฟันรัวเปิดกางเขน 5/10 ฮิต + บ้าคลั่งไม่ลด HP)', 'Auto-Attack / Zeal Playstyle (Fast Melee + 5th/10th Cross + Free Berserk)')}</h3>
+          <div class="table-wrap" style="margin-bottom:14px"><table class="data-table">
+            <thead><tr><th>${L('ใส่ที่ไหน', 'Where')}</th><th>${L('รูน (ขั้น III)', 'Runes (Tier III)')}</th><th>${L('เหตุผล', 'Why')}</th></tr></thead>
+            <tbody>
+              ${row([
+                `<strong>${L('ช่องรูนตีปกติ (หัวใจของสาย)', 'Basic Attack Slots (Core)')}</strong><div class="muted">Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')} · ${L('ใส่ได้ 3 เม็ด', '3 slots total')}</div>`,
+                chips([
+                  ...(RUNES.tempo ? [refChip('rune', 'tempo', null, runeDropNote('tempo'))] : []),
+                  ...(RUNES.rend ? [refChip('rune', 'rend', null, runeDropNote('rend'))] : []),
+                  ...(RUNES.leech ? [refChip('rune', 'leech', null, runeDropNote('leech'))] : []),
+                  refChip('rune', 'arc', null, runeDropNote('arc')),
+                  refChip('rune', 'spmagnus', null, runeDropNote('spmagnus')),
+                  refChip('rune', 'spwhirl', null, runeDropNote('spwhirl'))
+                ]),
+                L('เซ็ตหลัก 3 ช่อง: 1) เร่งจังหวะ (Tempo +ASPD สูงสุด 40% เพื่อตีครบ 5/10 ฮิตไวสุด) + 2) บาดลึก (Rend ซ้อนดาเมจตีปกติ +32.5% ใน 5 ฮิต) + 3) ดูดชีพ (Leech ฮีล 2.6% Max HP/วิ) หรือสลับช่องใดช่องหนึ่งเป็น สายฟ้าแตก (Arc — แนะนำถ้าใส่เรลิก Storm Heart) / วงเวทแสง (Magnus) / ดาบพายุหมุน เพื่อเคลียร์ฝูง', 'Best 3-slot combo: Tempo (+40% ASPD stacks) + Rend (+32.5% stacking basic dmg) + Leech (2.6%/s sustain), or swap one slot for Arc (especially with Storm Heart), Magnus, or Blade Whirlwind for AoE.')
+              ])}
+              ${row([
+                `<strong>${refChip('skill', 'pal_holyblade')} ${refChip('skill', 'pal_faithblade')} ${refChip('skill', 'kn_cleave')}</strong><div class="muted">${L('พาสซีฟตีปกติ (ช่อง Lv 5 / Lv 10)', 'Auto-attack passives')}</div>`,
+                chips([refChip('rune', 'moonrite', null, runeDropNote('moonrite'))]),
+                L('พาสซีฟใส่ได้เฉพาะกลุ่มรูน "ทุกสกิล" 6 ตัว — จันทร์ (+40% ตอนกลางคืน, กลางวัน -10%) เป็นตัวเดียวที่เพิ่มดาเมจให้สกิลตีปกติพวกนี้ได้แบบไม่มีข้อเสียด้านเลือด (ไม่ต้องใส่ Blood/Haste เพราะเป็นพาสซีฟไม่ใช้ SP และไม่มี CD)', 'Passives only take the 6 all-skill runes — Moonrite (+40% night) is the clean damage pick here (no need for Blood/Haste on zero-cost passives).')
+              ])}
+              ${row([
+                `<strong>${refChip('skill', 'pal_zeal')} ${refChip('skill', 'kn_berserk')} ${refChip('skill', 'kn_aurablade')} ${refChip('skill', 'pal_aegis')}</strong><div class="muted">${L('บัฟเร่งตี & ยืนชน', 'Attack speed & defense buffs')}</div>`,
+                chips([refChip('rune', 'shell', null, runeDropNote('shell')), refChip('rune', 'haste', null, runeDropNote('haste')), refChip('rune', 'share', null, runeDropNote('share')), refChip('rune', 'moonrite', null, runeDropNote('moonrite'))]),
+                L('เปลือก = กดบัฟแล้วได้โล่ดูดซับดาเมจ 16% Max HP ช่วยให้เปิดบ้าคลั่งยืนตีบอสได้ชิลขึ้น · เร็ว = ลดคูลดาวน์บ้าคลั่ง (32s) และโล่อีจิส (25s) ลง 30% · จันทร์ = เสริมดาเมจออร่าเผาของ Zeal ตอนกลางคืน +40%', 'Shell adds a 16% Max HP shield on buffs so you stay safe in Berserk · Swift cuts Berserk (32s) & Aegis (25s) cooldowns by 30% · Moonrite boosts Zeal night aura.')
+              ])}
+              ${row([
+                `<strong>${refChip('skill', 'pal_strike')} ${refChip('skill', 'pal_cross')}</strong><div class="muted">${L('สกิลช่วยระหว่างตีปกติ (กดแทรก)', 'Support skills while auto-attacking')}</div>`,
+                chips([refChip('rune', 'rush', null, runeDropNote('rush')), refChip('rune', 'curse', null, runeDropNote('curse')), refChip('rune', 'apierce', null, runeDropNote('apierce'))]),
+                L('พุ่ง (ใส่ ฟันศักดิ์สิทธิ์) = กดพุ่งเข้าหามอนระยะ 5 ช่องพร้อมฟัน + ฮีล 5%/ตัว · สาป = ศัตรูรับดาเมจเพิ่ม +16% นาน 5 วิ ทำให้การตีปกติทุกฮิตแรงขึ้นตามด้วย! · เจาะเกราะ = 35% ชนบอส', 'Dash on Holy Slash gap-closes 5 tiles + heals · Curse (+16% damage taken for 5s) directly boosts all your subsequent basic attacks!')
+              ])}
+            </tbody>
+          </table></div>` : ''}
+
+        ${showCast ? `
+          <h3 style="margin:10px 0 6px;font-size:14px;color:var(--accent)">💥 ${L('สายร่ายสกิล / Burst ธาตุแสง (Cross · Heaven · Shield Chain)', 'Skill Caster Playstyle (Holy Burst & Shield Chain)')}</h3>
+          <div class="table-wrap" style="margin-bottom:14px"><table class="data-table">
+            <thead><tr><th>${L('ใส่ที่ไหน', 'Where')}</th><th>${L('รูน (ขั้น III)', 'Runes (Tier III)')}</th><th>${L('เหตุผล', 'Why')}</th></tr></thead>
+            <tbody>
+              ${row([
+                `<strong>${refChip('skill', 'pal_cross')} ${refChip('skill', 'pal_heaven')}</strong><div class="muted">${L('สกิลเบิร์ส AoE หลัก (ATK/MATK)', 'Main AoE burst (ATK/MATK)')}</div>`,
+                chips([refChip('rune', 'echo', null, runeDropNote('echo')), refChip('rune', 'focus', null, runeDropNote('focus')), refChip('rune', 'wide', null, runeDropNote('wide')), refChip('rune', 'apierce', null, runeDropNote('apierce')), refChip('rune', 'wpierce', null, runeDropNote('wpierce')), refChip('rune', 'moonrite', null, runeDropNote('moonrite'))]),
+                L('ก้อง = ร่ายซ้ำ 55% (Cross 1,875% และ Heaven แรงขึ้นมหาศาล) · หดแน่น = +50% ชนบอส · ขยาย = +60% เคลียร์ฝูง · เจาะเกราะ/เจาะเวท = 35% (เลือกตามสาย ATK หรือ MATK ที่สูงกว่า)', 'Echo (55% recast) scales hugely with 1,875% Cross & Heaven Blade · Focus (+50%) for bosses · Wide (+60%) for packs · Armor/Ward Pierce based on ATK vs MATK.')
+              ])}
+              ${row([
+                `<strong>${refChip('skill', 'pal_shieldchain')}</strong><div class="muted">${L('ขว้างโล่ระยะ 750 · CD 0s', 'Ranged shield bounce · CD 0s')}</div>`,
+                chips([refChip('rune', 'echo', null, runeDropNote('echo')), refChip('rune', 'heavy', null, runeDropNote('heavy')), refChip('rune', 'execute', null, runeDropNote('execute')), refChip('rune', 'apierce', null, runeDropNote('apierce'))]),
+                L('โล่พิฆาตเด้งได้ 6 ตัว (คลาส 3 ปลุกพลังสายฟ้าทองกระโดดอีก): ก้อง (ร่ายซ้ำ 55%) + หนัก (+40%) หรือ ประหาร (+60% มอนเลือด <35%) เคลียร์แมพไวโดยไม่ต้องเดินชิด', 'Smiting Shield bounces 6 targets (awakens lightning at T3): Echo + Heavy (+40%) or Execute (+60% <35% HP) for fast ranged farming.')
+              ])}
+              ${row([
+                `<strong>${L('ช่องรูนตีปกติ (สำหรับสายร่าย)', 'Basic Attack Slots (For Casters)')}</strong><div class="muted">Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}</div>`,
+                chips([
+                  ...(RUNES.charge ? [refChip('rune', 'charge', null, runeDropNote('charge'))] : []),
+                  ...(RUNES.skillrhythm ? [refChip('rune', 'skillrhythm', null, runeDropNote('skillrhythm'))] : []),
+                  refChip('rune', 'spmagnus', null, runeDropNote('spmagnus'))
+                ]),
+                L('สะสมพลัง (Charge): ตีปกติ 4 ฮิตเก็บชาร์จให้สกิลถัดไปแรงขึ้นสูงสุด +54% · จังหวะสกิล (Skill Rhythm): ตีลดคูลดาวน์ Heaven Blade 0.2 วิ/ฮิต · วงเวทแสงเสริมดาเมจกลุ่ม', 'Charge buffs your next burst skill up to +54% · Skill Rhythm lowers Heaven Blade 6s CD by 0.2s per hit · Magnus circle for AoE.')
+              ])}
+            </tbody>
+          </table></div>` : ''}
+
+        ${showTank ? `
+          <h3 style="margin:10px 0 6px;font-size:14px;color:var(--green)">🛡️ ${L('สายแทงก์ / ยืนชนโซโล่ / ปาร์ตี้ (Tank & Party Sustain)', 'Tank & Party Sustain Playstyle')}</h3>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>${L('ใส่ที่ไหน', 'Where')}</th><th>${L('รูน (ขั้น III)', 'Runes (Tier III)')}</th><th>${L('เหตุผล', 'Why')}</th></tr></thead>
+            <tbody>
+              ${row([
+                `<strong>${refChip('skill', 'pal_aegis')} ${refChip('skill', 'pal_devotion')} ${refChip('skill', 'pal_reflect')} ${refChip('skill', 'guard')}</strong><div class="muted">${L('สกิลโล่ & สายใยพิทักษ์', 'Shield & Devotion buffs')}</div>`,
+                chips([refChip('rune', 'shell', null, runeDropNote('shell')), refChip('rune', 'haste', null, runeDropNote('haste')), refChip('rune', 'share', null, runeDropNote('share')), refChip('rune', 'bloodward', null, runeDropNote('bloodward'))]),
+                L('เปลือก = แถมโล่ 16% Max HP (เข้ากับ Paladin ที่เลือดหนาที่สุดในเกม) · เร็ว = ลดคูลดาวน์ Aegis (25s) และ Guard (16s) ลง 30% · แบ่งปัน = แชร์บัฟ 80% ให้ตี้ · เกราะเลือด = เลือด <40% ร่ายได้โล่ 12%', 'Shell gives a massive 16% Max HP shield · Swift cuts Aegis/Guard cooldowns by 30% · Share buffs allies 80% · Bloodward emergency shield <40% HP.')
+              ])}
+              ${row([
+                `<strong>${L('ช่องรูนตีปกติ (เน้นยืนนาน)', 'Basic Attack Slots (Sustain)')}</strong><div class="muted">Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}</div>`,
+                chips([
+                  ...(RUNES.leech ? [refChip('rune', 'leech', null, runeDropNote('leech'))] : []),
+                  ...(RUNES.tempo ? [refChip('rune', 'tempo', null, runeDropNote('tempo'))] : []),
+                  ...(RUNES.skillrhythm ? [refChip('rune', 'skillrhythm', null, runeDropNote('skillrhythm'))] : [])
+                ]),
+                L('ดูดชีพ (Leech 2.6% Max HP/วิ) + เร่งจังหวะ (เปิด Faithblade ฮีลทีมถี่ขึ้น) + จังหวะสกิล (ลดคูลดาวน์โล่ Aegis)', 'Leech heals 2.6% Max HP/s · Tempo triggers Faithblade party heals faster · Skill Rhythm resets defensive cooldowns.')
+              ])}
+              ${row([
+                `<strong>${refChip('skill', 'pal_strike')} ${refChip('skill', 'pal_layhands')}</strong><div class="muted">${L('ฮีลฉุกเฉินตอนเลือดวิกฤต', 'Crisis sustain & heal')}</div>`,
+                chips([refChip('rune', 'bloodsip', null, runeDropNote('bloodsip')), refChip('rune', 'lastgasp', null, runeDropNote('lastgasp'))]),
+                L('ดื่มเลือดยามเจ็บ (เลือด <50% ดูดเลือด 2%) + เฮือกสุดท้าย (เลือด <35% ลด CD/ดีเลย์ 40% ช่วยกดฮีลและโล่ทันเวลา)', 'Bloodsip (+2% leech <50% HP) + Last Gasp (−40% CD/delay <35% HP) save you during boss spikes.')
+              ])}
+            </tbody>
+          </table></div>` : ''}
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title"><span>🃏 ${L('การ์ด (Lore Book) — แนะนำสำหรับสายตีธรรมดา (เน้นมอนปกติที่ฟาร์มได้จริง)', 'Cards (Lore Book) — Practical Auto-Attack Picks vs Boss Drops')}</span></h2>
+        <div class="panel" style="margin:0 0 12px;padding:10px 12px;background:rgba(245,185,66,0.08);border-color:rgba(245,185,66,0.35)">
+          <div style="font-size:12.5px;color:var(--text-1)">⚠️ <strong>${L('หมายเหตุความเป็นจริงเรื่องอัตราดรอป:', 'Drop-rate reality check:')}</strong> ${L('การ์ดในเกมมีอัตราดรอป 0.01% (1 ใน 10,000 ตัว) — มอนปกติเกิดเป็นฝูงและวนฟาร์มได้จริง แต่ <strong>การ์ดบอส (Boss Cards)</strong> บอสเกิดน้อยมาก ในทางปฏิบัติแทบไม่สามารถดรอปเองได้ ตารางนี้จึงเรียง <strong>การ์ดมอนปกติที่สายตีธรรมดาหาใช้ได้จริง</strong> ไว้บนสุด และแยกการ์ดบอสไว้เป็นแค่โบนัสเผื่อโชคดีครับ', 'Every card has a 0.01% drop rate. Normal mobs can actually be farmed in packs, whereas Boss Cards practically never drop in normal play — auto-attack normal cards are prioritized at the top below.')}</div>
+        </div>
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>${L('ใส่ที่ไหน', 'Slot')}</th><th>${L('รูน (ขั้น III)', 'Runes (Tier III)')}</th><th>${L('เหตุผล', 'Why')}</th></tr></thead>
+          <thead><tr><th>${L('ตำแหน่ง / ช่องใส่', 'Role / Slot')}</th><th>${L('การ์ดแนะนำ (มอนปกติเป็นหลัก)', 'Recommended Cards (Farmable First)')}</th><th>${L('เหตุผลสำหรับสายตีธรรมดา', 'Why for Normal Attacks')}</th></tr></thead>
           <tbody>
             ${row([
-              `<strong>${L('ช่องรูนตีปกติ', 'Basic Attack Slots')}</strong><div class="muted">Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}</div>`,
+              `<strong>⚔️ ${L('ช่อง Passive (P1 · P2 · P3) — สายตีธรรมดา', 'Passive Slots (P1 · P2 · P3) — Auto-Attack')}</strong><div class="muted">${L('ตีเบิ้ล · คริ · ดูดเลือด (มอนปกติ)', 'Double Hit · Crit · Leech (Normal Mobs)')}</div>`,
               chips([
-                ...(RUNES.tempo ? [refChip('rune', 'tempo', null, runeDropNote('tempo'))] : []),
-                ...(RUNES.leech ? [refChip('rune', 'leech', null, runeDropNote('leech'))] : []),
-                ...(RUNES.rend ? [refChip('rune', 'rend', null, runeDropNote('rend'))] : []),
-                refChip('rune', 'spmagnus', null, runeDropNote('spmagnus')),
-                refChip('rune', 'arc', null, runeDropNote('arc'))
+                refChip('card', 'caravan_bandit', null, L('Lv 42 ตีเบิ้ล 6%', 'Lv 42 Double 6%')),
+                refChip('card', 'tent_crawler', null, L('Lv 42 คริ+9% / HP+4%', 'Lv 42 Crit+9% / HP+4%')),
+                refChip('card', 'snowball_yeti', null, L('Lv 58 ดูดเลือด 1.7%', 'Lv 58 Leech 1.7%')),
+                refChip('card', 'geode_hopper', null, L('Lv 72 ตีเบิ้ล 6%', 'Lv 72 Double 6%')),
+                refChip('card', 'raft_turtle', null, L('Lv 88 ตีเบิ้ล 7% / ฟื้น 5.5%', 'Lv 88 Double 7%')),
+                refChip('card', 'fog_hound', null, L('Lv 92 ดูดเลือด 2.1%', 'Lv 92 Leech 2.1%')),
+                refChip('card', 'veiled_statue', null, L('Lv 99 ตีเบิ้ล 7%', 'Lv 99 Double 7%')),
+                refChip('card', 'marble_hound', null, L('Lv 99 คริ+11%', 'Lv 99 Crit+11%'))
               ]),
-              L('Paladin ตีประชิดตลอดเพื่อเปิดกางเขน 5/10 ฮิตของ Abiding Light Blade: รูนอีลิต Tempo (+ASPD 5 ขั้น) + Leech (ดูดเลือด 2.6%) + Rend (ซ้อนดาเมจ 5 ขั้น) ดีที่สุด · ช่อง Proc ใช้ Magnus Exorcismus (ตรงธาตุแสง) หรือ Arc', 'Paladin basic-attacks constantly to proc 5th/10th-hit Light Crosses: Tempo (+ASPD stacks), Leech (2.6% sustain), Rend (stacking dmg), plus Magnus or Arc proc.')
+              L('<strong>ตีเบิ้ล = ดาเมจสายตีขึ้นไวสุด!</strong> ช่วง Lv 42 เริ่มที่ โจรปล้นคาราวาน (ตีเบิ้ล 6%) + เต็นท์คืบคลาน (คริแรง +9%, HP +4%) · กลางเกมเสริม เยติลูกหิมะ (ดูดเลือด 1.7%) / หินจีโอด (ตีเบิ้ล 6%) · ท้ายเกมใช้ เต่าแพบ้าน (ตีเบิ้ล 7% + โดนตีฟื้น HP) + หมาหมอก (ดูดเลือด 2.1%) + รูปปั้นผ้าคลุมหน้า (ตีเบิ้ล 7%) หรือ หมาหินอ่อน (คริแรง 11%)', '<strong>Double Hit = top auto-attack scaling.</strong> Start with Caravan Bandit (6% Double) + Tent Crawler (+9% Crit), add Snowball Yeti (1.7% Leech) / Geode Hopper midgame, and finish with Raft Turtle (7% Double) + Fog Hound (2.1% Leech) + Veiled Statue / Marble Hound.')
             ])}
             ${row([
-              `<strong>${refChip('skill', 'pal_cross')} ${refChip('skill', 'pal_strike')} ${refChip('skill', 'pal_heaven')}</strong><div class="muted">${L('สกิลโจมตีหลัก (ธาตุแสง)', 'Main Holy attack skills')}</div>`,
-              chips([refChip('rune', 'focus', null, runeDropNote('focus')), refChip('rune', 'echo', null, runeDropNote('echo')), refChip('rune', 'wide', null, runeDropNote('wide')), refChip('rune', 'apierce', null, runeDropNote('apierce')), refChip('rune', 'moonrite', null, runeDropNote('moonrite')), refChip('rune', 'rush', null, runeDropNote('rush'))]),
-              L('หดแน่น = +50% แรงสุด · ก้อง = ร่ายซ้ำ 55% (Cross/Heaven คุ้มมาก) · ขยาย = พื้นที่ +60% ไว้เคลียร์ฝูง · เจาะเกราะ = เจาะ 35% ชนบอส · พุ่ง (เฉพาะ Holy Slash) พุ่งเข้าเป้า 5 ช่อง · จันทร์ = +40% ตอนกลางคืน', 'Focus = +50% burst · Echo = 55% recast · Wide = +60% AoE clear · Armor Pierce = 35% for bosses · Dash (Holy Slash) gap-close · Moon = +40% at night.')
+              `<strong>⚔️ ${L('ช่องกดใช้ (Cast 7 / 8) — เสริมจังหวะตี (มอนปกติ)', 'Cast Slots (7 / 8) — Auto-Attack Support (Normal Mobs)')}</strong><div class="muted">${L('รวบมอน · บัฟตีไว · โล่กันตาย', 'Pull · Debuff · Emergency Shield')}</div>`,
+              chips([
+                refChip('card', 'bell_puppet', null, L('Lv 99 กดดึง 3 ตัว / +16% ASPD', 'Lv 99 Pull / +16% ASPD')),
+                refChip('card', 'sluice_spirit', null, L('Lv 86 กดสาป +25% ดาเมจ', 'Lv 86 +25% Taken')),
+                refChip('card', 'glass_warden', null, L('Lv 99 กดโล่ -50% / ฟื้น 6%', 'Lv 99 Shield -50%')),
+                refChip('card', 'raft_turtle', null, L('Lv 88 กดโล่ -50%', 'Lv 88 Shield -50%'))
+              ]),
+              L('หุ่นระฆัง (รวบ 3 ตัวเข้ามาในระยะฟัน + Passive ตีโดนเร่งความเร็ว 16%!) · ภูตน้ำล้นประตู (สาปมอนให้รับดาเมจเพิ่ม +25% นาน 6 วิ ทำให้ตีปกติแรงขึ้นเยอะ) · ผู้เฝ้าพื้นแก้ว / เต่าแพบ้าน (ตั้งโล่ -50% ดาเมจ 3 วิ กันบอสเบิร์ส) — ทั้งหมดดรอปจากมอนปกติ', 'Bell Puppet pulls 3 targets into melee range (+16% speed passive), Sluice Spirit amplifies all damage taken by +25%, and Glass Warden / Raft Turtle provide 3s -50% emergency shields — all farmable.')
             ])}
             ${row([
-              `<strong>${refChip('skill', 'pal_shieldchain')}</strong><div class="muted">${L('ขว้างโล่ระยะ 750 · CD 0s', 'Ranged shield bounce · CD 0s')}</div>`,
-              chips([refChip('rune', 'echo', null, runeDropNote('echo')), refChip('rune', 'heavy', null, runeDropNote('heavy')), refChip('rune', 'apierce', null, runeDropNote('apierce')), refChip('rune', 'execute', null, runeDropNote('execute'))]),
-              L('โล่พิฆาตเด้งได้ 6 ตัว (โดน Dawn Warden ปลุกพลังสายฟ้าทองกระโดดอีก): ก้อง (ร่ายซ้ำ 55%) + หนัก (+40%) หรือ ประหาร (+60% มอนเลือดต่ำกว่า 35%) แรงและเคลียร์มอนไวมาก', 'Smiting Shield bounces 6 targets (and awakens into Sunbreaker lightning at T3): Echo (55% recast) + Heavy (+40%) or Execute (+60% below 35% HP).')
+              `<strong>💥🛡️ ${L('สายร่าย / สายแทงก์ (ทางเลือกมอนปกติ)', 'Caster / Tank Alternatives (Normal Mobs)')}</strong><div class="muted">${L('ถ้าสลับเล่นสกิลหรือชนบอส', 'If swapping to burst or pure tank')}</div>`,
+              chips([
+                refChip('card', 'tiny_meteor', null, L('Lv 99 แสง +9%', 'Lv 99 Holy +9%')),
+                refChip('card', 'temple_soldier', null, L('Lv 99 ฟื้น 6% / ต้านแสง 12%', 'Lv 99 Heal 6%')),
+                refChip('card', 'rock_armadillo', null, L('Lv 78 โดนตี -17% ดาเมจ', 'Lv 78 -17% Dmg')),
+                refChip('card', 'kappa', null, L('Lv 84 ลด CD 5%', 'Lv 84 CDR 5%'))
+              ]),
+              L('ดาวตกจิ๋ว (+9% ธาตุศักดิ์สิทธิ์ ช่วยทั้งตีปกติที่ Zeal แปลงเป็นธาตุแสงและสกิล!) · ทหารวิหาร / ตัวนิ่มหินแดง สำหรับยืนชนบอส · กัปปะ ถ้าอยากลดคูลดาวน์บัฟ/สกิล', 'Tiny Meteor (+9% Holy boosts Zeal-infused basic hits AND Holy crosses!); Temple Soldier / Rock Armadillo for boss tanking.')
             ])}
             ${row([
-              `<strong>${refChip('skill', 'pal_aegis')} ${refChip('skill', 'pal_zeal')} ${refChip('skill', 'pal_devotion')}</strong><div class="muted">${L('สกิลบัฟ & ป้องกัน', 'Buff & tank skills')}</div>`,
-              chips([refChip('rune', 'shell', null, runeDropNote('shell')), refChip('rune', 'share', null, runeDropNote('share')), refChip('rune', 'haste', null, runeDropNote('haste'))]),
-              L('เปลือก = แถมโล่ดูดซับดาเมจ 16% ของ Max HP (เข้ากับสายแทงก์เลือดเยอะมาก!) · แบ่งปัน = แชร์บัฟ 80% ให้เพื่อนในปาร์ตี้ · เร็ว = ลดคูลดาวน์ 30% สำหรับโล่อีจิส (CD 25s)', 'Shell gives a 16% Max HP shield (scales hugely with Paladin HP) · Share passes 80% buff to party · Swift cuts Guardian Shield 25s cooldown by 30%.')
-            ])}
-          </tbody>
-        </table></div>
-      </section>
-
-      <section class="panel">
-        <h2 class="panel__title"><span>🃏 ${L('การ์ด (Lore Book) — ช่องกดใช้ & ช่อง Passive', 'Cards (Lore Book) — Cast Slots & Passive Slots')}</span></h2>
-        <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>${L('ตำแหน่ง', 'Role')}</th><th>${L('การ์ดแนะนำ', 'Recommended Cards')}</th><th>${L('เหตุผล', 'Why')}</th></tr></thead>
-          <tbody>
-            ${row([
-              `<strong>${L('กดใช้ (Cast 7 / 8)', 'Cast Slots (Keys 7/8)')}</strong><div class="muted">${L('เน้นธาตุแสง / แทงก์ / ดึงรวม', 'Holy burst / Tank shield / Pull')}</div>`,
-              chips([refChip('card', 'aurelion', null, L('แสง 1,500%', 'Holy 1,500%')), refChip('card', 'glass_warden', null, L('โล่ -50% ดาเมจ', 'Shield -50%')), refChip('card', 'sb_severin', null, L('แสง 300%', 'Holy 300%')), refChip('card', 'hundred_string', null, L('ดึง+เพิ่มรับดาเมจ 40%', 'Pull +40% taken')), refChip('card', 'sb_halvard', null, L('ลดดาเมจ 70%', '-70% dmg 5s'))]),
-              L('ออเรเลียน (1,500% ศักดิ์สิทธิ์ ปิดบอส) · ผู้เฝ้าพื้นแก้ว (ลดดาเมจ 50% 3 วิ + กระแทก 258% ศักดิ์สิทธิ์ — ฟาร์มได้จากมอนปกติ!) · หุ่นร้อยเชือก (รวบมอน + มอนโดนแรงขึ้น 40% นาน 8 วิ)', 'Aurelion (1,500% Holy nuke); Glass Warden (-50% damage taken for 3s + 258% Holy slam, farmable normal card); Hundred-String (pull + 40% damage amp).')
-            ])}
-            ${row([
-              `<strong>${L('Passive — สายแรง (Boss / Lv99)', 'Passive — Endgame (Boss / Lv99)')}</strong><div class="muted">P1 · P2 · P3</div>`,
-              chips([refChip('card', 'aurelion', null, L('แสง +8% / วงกว้าง +5%', 'Holy+8% / AoE+5%')), refChip('card', 'sb_severin', null, L('แสง +8% / HP +4%', 'Holy+8% / HP+4%')), refChip('card', 'sb_puppet6', null, L('ตีเบิ้ล 6% / ดูดเลือด 1.5%', 'Double 6% / Leech 1.5%')), refChip('card', 'tiny_meteor', null, L('แสง +9% / ฆ่าฟื้น 6%', 'Holy+9% / Kill heal'))]),
-              L('ออเรเลียน + คาร์ดินัลเซเวริน เพิ่มดาเมจธาตุศักดิ์สิทธิ์รวม +16% + วงกว้าง + Max HP · หุ่นหมายเลข 6 ให้ทั้งตีเบิ้ล 6% และดูดเลือด 1.5% ตลอดเวลา', 'Aurelion + Cardinal Severin stack +16% Holy damage, AoE, and Max HP; Puppet #6 grants 6% Double Hit + 1.5% Leech.')
-            ])}
-            ${row([
-              `<strong>${L('Passive — สายประหยัด & ยืนชน', 'Passive — Budget & Sustain')}</strong><div class="muted">${L('หาจากมอนปกติ', 'Normal cards')}</div>`,
-              chips([refChip('card', 'temple_soldier', null, L('ฟื้น HP / ต้านแสง', 'Heal / Holy Res')), refChip('card', 'caravan_bandit', null, L('ตีเบิ้ล 6%', 'Double 6%')), refChip('card', 'tent_crawler', null, L('คริ +9% / HP +4%', 'Crit+9% / HP+4%')), refChip('card', 'raft_turtle', null, L('ตีเบิ้ล 7% / ฟื้น HP', 'Double 7% / Heal'))]),
-              L('โจรปล้นคาราวาน (ตีเบิ้ล 6% ตลอด) · ทหารวิหาร / เต่าแพบ้าน (โดนตีแล้วฟื้น HP 5.5–6% ช่วยให้แทงก์บอสแทบไม่เสียยาแดง)', 'Caravan Bandit (6% Double Hit) · Temple Soldier / Raft Turtle (proc 5.5–6% HP recovery on hit for effortless tanking).')
+              `<strong>👑 ${L('การ์ดบอส — โบนัสเผื่อโชคดี (Drop 0.01% Boss)', 'Boss Cards — Rare Bonus Only (0.01% Boss Drop)')}</strong><div class="muted">${L('ไม่แนะนำให้คาดหวังดรอปจริง', 'Not practical to farm')}</div>`,
+              chips([
+                refChip('card', 'sb_puppet6', null, L('ตีเบิ้ล 6% / ดูด 1.5% (Boss)', 'Double 6% (Boss)')),
+                refChip('card', 'hundred_string', null, L('ตีเบิ้ล 6% / ดึง +40% (Boss)', 'Double 6% / Pull (Boss)')),
+                refChip('card', 'aurelion', null, L('แสง 1,500% / แสง +8% (Boss)', 'Holy 1,500% (Boss)')),
+                refChip('card', 'sb_severin', null, L('แสง +8% / HP+4% (Boss)', 'Holy+8% (Boss)')),
+                refChip('card', 'sb_halvard', null, L('ลดดาเมจ 70% (Boss)', '-70% Dmg (Boss)'))
+              ]),
+              L('หุ่น #6 (ตีเบิ้ล 6% + ดูดเลือด 1.5%) และ หุ่นร้อยเชือก (ตีเบิ้ล 6% + ดึง +40%) ดีมากกับสายตีแต่ดรอปจากบอส 0.01% — ใช้ชุดการ์ดมอนปกติ (เต่าแพบ้าน + หมาหมอก + รูปปั้นผ้าคลุมหน้า) แทนได้สบายเลยครับ', 'Puppet #6 and Hundred-String fit auto-attackers nicely, but at 0.01% boss drop rate you are much better off farming Raft Turtle + Fog Hound + Veiled Statue.')
             ])}
           </tbody>
         </table></div>
       </section>
 
       <section class="panel">
-        <h2 class="panel__title"><span>🏺 ${L('เรลิก & คีย์สโตน (Relics & Keystones)', 'Relics & Keystones')}</span></h2>
+        <h2 class="panel__title"><span>🏺 ${L('เรลิก & คีย์สโตน — สำหรับสายตีธรรมดา (Relics & Keystones)', 'Relics & Keystones for Auto-Attack Paladin')}</span></h2>
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>${L('ระบบ', 'System')}</th><th>${L('ตัวเลือกแนะนำ', 'Recommended Pick')}</th><th>${L('ผลลัพธ์', 'Effect')}</th></tr></thead>
+          <thead><tr><th>${L('ระบบ', 'System')}</th><th>${L('ตัวเลือกแนะนำ', 'Recommended Pick')}</th><th>${L('เหตุผล & ข้อควรระวัง', 'Why & What to Avoid')}</th></tr></thead>
           <tbody>
             ${row([
-              `<strong>${L('Keystone (ปลดล็อกตามสาย)', 'Keystone Branch')}</strong>`,
+              `<strong>${L('Keystone (แนะนำที่สุด)', 'Keystone Branch')}</strong>`,
               chips([refChip('keystone', 'rhythm'), refChip('keystone', 'pierce')]),
-              L('จังหวะดาบ (Blade Rhythm): ทุกการตีปกติครั้งที่ 5 โจมตีซ้ำอีกครั้ง — เข้ากับ Abiding Light Blade (กางเขนแสงทุกฮิตที่ 5) แบบ 100% · หรือ เจาะเกราะ (Breach) +30% สำหรับล่าบอสเกราะหนา', 'Blade Rhythm doubles every 5th basic attack, lining up 1:1 with Abiding Light Blade! Or Breach for +30% armor penetration against heavy bosses.')
+              L('⚔️ <strong>จังหวะดาบ (Blade Rhythm)</strong> คือหัวใจของสายตีธรรมดา: ทุกการตีปกติครั้งที่ 5 โจมตีซ้ำอีกครั้ง — ตรงกับกางเขนแสงฮิตที่ 5 ของ Abiding Light Blade และคลื่นแสงของ Morning Star แบบ 1:1! (หรือใช้ Breach +30% เจาะเกราะตอนตีบอสเกราะหนา)', '⚔️ <strong>Blade Rhythm</strong> is BIS for normal attacks: every 5th basic hit strikes twice, syncing 1:1 with Abiding Light Blade and Morning Star! (Or Breach for high-DEF bosses).')
             ])}
             ${row([
               `<strong>${L('Relic (เลือก 1 ชิ้น)', 'Relic')}</strong>`,
-              chips([refChip('relic', 'shell'), refChip('relic', 'eye'), refChip('relic', 'twin')]),
-              L('Old Shell (-20% ดาเมจที่รับ, แลกดาเมจ -10%) สำหรับสายแทงก์ยืนชนบอส · Hawk’s Eye (+25% ดาเมจฮิตแรก) สำหรับฟาร์มวันช็อต · Twin Shadow (ทุก 3 ร่าย เงาฟันซ้ำ) สำหรับเล่นสกิลรัว', 'Old Shell (-20% damage taken) for pure tanking; Hawk’s Eye (+25% first hit) for one-shot farming; Twin Shadow for skill spam.')
+              chips([refChip('relic', 'storm'), refChip('relic', 'shell'), refChip('relic', 'fang')]),
+              L('⚡ <strong>Storm Heart</strong> ข้อแลกเปลี่ยนคือ "Direct skill damage −10%" (ไม่ลดดาเมจตีปกติ!) และช่วยเร่งรูน สายฟ้าแตก (Arc) ในช่องตีปกติให้แรงขึ้น 30% + กระโดดเพิ่ม 2 ตัว · 🛡️ <strong>Old Shell</strong> (-20% ดาเมจที่รับ, แลกดาเมจ -10%) เอาไว้สลับใส่ตอนชนบอสแรงจัด · ⚠️ <strong>ไม่แนะนำ Hawk’s Eye</strong> เพราะลดดาเมจฮิตหลัง 5% เวลาตีต่อเนื่อง!', '⚡ <strong>Storm Heart</strong> only penalizes direct skill damage (−10%), leaving basic attacks untouched while buffing Arc basic-attack procs +30% & +2 jumps! 🛡️ Use <strong>Old Shell</strong> when you need −20% dmg taken. ⚠️ Avoid Hawk’s Eye (−5% on follow-up hits).')
             ])}
           </tbody>
         </table></div>
@@ -2693,7 +2861,7 @@
       <div class="page-head">
         <div>
           <h1>🧭 ${L('คู่มือบิลด์', 'Build Guides')} · ${esc(L(guide.th, guide.en))}</h1>
-          <p>${L('สรุปรูน การ์ด อาวุธ และเซ็ตที่เหมาะกับอาชีพ ชี้ชื่ออะไรก็ได้เพื่อดูสรุป แล้วกดเข้าไปดูรายละเอียดเต็ม', 'Weapon, rune, set, and card picks per job. Point at any name for a summary, click for full details')}</p>
+          <p>${L('สรุปรูนแยกตามสาย การ์ดมอนปกติที่หาใช้ได้จริง อาวุธ และเซ็ตที่เหมาะกับอาชีพ ชี้ชื่อเพื่อดูสรุปหรือคลิกดูรายละเอียดเต็ม', 'Runes split by playstyle, realistic normal-mob cards, weapons, relics & sets per job')}</p>
         </div>
       </div>
       <div class="tabs">
@@ -2701,7 +2869,12 @@
       </div>
       ${guide.id === 'archmage' ? guideArchmage() : guide.id === 'paladin_mace' ? guidePaladinMace() : ''}
     `;
-    $('#mainView').querySelectorAll('[data-guide]').forEach((b) => b.addEventListener('click', () => { st.sel = b.dataset.guide; renderGuides(); }));
+    $('#mainView').querySelectorAll('[data-guide]').forEach((b) => b.addEventListener('click', () => {
+      st.sel = b.dataset.guide;
+      st.style = b.dataset.guide === 'paladin_mace' ? 'auto' : 'all';
+      renderGuides();
+    }));
+    $('#mainView').querySelectorAll('[data-gstyle]').forEach((b) => b.addEventListener('click', () => { st.style = b.dataset.gstyle; renderGuides(); }));
   }
 
   // ------------------------------------------------------------------ VIEW: COOKING & DISHES
@@ -3503,30 +3676,61 @@
   }
 
   // ------------------------------------------------------------------ VIEW 4: SETS
+  const SET_LV_PRESETS = [
+    ['', '', 'ทุกช่วงเลเวล', 'All Levels'],
+    ['1', '25', 'Lv 1–25 (G1)', 'Lv 1–25 (G1)'],
+    ['26', '50', 'Lv 26–50 (G2)', 'Lv 26–50 (G2)'],
+    ['51', '75', 'Lv 51–75 (G3)', 'Lv 51–75 (G3)'],
+    ['76', '99', 'Lv 76–99 (G4)', 'Lv 76–99 (G4)']
+  ];
+
+  function matchesSetLvRange(minBound, maxBound, filterMin, filterMax) {
+    if (filterMin == null && filterMax == null) return true;
+    if (minBound == null || maxBound == null) return false;
+    if (filterMin != null && maxBound < filterMin) return false;
+    if (filterMax != null && minBound > filterMax) return false;
+    return true;
+  }
+
   function renderSets() {
     const st = state.sets;
     const q = norm(st.q);
+    const minLv = numOrNull(st.minLv);
+    const maxLv = numOrNull(st.maxLv);
     const sets = (W.sets || []).filter((s) => {
       if (st.g && String(s.g) !== st.g) return false;
+      if (!matchesSetLvRange(s.lv, s.lv, minLv, maxLv)) return false;
       if (q && !matchesQuery(s._q, q)) return false;
       return true;
-    });
+    }).sort((a, b) => (a.lv ?? 0) - (b.lv ?? 0) || (a.g ?? 0) - (b.g ?? 0));
     const bossSets = (W.bossSets || []).filter((bs) => {
+      if (!matchesSetLvRange(bs._minLv, bs._maxLv, minLv, maxLv)) return false;
       if (q && !matchesQuery(bs._q, q)) return false;
       return true;
-    });
+    }).sort((a, b) => (a._minLv ?? 999) - (b._minLv ?? 999));
+
+    const curTotal = st.tab === 'regular' ? (W.sets || []).length : (W.bossSets || []).length;
+    const curShown = st.tab === 'regular' ? sets.length : bossSets.length;
+    const hasFilters = Boolean(st.q || st.g || st.minLv || st.maxLv);
 
     $('#mainView').innerHTML = `
       <div class="page-head">
         <div>
           <h1>🛡️ ${L('เซ็ตอุปกรณ์ & เซ็ตบอส', 'Equipment Sets & Boss Sets')}</h1>
-          <p>${L('แสดงโบนัส 2 ชิ้น / 3 ชิ้น และพาสซีฟประจำเซ็ต พร้อมชิ้นส่วนที่กดดูดรอปได้', '2-piece / 3-piece bonuses, set passives, and clickable pieces')}</p>
+          <p>${L('แสดงโบนัส 2 ชิ้น / 3 ชิ้น และพาสซีฟประจำเซ็ต พร้อมตัวกรองช่วงเลเวลและชิ้นส่วนที่กดดูดรอปได้', '2-piece / 3-piece bonuses, set passives, level-range filter & clickable pieces')}</p>
         </div>
       </div>
 
       <div class="tabs">
         <button type="button" class="tab-btn ${st.tab === 'regular' ? 'is-on' : ''}" data-stab="regular">${L('เซ็ตทั่วไป', 'Regular Sets')} (${(W.sets || []).length})</button>
         <button type="button" class="tab-btn ${st.tab === 'boss' ? 'is-on' : ''}" data-stab="boss">${L('เซ็ตบอส', 'Boss Sets')} (${(W.bossSets || []).length})</button>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        ${SET_LV_PRESETS.map(([pMin, pMax, th, en]) => {
+          const isOn = String(st.minLv || '') === pMin && String(st.maxLv || '') === pMax;
+          return `<button type="button" class="chip-link ${isOn ? 'is-active' : ''}" data-setlv-min="${pMin}" data-setlv-max="${pMax}">${pMin ? '📊 ' : '🌟 '}${esc(L(th, en))}</button>`;
+        }).join('')}
       </div>
 
       <div class="filter-bar">
@@ -3536,9 +3740,24 @@
             <option value="">${L('ทุกเกรด (Grade)', 'All Grades')}</option>
             ${[1, 2, 3, 4].map((g) => `<option value="${g}" ${st.g === String(g) ? 'selected' : ''}>Grade ${g}</option>`).join('')}
           </select>` : ''}
+        <div class="field-group">
+          <span class="field-group__lbl">Lv</span>
+          <input class="input" id="setMinLv" type="text" inputmode="numeric" placeholder="Min" value="${esc(st.minLv)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="setMaxLv" type="text" inputmode="numeric" placeholder="Max" value="${esc(st.maxLv)}">
+        </div>
       </div>
 
-      ${st.tab === 'regular' ? `
+      <div class="filter-summary">
+        <div class="filter-summary__left">
+          <span>${L('พบ', 'Showing')} <strong class="num" style="color:var(--gold)">${fmt(curShown)}</strong> / ${fmt(curTotal)} ${st.tab === 'regular' ? L('เซ็ต', 'sets') : L('เซ็ตบอส', 'boss sets')}</span>
+          ${hasFilters ? `<button type="button" class="btn btn--ghost" id="setReset">↺ ${L('ล้างตัวกรอง', 'Reset Filters')}</button>` : ''}
+        </div>
+        <span>💡 ${st.tab === 'regular' ? L('เลือกช่วงเลเวลหรือพิมพ์ Min–Max เพื่อกรองเซ็ตที่ใส่ได้ตามระดับตัวละคร', 'Pick a level range preset or enter Min–Max to filter sets') : L('ช่วงเลเวลเซ็ตบอสคำนวณจากเลเวลชิ้นส่วนและอาวุธในเซ็ตนั้น', 'Boss set levels are derived from the set items and weapons')}</span>
+      </div>
+
+      ${st.tab === 'regular' ? (
+        sets.length ? `
         <div class="card-grid">
           ${sets.map((s) => `
             <article class="entity-card" style="cursor:default">
@@ -3558,7 +3777,9 @@
                 }).join('')}
               </div>
             </article>`).join('')}
-        </div>` : `
+        </div>` : `<div class="panel" style="text-align:center;padding:32px;color:var(--text-2)">${L('ไม่พบเซ็ตอุปกรณ์ในช่วงเลเวลหรือเงื่อนไขที่เลือก', 'No equipment sets match the selected level range or filters')}</div>`
+      ) : (
+        bossSets.length ? `
         <div class="card-grid">
           ${bossSets.map((bs) => {
             const m = MON[bs.boss];
@@ -3567,8 +3788,11 @@
             return `<article class="entity-card" style="cursor:default">
               <div class="entity-card__head">
                 ${m ? monSprite(m, 48) : ''}
-                <div style="flex:1">${nameHtml(bs.n)}${newTag('bossSets', bs.boss)}<div class="name-sub">${m ? esc(tr(m.n)) : esc(bs.boss)}</div></div>
-                ${pill('BOSS SET', '#f25c69')}
+                <div style="flex:1">${nameHtml(bs.n)}${newTag('bossSets', bs.boss)}<div class="name-sub">${m ? `${esc(tr(m.n))} · Lv ${m._lvLabel}` : esc(bs.boss)}</div></div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                  ${pill('BOSS SET', '#f25c69')}
+                  ${bs._lvLabel ? pill(bs._lvLabel, '#f5b942') : ''}
+                </div>
               </div>
               <div style="font-size:12.5px;color:var(--text-1)">✨ ${esc(tr(bs.text))}</div>
               <div class="entity-card__meta">
@@ -3578,18 +3802,21 @@
               </div>
             </article>`;
           }).join('')}
-        </div>`
-      }
+        </div>` : `<div class="panel" style="text-align:center;padding:32px;color:var(--text-2)">${L('ไม่พบเซ็ตบอสในช่วงเลเวลหรือเงื่อนไขที่เลือก', 'No boss sets match the selected level range or filters')}</div>`
+      )}
     `;
 
     $('#mainView').querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { st.tab = b.dataset.stab; renderSets(); }));
-    $('#setQ').addEventListener('input', (e) => {
-      st.q = e.target.value;
-      const pos = e.target.selectionStart;
+    $('#mainView').querySelectorAll('[data-setlv-min]').forEach((b) => b.addEventListener('click', () => {
+      st.minLv = b.dataset.setlvMin;
+      st.maxLv = b.dataset.setlvMax;
       renderSets();
-      const inp = $('#setQ'); if (inp) { inp.focus(); if (pos != null) inp.setSelectionRange(pos, pos); }
-    });
+    }));
+    $('#setQ').addEventListener('input', (e) => { st.q = e.target.value; keepFocus('#setQ', renderSets); });
+    $('#setMinLv').addEventListener('input', (e) => { st.minLv = e.target.value; keepFocus('#setMinLv', renderSets); });
+    $('#setMaxLv').addEventListener('input', (e) => { st.maxLv = e.target.value; keepFocus('#setMaxLv', renderSets); });
     if ($('#setG')) $('#setG').addEventListener('change', (e) => { st.g = e.target.value; renderSets(); });
+    if ($('#setReset')) $('#setReset').addEventListener('click', () => { Object.assign(st, { q: '', g: '', minLv: '', maxLv: '' }); renderSets(); });
   }
 
   // ------------------------------------------------------------------ VIEW 5: JOBS & SKILLS
@@ -5415,6 +5642,7 @@
             <div class="muted">${esc(bs.n)} · <code>${esc(bs.boss)}</code></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
               ${pill('BOSS SET', '#f25c69')}
+              ${bs._lvLabel ? pill(bs._lvLabel, '#f5b942') : ''}
               ${m ? `<button type="button" class="chip-link" data-open="monster" data-id="${esc(m.id)}">👾 ${esc(tr(m.n))} (Lv ${m._lvLabel})</button>` : ''}
             </div>
           </div>
