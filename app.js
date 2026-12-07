@@ -36,6 +36,7 @@
     },
     monsters: { q: '', kind: 'all', el: '', race: '', arm: '', minLv: '', maxLv: '', sort: 'lv', dir: 1, page: 0 },
     items: { tab: 'all', q: '', r: '', wt: '', el: '', minLv: '', maxLv: '', sort: 'lv', dir: 1, page: 0 },
+    craft: { q: '', wt: '', g: '', minLv: '', maxLv: '', sort: 'lv', dir: 1, viewMode: 'cards' },
     sets: { tab: 'regular', q: '', g: '' },
     jobs: { tab: 'jobs', tier: 'all', q: '', skJob: '', skType: '', skEl: '', skQ: '', skSort: 'n', skDir: 1, skPage: 0 },
     maps: { region: '', kind: '', secret: 'all', q: '' },
@@ -461,9 +462,39 @@
     for (const wid of (bs.w || [])) ITEM_TO_BOSS_SET[wid] = bs;
   }
   const CRAFT_BY_ITEM = {};
+  const CRAFT_WEAPONS_LIST = [];
   for (const grp of ((W.sys && W.sys.craft) || [])) {
-    for (const it of (grp.list || [])) {
-      if (it.id && !CRAFT_BY_ITEM[it.id]) CRAFT_BY_ITEM[it.id] = { ...it, group: grp.n || grp.g || '' };
+    for (const c of (grp.list || [])) {
+      const it = IT[c.id] || null;
+      const grade = c.g != null ? c.g : (it && it.g != null ? it.g : 0);
+      const wt = grp.t || (it && it.wt) || '';
+      const wtName = grp.n || (W.wtypes && W.wtypes[wt]) || wt;
+      const mats = Object.entries(c.mats || {}).map(([mid, qty]) => {
+        const m = MAT[mid];
+        const unitPrice = Number(matSellPrice(m) ?? 0);
+        return { id: mid, qty, unitPrice, mat: m, name: (m && m.n) || mid };
+      });
+      const coins = Number(c.coins || 0);
+      const entry = {
+        ...c,
+        wt,
+        wtName,
+        grade,
+        item: it,
+        n: c.n || (it && it.n) || c.id,
+        lv: it && it.lv != null ? Number(it.lv) : (grade ? grade * 25 - 15 : 1),
+        atk: it && it.atk != null ? Number(it.atk) : 0,
+        el: (it && it.el) || 'neutral',
+        r: (it && it.r) || 'common',
+        ab: (it && it.ab) || '',
+        wsk: (it && it.wsk) || [],
+        coins,
+        mats,
+        isCraftable: mats.length > 0 || coins > 0,
+        group: wtName
+      };
+      if (c.id && !CRAFT_BY_ITEM[c.id]) CRAFT_BY_ITEM[c.id] = entry;
+      CRAFT_WEAPONS_LIST.push(entry);
     }
   }
 
@@ -1107,6 +1138,16 @@
     );
   }
 
+  for (const cw of CRAFT_WEAPONS_LIST) {
+    cw._q = biText(
+      cw.id, cw.n, cw.wt, cw.wtName, `grade ${cw.grade}`, `g${cw.grade}`, `lv ${cw.lv}`,
+      cw.el, W.elements && W.elements[cw.el], cw.ab,
+      cw.item && itemStatsList(cw.item),
+      cw.wsk.map((b) => [b[0], SKILL_MAP[b[0]] && SKILL_MAP[b[0]].n]),
+      cw.mats.map((m) => [m.id, m.name])
+    );
+  }
+
   for (const s of (W.sets || [])) {
     const pcsInfo = (s.pcs || []).map((pid) => {
       const it = IT[pid];
@@ -1291,10 +1332,11 @@
     { id: 'market', group: 'farm', icon: '💰', th: 'ฟาร์มเงิน & กรองราคา', en: 'Price & Farm Filter', count: UNIFIED_MARKET.length },
     { id: 'cooking', group: 'farm', icon: '🍲', th: 'ทำอาหาร & เมนูอาหาร', en: 'Cooking & Dishes', count: DISHES_LIST.length },
 
-    { id: 'guides', group: 'build', icon: '🧭', th: 'คู่มือบิลด์ (Guides)', en: 'Build Guides', count: 1 },
+    { id: 'guides', group: 'build', icon: '🧭', th: 'คู่มือบิลด์ (Guides)', en: 'Build Guides', count: 2 },
     { id: 'runes', group: 'build', icon: '🔮', th: 'รูน, เรลิก & คีย์สโตน', en: 'Runes & Relics', count: Object.keys(RUNES).length },
     { id: 'cards', group: 'build', icon: '🃏', th: 'การ์ดมอนสเตอร์', en: 'Monster Cards', count: CARDS_LIST.length },
     { id: 'items', group: 'build', icon: '⚔️', th: 'อาวุธ & อุปกรณ์', en: 'Items & Gear', count: (W.items || []).length },
+    { id: 'craft', group: 'build', icon: '🔨', th: 'อาวุธคราฟต์ (Forge)', en: 'Craft Weapons (Forge)', count: CRAFT_WEAPONS_LIST.length },
     { id: 'sets', group: 'build', icon: '🛡️', th: 'เซ็ตอุปกรณ์', en: 'Equipment Sets', count: (W.sets || []).length + (W.bossSets || []).length },
     { id: 'jobs', group: 'build', icon: '🧙', th: 'อาชีพ & สกิล', en: 'Jobs & Skills', count: (W.jobs || []).length },
 
@@ -2302,6 +2344,30 @@
       if (!it) return '';
       return wrap(itemSprite(it, 40), tr(it.n), it.n, `${pill(it.s || 'item', '#3f95ff')}${pill(`Lv ${it.lv ?? 1}`, '#f5b942')}${it.r ? pill(tr(it.r), RAR_COLOR[it.r] || '#8a8499') : ''}`, `<div>${esc(tr(it.d || ''))}</div>`);
     }
+    if (kind === 'set') {
+      const s = SET[id];
+      if (!s) return '';
+      return wrap('🛡️', tr(s.n), `${s.n} · G${s.g} Lv ${s.lv}`, `${pill(`Grade ${s.g}`, GRADE_COLOR[s.g] || '#8a8499')}${pill(`Lv ${s.lv}`, '#f5b942')}`,
+        `<div><strong>2pc:</strong> ${esc(tr(s.b2 || ''))}</div><div><strong>3pc:</strong> ${esc(tr(s.b3 || ''))}</div>${s.pas ? `<div class="muted" style="margin-top:4px">✨ ${esc(tr(s.pas))}</div>` : ''}`);
+    }
+    if (kind === 'bossset') {
+      const bs = BOSS_SET_BY_BOSS[id];
+      if (!bs) return '';
+      return wrap('👑', tr(bs.n), `${bs.n} · ${(bs.w || []).length} ${L('อาวุธ', 'weapons')}`, pill('BOSS SET', '#f25c69'),
+        `<div>✨ ${esc(tr(bs.text || ''))}</div>`);
+    }
+    if (kind === 'relic') {
+      const rel = (S2.relics && S2.relics.list && S2.relics.list[id]);
+      if (!rel) return '';
+      return wrap(elIcon(rel.el, 36), tr(rel.n), rel.n, elPill(rel.el),
+        `<div style="color:var(--green)">▲ ${esc(tr(rel.gain))}</div><div style="color:var(--red);margin-top:4px">▼ ${esc(tr(rel.price))}</div>`);
+    }
+    if (kind === 'keystone') {
+      const ks = (S2.keystone && S2.keystone.branches && S2.keystone.branches[id]);
+      if (!ks) return '';
+      return wrap('🗝️', tr(ks.n), ks.n, pill(id.toUpperCase(), '#f5b942'),
+        `<div style="color:var(--green)">▲ ${esc(tr(ks.gain))}</div><div style="color:var(--red);margin-top:4px">▼ ${esc(tr(ks.price))}</div>`);
+    }
     if (kind === 'map') {
       const mp = MAP[id];
       if (!mp) return '';
@@ -2355,6 +2421,11 @@
     if (kind === 'rune') { icon = atlasImg('mats', `bl_rune_${id}_1`, 22); name = name || tr((RUNES[id] || {}).n || id); }
     else if (kind === 'card') { const c = CARDS_LIST.find((x) => x.id === id); icon = c ? atlasImg('mats', c.cardId, 22) : ''; name = name || tr(c ? c.monName : id); }
     else if (kind === 'skill') { const s = SKILL_MAP[id]; icon = s ? atlasImg('skills', s.icon, 22) : ''; name = name || tr(s ? s.n : id); }
+    else if (kind === 'item') { const it = IT[id]; icon = it ? itemSprite(it, 22) : '⚔️'; name = name || tr(it ? it.n : id); }
+    else if (kind === 'set') { const s = SET[id]; icon = '🛡️'; name = name || tr(s ? s.n : id); }
+    else if (kind === 'bossset') { const bs = BOSS_SET_BY_BOSS[id]; icon = '👑'; name = name || tr(bs ? bs.n : id); }
+    else if (kind === 'relic') { const rel = (S2.relics && S2.relics.list && S2.relics.list[id]); icon = rel ? elIcon(rel.el, 18) : '🏺'; name = name || tr(rel ? rel.n : id); }
+    else if (kind === 'keystone') { const ks = (S2.keystone && S2.keystone.branches && S2.keystone.branches[id]); icon = '🗝️'; name = name || tr(ks ? ks.n : id); }
     else if (kind === 'monster') { const m = MON[id]; icon = m ? monSprite(m, 22) : ''; name = name || tr(m ? m.n : id); }
     else if (kind === 'map') { icon = '🗺️'; name = name || tr((MAP[id] || {}).n || id); }
     return `<button type="button" class="chip-link hv" data-open="${kind}" data-id="${esc(id)}">${icon}<span>${esc(name)}</span>${note ? `<span class="muted">${esc(note)}</span>` : ''}</button>`;
@@ -2368,7 +2439,8 @@
   }
 
   const GUIDES = [
-    { id: 'archmage', icon: '⚡', th: 'Archmage · Auto-Spell', en: 'Archmage · Auto-Spell' }
+    { id: 'archmage', icon: '⚡', th: 'Archmage · Auto-Spell', en: 'Archmage · Auto-Spell' },
+    { id: 'paladin_mace', icon: '🔨', th: 'Paladin / Dawn Warden · กระบอง (Mace)', en: 'Paladin / Dawn Warden · Mace' }
   ];
 
   function guideArchmage() {
@@ -2451,6 +2523,126 @@
       </section>`;
   }
 
+  function guidePaladinMace() {
+    const chips = (arr) => `<div class="guide-chips">${arr.join('')}</div>`;
+    const row = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
+    return `
+      <section class="panel guide-intro">
+        <h2 class="panel__title"><span>📌 ${L('โครงสร้างบิลด์ Paladin · กระบอง (Mace) → Dawn Warden', 'Core Concept: Paladin · Mace → Dawn Warden')}</span></h2>
+        <ul class="guide-list">
+          <li><strong>${L('สายผสม ตีปกติ + เบิร์สสกิลธาตุแสง + แทงก์ถึกที่สุด:', 'Hybrid Auto-Attack + Holy Skill Burst + Top Frontline Tank:')}</strong> ${refChip('skill', 'pal_holyblade')} ${L('ตีประชิดแรง +40% ธาตุแสง & ทุกครั้งที่ 5 ฟันกางเขน 160%', 'Melee hits +40% Holy & every 5th hit unleashes a 160% Light Cross')} · ${refChip('skill', 'pal_faithblade')} ${L('ตีปกติฮีลเพื่อนในทีม + ตีครบ 10 ครั้งฟันกางเขนอีกก้อน', 'Basic attacks heal lowest ally + 10th hit AoE cross')}</li>
+          <li><strong>${L('ตัวคูณหลักประจำตัว:', 'Core Self-Buff & Loop:')}</strong> ${refChip('skill', 'pal_zeal')} ${L('ASPD +20% + อาวุธเป็นธาตุแสง + ตีคริฟื้น HP + ออร่าแสงเผา 10% Max HP/วิ', '+20% ASPD, Holy weapon element, crit heal & 10% Max HP/s aura')} · ${L('เข้าคู่สกิลกดเบิร์ส', 'paired with burst skills')} ${refChip('skill', 'pal_cross')} ${refChip('skill', 'pal_strike')} ${refChip('skill', 'pal_heaven')} ${refChip('skill', 'pal_shieldchain')}</li>
+          <li><strong>${L('เปลี่ยนคลาส 1 → 2 → 3:', 'Job Progression:')}</strong> ${L('ตอนเป็น Knight (คลาส 1) ยังถือกระบองไม่ได้ ให้ใช้ดาบ/หอก/ขวานเก็บเวลก่อน · พอเปลี่ยนเป็น Paladin (คลาส 2) จะปลดล็อกกระบอง และต่อคลาส 3', 'Knight (Tier 1) uses swords/spears/axes first; Mace unlocks at Paladin (Tier 2) and carries into')} ${refChip('skill', 'dw_dawn')} ${refChip('skill', 'dw_awaken')} (${L('Dawn Warden: ปลุกพลัง 4 สกิลหลัก + ร่างอาทิตย์อุทัย', 'Dawn Warden: awakens 4 main skills + Rising Sun Form')})</li>
+          <li><strong>${L('กฎรูน & ช่องสวมใส่:', 'Rune & Slot Rules:')}</strong> ${L(`เพดานโบนัส +50% ต่อฮิต · ช่องรูนตีปกติเปิดที่ Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}`, `+50% bonus cap per hit · Basic-attack slots unlock at Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}`)}</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title"><span>🔨 ${L('อาวุธกระบอง (Mace) & เซ็ตเกราะแนะนำตามช่วงเลเวล', 'Recommended Maces & Heavy Armor Sets')}</span></h2>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>${L('ช่วงเลเวล', 'Stage')}</th><th>${L('กระบองที่แนะนำ', 'Recommended Mace')}</th><th>${L('ชุดเกราะ / เซ็ตบอส', 'Armor Set / Boss Set')}</th><th>${L('จุดเด่น & แหล่งหา', 'Why & Where to Get')}</th></tr></thead>
+          <tbody>
+            ${row([
+              `<strong>${L('ต้นเกม Lv 18–38', 'Early Lv 18–38')}</strong>`,
+              chips([refChip('item', 'mc_scarecrow', null, 'Lv 18'), refChip('item', 'mc_batscepter', null, 'Lv 23 Boss'), refChip('item', 'mc_hedgehog', null, 'Lv 36'), refChip('item', 'mc_mushcap', null, 'Lv 38 Boss')]),
+              chips([refChip('set', 'hv_iron', null, 'G2 Lv 26'), refChip('bossset', 'bat_king'), refChip('bossset', 'mushking')]),
+              L('ช่วงคลาส 2 ต้น: คทาราชาค้างคาวดูดเลือด 4% กลางคืน + หมวกเห็ดราชาเสริมโล่พิฆาต +25% · ถ้ายังไม่มีของดรอปให้คราฟต์กระบอง G1–G2 ในหมวด อาวุธคราฟต์ ได้เลย', 'Bat Scepter drains 4% HP at night; Mushroom King boosts Smiting Shield +25%. Or forge G1–G2 maces in Craft Weapons.')
+            ])}
+            ${row([
+              `<strong>${L('กลางเกม Lv 55–74', 'Mid Lv 55–74')}</strong>`,
+              chips([refChip('item', 'mc_nightflower', null, 'Lv 65 Holy'), refChip('item', 'mc_cocoon', null, 'Lv 67'), refChip('item', 'mc_cryptskull', null, 'Lv 74 Boss')]),
+              chips([refChip('set', 'hv_turtle', null, 'G3 Lv 66'), refChip('bossset', 'crypt_lord')]),
+              L('กระบองดอกราตรีเป็นธาตุศักดิ์สิทธิ์ + แสงฟื้นฟู 160% รอบตัว · กะโหลกราชาสุสาน +25% ดาบสวรรค์พิพากษา · เซ็ตเต่าโบราณช่วยกันตายเวลาเลือดต่ำกว่า 40%', 'Night Bloom Mace deals Holy damage & heals + scorches nearby; Tomb King Skull boosts Heaven Blade +25%; Ancient Turtle helps survive spikes.')
+            ])}
+            ${row([
+              `<strong>${L('ท้ายเกม Lv 84–99', 'Endgame Lv 84–99')}</strong>`,
+              chips([refChip('item', 'mace_rook', null, 'Lv 84'), refChip('item', 'mc_saintlamp', null, 'Lv 95 Boss'), refChip('item', 'mc_morningstar', null, 'Lv 99 Legend')]),
+              chips([refChip('set', 'hv_wyrm', null, 'G4 Lv 80'), refChip('set', 'hv_guardian', null, 'G4 Lv 95'), refChip('set', 'hv_wyrmmother', null, 'G4 Lv 97')]),
+              L('Endgame สูงสุด: Spirit Lamp (Lv 95 แสงฟื้นฟู+เผา 300% + โล่พิฆาต +25%) และ Morning Star (Lv 99 ธาตุแสง ตีครบ 5 ครั้งปล่อยคลื่นแสง 250% + Cross +30%) คู่เกราะลดดาเมจ 16% / กันตาย 1 ครั้ง', 'Spirit Lamp (+25% Smiting Shield & 300% Holy nova) & Morning Star Legend Club (+30% Cross, every 5th hit 250% Crescent Wave) paired with Wyrm/Guardian/Wyrmmother.')
+            ])}
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title"><span>🔮 ${L('รูนที่แนะนำ (Runes)', 'Recommended Runes')}</span></h2>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>${L('ใส่ที่ไหน', 'Slot')}</th><th>${L('รูน (ขั้น III)', 'Runes (Tier III)')}</th><th>${L('เหตุผล', 'Why')}</th></tr></thead>
+          <tbody>
+            ${row([
+              `<strong>${L('ช่องรูนตีปกติ', 'Basic Attack Slots')}</strong><div class="muted">Lv ${(RUNE_CFG.basicLv || [40, 70, 90]).join(' / ')}</div>`,
+              chips([
+                ...(RUNES.tempo ? [refChip('rune', 'tempo', null, runeDropNote('tempo'))] : []),
+                ...(RUNES.leech ? [refChip('rune', 'leech', null, runeDropNote('leech'))] : []),
+                ...(RUNES.rend ? [refChip('rune', 'rend', null, runeDropNote('rend'))] : []),
+                refChip('rune', 'spmagnus', null, runeDropNote('spmagnus')),
+                refChip('rune', 'arc', null, runeDropNote('arc'))
+              ]),
+              L('Paladin ตีประชิดตลอดเพื่อเปิดกางเขน 5/10 ฮิตของ Abiding Light Blade: รูนอีลิต Tempo (+ASPD 5 ขั้น) + Leech (ดูดเลือด 2.6%) + Rend (ซ้อนดาเมจ 5 ขั้น) ดีที่สุด · ช่อง Proc ใช้ Magnus Exorcismus (ตรงธาตุแสง) หรือ Arc', 'Paladin basic-attacks constantly to proc 5th/10th-hit Light Crosses: Tempo (+ASPD stacks), Leech (2.6% sustain), Rend (stacking dmg), plus Magnus or Arc proc.')
+            ])}
+            ${row([
+              `<strong>${refChip('skill', 'pal_cross')} ${refChip('skill', 'pal_strike')} ${refChip('skill', 'pal_heaven')}</strong><div class="muted">${L('สกิลโจมตีหลัก (ธาตุแสง)', 'Main Holy attack skills')}</div>`,
+              chips([refChip('rune', 'focus', null, runeDropNote('focus')), refChip('rune', 'echo', null, runeDropNote('echo')), refChip('rune', 'wide', null, runeDropNote('wide')), refChip('rune', 'apierce', null, runeDropNote('apierce')), refChip('rune', 'moonrite', null, runeDropNote('moonrite')), refChip('rune', 'rush', null, runeDropNote('rush'))]),
+              L('หดแน่น = +50% แรงสุด · ก้อง = ร่ายซ้ำ 55% (Cross/Heaven คุ้มมาก) · ขยาย = พื้นที่ +60% ไว้เคลียร์ฝูง · เจาะเกราะ = เจาะ 35% ชนบอส · พุ่ง (เฉพาะ Holy Slash) พุ่งเข้าเป้า 5 ช่อง · จันทร์ = +40% ตอนกลางคืน', 'Focus = +50% burst · Echo = 55% recast · Wide = +60% AoE clear · Armor Pierce = 35% for bosses · Dash (Holy Slash) gap-close · Moon = +40% at night.')
+            ])}
+            ${row([
+              `<strong>${refChip('skill', 'pal_shieldchain')}</strong><div class="muted">${L('ขว้างโล่ระยะ 750 · CD 0s', 'Ranged shield bounce · CD 0s')}</div>`,
+              chips([refChip('rune', 'echo', null, runeDropNote('echo')), refChip('rune', 'heavy', null, runeDropNote('heavy')), refChip('rune', 'apierce', null, runeDropNote('apierce')), refChip('rune', 'execute', null, runeDropNote('execute'))]),
+              L('โล่พิฆาตเด้งได้ 6 ตัว (โดน Dawn Warden ปลุกพลังสายฟ้าทองกระโดดอีก): ก้อง (ร่ายซ้ำ 55%) + หนัก (+40%) หรือ ประหาร (+60% มอนเลือดต่ำกว่า 35%) แรงและเคลียร์มอนไวมาก', 'Smiting Shield bounces 6 targets (and awakens into Sunbreaker lightning at T3): Echo (55% recast) + Heavy (+40%) or Execute (+60% below 35% HP).')
+            ])}
+            ${row([
+              `<strong>${refChip('skill', 'pal_aegis')} ${refChip('skill', 'pal_zeal')} ${refChip('skill', 'pal_devotion')}</strong><div class="muted">${L('สกิลบัฟ & ป้องกัน', 'Buff & tank skills')}</div>`,
+              chips([refChip('rune', 'shell', null, runeDropNote('shell')), refChip('rune', 'share', null, runeDropNote('share')), refChip('rune', 'haste', null, runeDropNote('haste'))]),
+              L('เปลือก = แถมโล่ดูดซับดาเมจ 16% ของ Max HP (เข้ากับสายแทงก์เลือดเยอะมาก!) · แบ่งปัน = แชร์บัฟ 80% ให้เพื่อนในปาร์ตี้ · เร็ว = ลดคูลดาวน์ 30% สำหรับโล่อีจิส (CD 25s)', 'Shell gives a 16% Max HP shield (scales hugely with Paladin HP) · Share passes 80% buff to party · Swift cuts Guardian Shield 25s cooldown by 30%.')
+            ])}
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title"><span>🃏 ${L('การ์ด (Lore Book) — ช่องกดใช้ & ช่อง Passive', 'Cards (Lore Book) — Cast Slots & Passive Slots')}</span></h2>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>${L('ตำแหน่ง', 'Role')}</th><th>${L('การ์ดแนะนำ', 'Recommended Cards')}</th><th>${L('เหตุผล', 'Why')}</th></tr></thead>
+          <tbody>
+            ${row([
+              `<strong>${L('กดใช้ (Cast 7 / 8)', 'Cast Slots (Keys 7/8)')}</strong><div class="muted">${L('เน้นธาตุแสง / แทงก์ / ดึงรวม', 'Holy burst / Tank shield / Pull')}</div>`,
+              chips([refChip('card', 'aurelion', null, L('แสง 1,500%', 'Holy 1,500%')), refChip('card', 'glass_warden', null, L('โล่ -50% ดาเมจ', 'Shield -50%')), refChip('card', 'sb_severin', null, L('แสง 300%', 'Holy 300%')), refChip('card', 'hundred_string', null, L('ดึง+เพิ่มรับดาเมจ 40%', 'Pull +40% taken')), refChip('card', 'sb_halvard', null, L('ลดดาเมจ 70%', '-70% dmg 5s'))]),
+              L('ออเรเลียน (1,500% ศักดิ์สิทธิ์ ปิดบอส) · ผู้เฝ้าพื้นแก้ว (ลดดาเมจ 50% 3 วิ + กระแทก 258% ศักดิ์สิทธิ์ — ฟาร์มได้จากมอนปกติ!) · หุ่นร้อยเชือก (รวบมอน + มอนโดนแรงขึ้น 40% นาน 8 วิ)', 'Aurelion (1,500% Holy nuke); Glass Warden (-50% damage taken for 3s + 258% Holy slam, farmable normal card); Hundred-String (pull + 40% damage amp).')
+            ])}
+            ${row([
+              `<strong>${L('Passive — สายแรง (Boss / Lv99)', 'Passive — Endgame (Boss / Lv99)')}</strong><div class="muted">P1 · P2 · P3</div>`,
+              chips([refChip('card', 'aurelion', null, L('แสง +8% / วงกว้าง +5%', 'Holy+8% / AoE+5%')), refChip('card', 'sb_severin', null, L('แสง +8% / HP +4%', 'Holy+8% / HP+4%')), refChip('card', 'sb_puppet6', null, L('ตีเบิ้ล 6% / ดูดเลือด 1.5%', 'Double 6% / Leech 1.5%')), refChip('card', 'tiny_meteor', null, L('แสง +9% / ฆ่าฟื้น 6%', 'Holy+9% / Kill heal'))]),
+              L('ออเรเลียน + คาร์ดินัลเซเวริน เพิ่มดาเมจธาตุศักดิ์สิทธิ์รวม +16% + วงกว้าง + Max HP · หุ่นหมายเลข 6 ให้ทั้งตีเบิ้ล 6% และดูดเลือด 1.5% ตลอดเวลา', 'Aurelion + Cardinal Severin stack +16% Holy damage, AoE, and Max HP; Puppet #6 grants 6% Double Hit + 1.5% Leech.')
+            ])}
+            ${row([
+              `<strong>${L('Passive — สายประหยัด & ยืนชน', 'Passive — Budget & Sustain')}</strong><div class="muted">${L('หาจากมอนปกติ', 'Normal cards')}</div>`,
+              chips([refChip('card', 'temple_soldier', null, L('ฟื้น HP / ต้านแสง', 'Heal / Holy Res')), refChip('card', 'caravan_bandit', null, L('ตีเบิ้ล 6%', 'Double 6%')), refChip('card', 'tent_crawler', null, L('คริ +9% / HP +4%', 'Crit+9% / HP+4%')), refChip('card', 'raft_turtle', null, L('ตีเบิ้ล 7% / ฟื้น HP', 'Double 7% / Heal'))]),
+              L('โจรปล้นคาราวาน (ตีเบิ้ล 6% ตลอด) · ทหารวิหาร / เต่าแพบ้าน (โดนตีแล้วฟื้น HP 5.5–6% ช่วยให้แทงก์บอสแทบไม่เสียยาแดง)', 'Caravan Bandit (6% Double Hit) · Temple Soldier / Raft Turtle (proc 5.5–6% HP recovery on hit for effortless tanking).')
+            ])}
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title"><span>🏺 ${L('เรลิก & คีย์สโตน (Relics & Keystones)', 'Relics & Keystones')}</span></h2>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>${L('ระบบ', 'System')}</th><th>${L('ตัวเลือกแนะนำ', 'Recommended Pick')}</th><th>${L('ผลลัพธ์', 'Effect')}</th></tr></thead>
+          <tbody>
+            ${row([
+              `<strong>${L('Keystone (ปลดล็อกตามสาย)', 'Keystone Branch')}</strong>`,
+              chips([refChip('keystone', 'rhythm'), refChip('keystone', 'pierce')]),
+              L('จังหวะดาบ (Blade Rhythm): ทุกการตีปกติครั้งที่ 5 โจมตีซ้ำอีกครั้ง — เข้ากับ Abiding Light Blade (กางเขนแสงทุกฮิตที่ 5) แบบ 100% · หรือ เจาะเกราะ (Breach) +30% สำหรับล่าบอสเกราะหนา', 'Blade Rhythm doubles every 5th basic attack, lining up 1:1 with Abiding Light Blade! Or Breach for +30% armor penetration against heavy bosses.')
+            ])}
+            ${row([
+              `<strong>${L('Relic (เลือก 1 ชิ้น)', 'Relic')}</strong>`,
+              chips([refChip('relic', 'shell'), refChip('relic', 'eye'), refChip('relic', 'twin')]),
+              L('Old Shell (-20% ดาเมจที่รับ, แลกดาเมจ -10%) สำหรับสายแทงก์ยืนชนบอส · Hawk’s Eye (+25% ดาเมจฮิตแรก) สำหรับฟาร์มวันช็อต · Twin Shadow (ทุก 3 ร่าย เงาฟันซ้ำ) สำหรับเล่นสกิลรัว', 'Old Shell (-20% damage taken) for pure tanking; Hawk’s Eye (+25% first hit) for one-shot farming; Twin Shadow for skill spam.')
+            ])}
+          </tbody>
+        </table></div>
+      </section>`;
+  }
+
   function renderGuides() {
     const st = state.guides;
     const guide = GUIDES.find((g) => g.id === st.sel) || GUIDES[0];
@@ -2458,13 +2650,13 @@
       <div class="page-head">
         <div>
           <h1>🧭 ${L('คู่มือบิลด์', 'Build Guides')} · ${esc(L(guide.th, guide.en))}</h1>
-          <p>${L('สรุปรูนและการ์ดที่เหมาะกับอาชีพ ชี้ชื่ออะไรก็ได้เพื่อดูสรุป แล้วกดเข้าไปดูรายละเอียดเต็ม', 'Rune and card picks per job. Point at any name for a summary, click for full details')}</p>
+          <p>${L('สรุปรูน การ์ด อาวุธ และเซ็ตที่เหมาะกับอาชีพ ชี้ชื่ออะไรก็ได้เพื่อดูสรุป แล้วกดเข้าไปดูรายละเอียดเต็ม', 'Weapon, rune, set, and card picks per job. Point at any name for a summary, click for full details')}</p>
         </div>
       </div>
       <div class="tabs">
         ${GUIDES.map((g) => `<button type="button" class="tab-btn ${g.id === guide.id ? 'is-on' : ''}" data-guide="${g.id}">${g.icon} ${esc(L(g.th, g.en))}</button>`).join('')}
       </div>
-      ${guide.id === 'archmage' ? guideArchmage() : ''}
+      ${guide.id === 'archmage' ? guideArchmage() : guide.id === 'paladin_mace' ? guidePaladinMace() : ''}
     `;
     $('#mainView').querySelectorAll('[data-guide]').forEach((b) => b.addEventListener('click', () => { st.sel = b.dataset.guide; renderGuides(); }));
   }
@@ -2941,6 +3133,7 @@
           ['hats', L('หมวก & แว่นตา', 'Hats & Glasses')],
           ['acc', L('โล่ & เครื่องประดับ', 'Shields & Acc')]
         ].map(([k, lbl]) => `<button type="button" class="tab-btn ${st.tab === k ? 'is-on' : ''}" data-itab="${k}">${esc(lbl)}</button>`).join('')}
+        <button type="button" class="tab-btn" data-view="craft">🔨 ${L('อาวุธคราฟต์ (Forge)', 'Craft Weapons')} (${CRAFT_WEAPONS_LIST.length})</button>
       </div>
 
       <div class="filter-bar">
@@ -3018,6 +3211,177 @@
     $('#itDir').addEventListener('click', () => { st.dir = -st.dir; renderItems(); });
     if ($('#itReset')) $('#itReset').addEventListener('click', () => { Object.assign(st, { tab: 'all', q: '', r: '', wt: '', el: '', minLv: '', maxLv: '', page: 0 }); renderItems(); });
     $('#mainView').querySelectorAll('[data-ipage]').forEach((b) => b.addEventListener('click', () => { st.page = Number(b.dataset.page); renderItems(); }));
+  }
+
+  // ------------------------------------------------------------------ VIEW: CRAFTABLE WEAPONS (FORGE)
+  function renderCraftWeapons() {
+    const st = state.craft;
+    const q = norm(st.q);
+    const minLv = numOrNull(st.minLv);
+    const maxLv = numOrNull(st.maxLv);
+
+    let list = CRAFT_WEAPONS_LIST.filter((c) => {
+      if (st.wt && c.wt !== st.wt) return false;
+      if (st.g && String(c.grade) !== st.g) return false;
+      if (minLv != null && c.lv < minLv) return false;
+      if (maxLv != null && c.lv > maxLv) return false;
+      if (q && !matchesQuery(c._q, q)) return false;
+      return true;
+    });
+
+    list.sort((a, b) => {
+      let va = 0, vb = 0;
+      if (st.sort === 'atk') { va = a.atk || 0; vb = b.atk || 0; }
+      else if (st.sort === 'coins') { va = a.coins || 0; vb = b.coins || 0; }
+      else if (st.sort === 'grade') { va = a.grade || 0; vb = b.grade || 0; }
+      else if (st.sort === 'n') { va = tr(a.n); vb = tr(b.n); }
+      else { va = a.lv || 0; vb = b.lv || 0; }
+      if (typeof va === 'number') {
+        if (va !== vb) return (va - vb) * st.dir;
+        return (a.grade - b.grade) || tr(a.n).localeCompare(tr(b.n));
+      }
+      return String(va).localeCompare(String(vb)) * st.dir;
+    });
+
+    const wtGroups = Array.from(new Map(CRAFT_WEAPONS_LIST.map((c) => [c.wt, c.wtName])).entries());
+    const craftPresets = [
+      ['all', `🌟 ${L(`ทั้งหมด (${CRAFT_WEAPONS_LIST.length})`, `All (${CRAFT_WEAPONS_LIST.length})`)}`],
+      ['mace', `🔨 ${L('กระบอง (Paladin/Priest)', 'Maces')}`],
+      ['sword', `⚔️ ${L('ดาบ (Sword)', 'Swords')}`],
+      ['staff', `🪄 ${L('คทา (Staff)', 'Rods/Staves')}`],
+      ['g4', `💎 Grade 4 (Lv 75+)`]
+    ];
+
+    const bodyHtml = !list.length
+      ? `<div class="muted" style="text-align:center;padding:40px">${L('ไม่พบอาวุธคราฟต์ที่ตรงเงื่อนไข', 'No matching craftable weapons')}</div>`
+      : st.viewMode === 'table'
+        ? `<div class="table-wrap"><table class="data-table">
+            <thead><tr>
+              <th>${L('อาวุธที่คราฟต์ได้', 'Craftable Weapon')}</th>
+              <th>${L('ประเภท', 'Type')}</th>
+              <th>Grade / Lv</th>
+              <th style="text-align:right">ATK</th>
+              <th>${L('วัตถุดิบที่ต้องใช้ (คลิกดูแหล่งหา)', 'Required Materials (click to inspect)')}</th>
+              <th style="text-align:right">${L('ค่าตี (Coins)', 'Forge Fee')}</th>
+            </tr></thead>
+            <tbody>
+              ${list.map((c) => `<tr>
+                <td><div class="name-cell" style="cursor:pointer" data-open="item" data-id="${esc(c.id)}">${c.item ? itemSprite(c.item, 34) : '⚔️'}<div>${nameHtml(c.n)}${c.el && c.el !== 'neutral' ? ` ${elIcon(c.el, 13)}` : ''}</div></div></td>
+                <td>${pill(tr(c.wtName), '#3f95ff')}</td>
+                <td class="num">${c.grade ? pill(`G${c.grade}`, GRADE_COLOR[c.grade] || '#8a8499') : pill('Starter', '#6e6a86')} <span class="muted">Lv ${c.lv}</span></td>
+                <td class="num" style="text-align:right;color:var(--gold);font-weight:700">${c.atk ? fmt(c.atk) : '–'}</td>
+                <td><div style="display:flex;gap:5px;flex-wrap:wrap">${c.mats.map((m) => `<button type="button" class="chip-link" style="padding:3px 7px;font-size:11.5px" data-open="mat" data-id="${esc(m.id)}">${atlasImg('mats', m.id, 18)}<span>${esc(tr(m.name))}</span><strong style="color:var(--gold)">×${m.qty}</strong></button>`).join('') || `<span class="muted">${L('อาวุธเริ่มต้นฟรี', 'Starter weapon')}</span>`}</div></td>
+                <td class="num" style="text-align:right;font-weight:700">${c.coins ? fmtCoin(c.coins) : L('ฟรี', 'Free')}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table></div>`
+        : `<div class="card-grid">
+            ${list.map((c) => `
+              <article class="panel" style="display:flex;flex-direction:column;gap:10px;border:1px solid var(--border)">
+                <div style="display:flex;align-items:flex-start;gap:12px">
+                  <span class="sprite-box" style="cursor:pointer" data-open="item" data-id="${esc(c.id)}">${c.item ? itemSprite(c.item, 44) : '⚔️'}</span>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                      <h3 style="margin:0;font-size:15px;cursor:pointer" data-open="item" data-id="${esc(c.id)}">${esc(tr(c.n))}</h3>
+                      ${c.grade ? pill(`G${c.grade}`, GRADE_COLOR[c.grade] || '#8a8499') : pill('Starter', '#6e6a86')}
+                    </div>
+                    <div class="muted" style="font-size:11.5px;margin-top:2px">${esc(c.n)} · ${esc(tr(c.wtName))}</div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
+                      ${pill(`Lv ${c.lv}`, '#f5b942')}
+                      ${c.atk ? pill(`ATK ${fmt(c.atk)}`, '#ff8f3f') : ''}
+                      ${c.el && c.el !== 'neutral' ? elPill(c.el) : ''}
+                    </div>
+                  </div>
+                </div>
+                ${(c.wsk || []).length ? `<div style="font-size:12px;color:var(--gold)">✨ ${(c.wsk || []).map((b) => `${esc(tr((SKILL_MAP[b[0]] || {}).n || b[0]))} +${b[2]}%`).join(', ')}</div>` : ''}
+                ${c.ab ? `<div style="font-size:12px;color:var(--text-1)">✨ ${esc(tr(c.ab))}</div>` : ''}
+                <div style="margin-top:auto;padding-top:8px;border-top:1px solid var(--border)">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px">
+                    <span class="muted">🔨 ${L('ค่าตี & วัตถุดิบ:', 'Forge Cost & Mats:')}</span>
+                    <strong style="color:var(--gold);font-family:var(--font-mono)">${c.coins ? fmtCoin(c.coins) : L('ฟรี', 'Free')}</strong>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px">
+                    ${c.mats.map((m) => `<button type="button" class="chip-link" style="padding:3px 8px;font-size:11.5px" data-open="mat" data-id="${esc(m.id)}">${atlasImg('mats', m.id, 18)}<span>${esc(tr(m.name))} <strong style="color:var(--gold)">×${m.qty}</strong></span></button>`).join('') || `<span class="muted" style="font-size:12px">${L('อาวุธเริ่มต้น (ไม่ต้องใช้วัตถุดิบ)', 'Starter weapon (no materials needed)')}</span>`}
+                  </div>
+                </div>
+              </article>`).join('')}
+          </div>`;
+
+    $('#mainView').innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1>🔨 ${L('อาวุธคราฟต์ทั้งหมด (Forge Weapons)', 'Craftable Weapons (Papa Moo Forge)')}</h1>
+          <p>${L(`รวมสูตรตีอาวุธที่ป๋าหมูหริ่ง ${CRAFT_WEAPONS_LIST.length} ชิ้น ครบทั้ง 30 ประเภท (Grade 1–4) — คลิกชื่ออาวุธเพื่อดูสเตตัสเต็ม หรือคลิกวัตถุดิบเพื่อดูมอนสเตอร์ที่ดรอป`, `${CRAFT_WEAPONS_LIST.length} forge recipes across all 30 weapon types (Grades 1–4) at Papa Moo — click any weapon or material to inspect sources`)}</p>
+        </div>
+        <button type="button" class="btn" data-view="items">⚔️ ${L('กลับไปหน้าอาวุธทั้งหมด', 'All Items & Gear')}</button>
+      </div>
+
+      <div class="help-strip">
+        <span>🔨 <strong>${L('สถานที่คราฟต์:', 'Where to forge:')}</strong> ${L('คุยกับ ป๋าหมูหริ่ง (Papa Moo) ที่แคมป์ · ใช้เศษมอน 2 ชนิด + แร่หลอม/แร่ดิบ + เหรียญ', 'Talk to Papa Moo at camp · requires 2 monster drops + smelted ingots/ores + coins')}</span>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+        ${craftPresets.map(([k, lbl]) => `<button type="button" class="chip-link ${(k === 'all' && !st.wt && !st.g) || st.wt === k || (k === 'g4' && st.g === '4') ? 'is-active' : ''}" data-cwpreset="${k}">${lbl}</button>`).join('')}
+      </div>
+
+      <div class="filter-bar">
+        <input class="input input--search" id="cwQ" type="search" value="${esc(st.q)}" placeholder="${L('ค้นหาชื่ออาวุธ, วัตถุดิบที่ใช้, หรือสกิลที่เสริม...', 'Search weapon, material, skill boost...')}">
+        <select class="select" id="cwType">
+          <option value="">${L('ทุกประเภทอาวุธ (30 สาย)', 'All 30 Weapon Types')}</option>
+          ${wtGroups.map(([wtId, wtN]) => `<option value="${esc(wtId)}" ${st.wt === wtId ? 'selected' : ''}>${esc(tr(wtN))}</option>`).join('')}
+        </select>
+        <select class="select" id="cwGrade">
+          <option value="">${L('ทุก Grade (1–4)', 'All Grades')}</option>
+          ${[1, 2, 3, 4].map((g) => `<option value="${g}" ${st.g === String(g) ? 'selected' : ''}>Grade ${g}</option>`).join('')}
+        </select>
+        <div class="field-group">
+          <span class="field-group__lbl">Lv</span>
+          <input class="input" id="cwMinLv" type="text" inputmode="numeric" placeholder="Min" value="${esc(st.minLv)}">
+          <span class="field-group__sep">–</span>
+          <input class="input" id="cwMaxLv" type="text" inputmode="numeric" placeholder="Max" value="${esc(st.maxLv)}">
+        </div>
+        <select class="select" id="cwSort">
+          <option value="lv" ${st.sort === 'lv' ? 'selected' : ''}>Sort: Lv</option>
+          <option value="grade" ${st.sort === 'grade' ? 'selected' : ''}>Sort: Grade</option>
+          <option value="atk" ${st.sort === 'atk' ? 'selected' : ''}>Sort: ATK</option>
+          <option value="coins" ${st.sort === 'coins' ? 'selected' : ''}>Sort: Coins</option>
+          <option value="n" ${st.sort === 'n' ? 'selected' : ''}>Sort: Name</option>
+        </select>
+        <button type="button" class="btn" id="cwDir">${st.dir > 0 ? '▲ ASC' : '▼ DESC'}</button>
+        <div style="display:flex;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden">
+          <button type="button" class="btn ${st.viewMode === 'cards' ? 'is-active' : ''}" id="cwViewCards" style="padding:6px 10px;font-size:12px;border:none">🗂️ ${L('การ์ด', 'Cards')}</button>
+          <button type="button" class="btn ${st.viewMode === 'table' ? 'is-active' : ''}" id="cwViewTable" style="padding:6px 10px;font-size:12px;border:none">📑 ${L('ตาราง', 'Table')}</button>
+        </div>
+      </div>
+
+      <div class="filter-summary">
+        <div class="filter-summary__left">
+          <span>${L('พบ', 'Showing')} <strong class="num" style="color:var(--gold)">${fmt(list.length)}</strong> / ${fmt(CRAFT_WEAPONS_LIST.length)} ${L('ชิ้น', 'weapons')}</span>
+          ${(st.q || st.wt || st.g || st.minLv || st.maxLv) ? `<button type="button" class="btn btn--ghost" id="cwReset">↺ ${L('ล้างตัวกรอง', 'Reset Filters')}</button>` : ''}
+        </div>
+        <span>💡 ${L('คลิกการ์ดวัตถุดิบเพื่อดูมอนสเตอร์ที่ดรอปหรือวิธีหลอมทันที', 'Click any ingredient chip to see drop monsters or smelter recipes')}</span>
+      </div>
+
+      ${bodyHtml}
+    `;
+
+    $('#cwQ').addEventListener('input', (e) => { st.q = e.target.value; keepFocus('#cwQ', renderCraftWeapons); });
+    $('#cwMinLv').addEventListener('input', (e) => { st.minLv = e.target.value; keepFocus('#cwMinLv', renderCraftWeapons); });
+    $('#cwMaxLv').addEventListener('input', (e) => { st.maxLv = e.target.value; keepFocus('#cwMaxLv', renderCraftWeapons); });
+    $('#cwType').addEventListener('change', (e) => { st.wt = e.target.value; renderCraftWeapons(); });
+    $('#cwGrade').addEventListener('change', (e) => { st.g = e.target.value; renderCraftWeapons(); });
+    $('#cwSort').addEventListener('change', (e) => { st.sort = e.target.value; renderCraftWeapons(); });
+    $('#cwDir').addEventListener('click', () => { st.dir = -st.dir; renderCraftWeapons(); });
+    $('#cwViewCards').addEventListener('click', () => { st.viewMode = 'cards'; renderCraftWeapons(); });
+    $('#cwViewTable').addEventListener('click', () => { st.viewMode = 'table'; renderCraftWeapons(); });
+    if ($('#cwReset')) $('#cwReset').addEventListener('click', () => { Object.assign(st, { q: '', wt: '', g: '', minLv: '', maxLv: '' }); renderCraftWeapons(); });
+    $('#mainView').querySelectorAll('[data-cwpreset]').forEach((b) => b.addEventListener('click', () => {
+      const p = b.dataset.cwpreset;
+      Object.assign(st, { q: '', wt: '', g: '', minLv: '', maxLv: '' });
+      if (p === 'mace' || p === 'sword' || p === 'staff') st.wt = p;
+      else if (p === 'g4') st.g = '4';
+      renderCraftWeapons();
+    }));
   }
 
   // ------------------------------------------------------------------ VIEW 4: SETS
@@ -4619,6 +4983,8 @@
       : kind === 'skill' ? SKILL_MAP[id]
       : kind === 'set' ? SET[id]
       : kind === 'bossset' ? BOSS_SET_BY_BOSS[id]
+      : kind === 'relic' ? (S2.relics && S2.relics.list && S2.relics.list[id])
+      : kind === 'keystone' ? (S2.keystone && S2.keystone.branches && S2.keystone.branches[id])
       : kind === 'card' ? CARDS_LIST.find((c) => c.id === id)
       : null;
     const name = obj ? (obj.n || obj.cardName || id) : id;
@@ -4903,21 +5269,18 @@
             }).join('')}
           </div>
         </div>` : ''}
-        ${craftObj ? `<div class="modal-section">
+        ${craftObj && craftObj.isCraftable ? `<div class="modal-section">
           <h3>🔨 ${L('สูตรตีอาวุธที่ป๋าหมูหริ่ง (Forge)', 'Weapon Forging Recipe (Papa Moo)')}</h3>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
             ${craftObj.coins ? `<span class="stat-chip">💰 ${fmtCoin(craftObj.coins)}</span>` : ''}
-            ${Object.entries(craftObj.mats || {}).map(([mid, qty]) => {
-              const mm = MAT[mid];
-              return `<button type="button" class="chip-link" data-open="mat" data-id="${esc(mid)}">${atlasImg('mats', mid, 20)}<span>${esc(tr(mm ? mm.n : mid))} ×${qty}</span></button>`;
-            }).join('')}
+            ${(craftObj.mats || []).map((m) => `<button type="button" class="chip-link" data-open="mat" data-id="${esc(m.id)}">${atlasImg('mats', m.id, 20)}<span>${esc(tr(m.name))} ×${m.qty}</span></button>`).join('')}
           </div>
         </div>` : ''}
         <div class="modal-section">
           <h3>👾 ${L('แหล่งที่มา / ดรอปจากมอนสเตอร์', 'Source / Dropped By')} (${droppers.length})</h3>
           ${srcHint ? `<div style="margin-bottom:8px;font-size:13px;color:var(--gold)">${esc(srcHint)}</div>` : ''}
           <div style="display:flex;flex-wrap:wrap;gap:6px">
-            ${droppers.map(({ mon, ratePct, gateLv }) => `<button type="button" class="chip-link" data-open="monster" data-id="${esc(mon.id)}">${monSprite(mon, 24)}<span>${esc(tr(mon.n))} (Lv ${mon._lvLabel})</span><strong style="color:var(--gold)">${fmtPct(ratePct)}</strong>${gateLv ? `<small class="muted">Lv ${gateLv}+</small>` : ''}</button>`).join('') || (!srcHint && !craftObj ? `<span class="muted">${L('ไม่มีข้อมูลดรอปจากมอนสเตอร์ (อาจมาจากร้านค้า/เควสต์/ชุดเริ่มต้น)', 'No monster drop sources (shop/quest/starter)')}</span>` : '')}
+            ${droppers.map(({ mon, ratePct, gateLv }) => `<button type="button" class="chip-link" data-open="monster" data-id="${esc(mon.id)}">${monSprite(mon, 24)}<span>${esc(tr(mon.n))} (Lv ${mon._lvLabel})</span><strong style="color:var(--gold)">${fmtPct(ratePct)}</strong>${gateLv ? `<small class="muted">Lv ${gateLv}+</small>` : ''}</button>`).join('') || (!srcHint && (!craftObj || !craftObj.isCraftable) ? `<span class="muted">${L('ไม่มีข้อมูลดรอปจากมอนสเตอร์ (อาจมาจากร้านค้า/เควสต์/ชุดเริ่มต้น)', 'No monster drop sources (shop/quest/starter)')}</span>` : '')}
           </div>
         </div>`;
     } else if (kind === 'bossset') {
@@ -4957,6 +5320,40 @@
               return wit ? `<button type="button" class="chip-link" data-open="item" data-id="${esc(wid)}">${itemSprite(wit, 24)}<span>${esc(tr(wit.n))}</span><small class="muted">${esc(tr((W.wtypes && W.wtypes[wit.wt]) || wit.wt || ''))}</small></button>` : '';
             }).join('')}
           </div>
+        </div>`;
+    } else if (kind === 'relic') {
+      const rel = S2.relics && S2.relics.list && S2.relics.list[id];
+      if (!rel) return;
+      html = `
+        <div class="modal-hero">
+          <span class="sprite-box">${elIcon(rel.el, 56)}</span>
+          <div style="flex:1">
+            <h2>🏺 ${esc(tr(rel.n))}</h2>
+            <div class="muted">${esc(rel.n)} · <code>${esc(id)}</code></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${elPill(rel.el)}</div>
+          </div>
+        </div>
+        <div class="modal-section">
+          <h3>✨ ${L('ผลของเรลิก (Relic Effect)', 'Relic Effect')}</h3>
+          <div style="color:var(--green);font-size:13.5px">▲ <strong>${L('จุดเด่น:', 'Gain:')}</strong> ${esc(tr(rel.gain))}</div>
+          <div style="color:var(--red);font-size:13.5px;margin-top:8px">▼ <strong>${L('ข้อแลกเปลี่ยน:', 'Price:')}</strong> ${esc(tr(rel.price))}</div>
+        </div>`;
+    } else if (kind === 'keystone') {
+      const ks = S2.keystone && S2.keystone.branches && S2.keystone.branches[id];
+      if (!ks) return;
+      html = `
+        <div class="modal-hero">
+          <div style="flex:1">
+            <h2>🗝️ ${esc(tr(ks.n))}</h2>
+            <div class="muted">${esc(ks.n)} · <code>${esc(id)}</code></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${pill(id.toUpperCase(), '#f5b942')}</div>
+          </div>
+        </div>
+        <div class="modal-section">
+          <h3>✨ ${L('โหนด & คีย์สโตน', 'Small Node & Keystone')}</h3>
+          <div style="font-size:13px;margin-bottom:8px"><strong>${L('โหนดย่อย:', 'Small Node:')}</strong> ${esc(tr(ks.small))}</div>
+          <div style="color:var(--green);font-size:13.5px">▲ <strong>${L('คีย์สโตน:', 'Keystone:')}</strong> ${esc(tr(ks.gain))}</div>
+          <div style="color:var(--red);font-size:13.5px;margin-top:8px">▼ <strong>${L('ข้อแลกเปลี่ยน:', 'Price:')}</strong> ${esc(tr(ks.price))}</div>
         </div>`;
     } else if (kind === 'set') {
       const s = SET[id];
@@ -5488,6 +5885,7 @@
       case 'cooking': renderCooking(); break;
       case 'monsters': renderMonsters(); break;
       case 'items': renderItems(); break;
+      case 'craft': renderCraftWeapons(); break;
       case 'sets': renderSets(); break;
       case 'jobs': renderJobs(); break;
       case 'maps': renderMaps(); break;
